@@ -1,0 +1,36 @@
+[project]
+name = "sen2fire-hybrid-wildfire"
+version = "0.1.0"
+description = "Unconfounded Optical-Tabular Hybrid Learning with Support-Aware Split Conformal Uncertainty and Grouped TreeSHAP for Multi-Sensor Satellite Wildfire Detection"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pandas",
+    "pyarrow",
+    "pyyaml",
+    "tqdm",
+    "psutil",
+    "requests",
+    "torch",
+    "torchvision",
+    "timm",
+    "segmentation-models-pytorch",
+    "einops",
+    "huggingface-hub",
+    "lightgbm",
+    "xgboost",
+    "scikit-learn",
+    "shap",
+    "matplotlib",
+    "pytest",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+    "slow: tests involving heavyweight tensor or model operations",
+]

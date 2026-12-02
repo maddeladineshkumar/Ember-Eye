@@ -1,0 +1,59 @@
+# === Virtual Environments & Packaging ===
+.venv
+.venv/
+venv/
+env/
+*.egg-info/
+build/
+dist/
+
+# === Data, Pretrained Weights & Reference Archives (Keep Local Only) ===
+/data/
+
+# === Research Literature PDFs (Keep Local Only; Track metadata/ & Markdown Indexes) ===
+/papers/
+/EXTRA_RESEARCH/
+Selected_11_Research_Papers/*.pdf
+
+# === Experiment Checkpoints, Raw Predictions & Logs (Track outputs/tables & outputs/figures) ===
+/outputs/checkpoints/
+/outputs/predictions/
+/outputs/logs/
+
+# === Binary Model, Array, Feature Store & Database Extensions ===
+*.pth
+*.pt
+*.ckpt
+*.npz
+*.npy
+*.parquet
+*.h5
+*.hdf5
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+*.ubj
+*.cbm
+*.zip
+
+# === Python, Tooling, Experiment Tracker & OS Caches ===
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+catboost_info/
+lightning_logs/
+mlruns/
+wandb/
+.DS_Store
+Thumbs.db
+*.tmp
+*.aux
+*.fdb_latexmk
+*.fls
+*.out
+*.toc

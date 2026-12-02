@@ -1,0 +1,71 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=18mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{navy}{HTML}{0F2942}
+\definecolor{slate}{HTML}{4A5568}
+\definecolor{tint}{HTML}{F4F7FA}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\itshape\color{slate} ConformalFire-MLDL: Base Journal, Methodology, Implementation \& Novelty Brief}
+\fancyfoot[C]{\small\color{slate} Page \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\color{slate} Page \thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\title{\Large\bfseries\color{navy} Unconfounded Optical--Tabular Hybrid Learning with Support-Aware Split Conformal Uncertainty and Grouped TreeSHAP for Multi-Sensor Satellite Wildfire Detection}
+\author{Project Brief: Base Journal, Methodology, Implementation Plan, and Novelty Defense}
+\date{Dataset: \texttt{SEN2FIRE} (IEEE IGARSS 2024) $\;\vert\;$ Base Journal: \texttt{DAFDM} (IEEE JSTARS 2025) $\;\vert\;$ Status: Phase 0 Verified}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+\noindent Detecting active wildfires from multi-sensor satellites is challenging because thick smoke obscures visible bands, coarse \texttt{MOD14A1} thermal fire labels ($1\text{ km}$) span $100\times 100$ Sentinel-2 pixels ($10\text{ m}$ grid), Sentinel-5P aerosol spans $1{,}113\text{ m}$, and fire pixels constitute only $2.5\%\text{--}5.8\%$ of scenes. While \texttt{SEN2FIRE} (\textit{IEEE IGARSS 2024}) establishes a strict multi-sensor Australian bushfire benchmark, its basic U-Net achieves only $25.5\%\text{--}28.1\%$ F1. We adopt \textbf{Gao et al.\ (2025, \textit{IEEE JSTARS} --- \texttt{DAFDM})} as our Primary Active-Fire Journal Baseline (\texttt{B\_DAFDM}), supported by \textbf{Hong et al.\ (2020, \textit{IEEE TGRS})}, \textbf{Rashkovetsky et al.\ (2021, \textit{IEEE JSTARS})}, \textbf{Schuit et al.\ (2023)}, \textbf{Singh et al.\ (2024)}, \textbf{Garshasbi et al.\ (2025, \textit{IEEE JSTARS})}, \textbf{Ta\c{s}k\i n et al.\ (2024)}, and \textbf{Ploton et al.\ (2020)}, while scoping \texttt{SEN2FIRE} strictly as our benchmark dataset and citing \textbf{Nasios (2026)} solely as an anti-leakage warning. We resolve early-fusion leakage, cross-scale mismatch, conformal selection contamination, and black-box ambiguity via a decoupled optical-only Stage-1 U-Net (\texttt{12}-band \texttt{MobileNetV2-UNet + Custom EFPM\_ECA + Focal-Tversky} with \texttt{scene\_2fold} OOF) fused into $160\text{ m}$ \texttt{LightGBM}/\texttt{XGBoost} ($37$ core features, plus optional controlled \texttt{Galileo-Tiny} $P=4$ ablation), audited on uncontaminated \texttt{scene3} with \textbf{Marginal LAC, Class-Mondrian Conformal UQ ($1\text{ km}$ block support), and Low/High S5P shift diagnostics} ($1$ pass) alongside \textbf{Unconfounded 4-Group TreeSHAP}.
+\end{abstract}
+
+\noindent\textbf{Keywords:} \textit{Active Wildfire Detection, Sentinel-2, Sentinel-5P, Optical--Tabular Hybrid Learning, Conformal Uncertainty, TreeSHAP, Spatial Validation.}
+
+\section{Clear Problem Statement: What Challenges Are We Solving?}
+Operational wildfire mapping combining Sentinel-2 optical/SWIR bands ($10\text{ m}$ B2/B3/B4/B8; $20\text{ m}$ B5--B8A/B11/B12; $60\text{ m}$ B1/B9 resampled to a $10\text{ m}$ grid), Sentinel-5P UV Aerosol Index ($1{,}113\text{ m}$), and MODIS \texttt{MOD14A1 V6.1} active-fire labels ($1\text{ km}$) faces four verified bottlenecks:
+\begin{itemize}[leftmargin=5mm,itemsep=2pt]
+\item \textbf{Cross-Sensor Resolution Mismatch \& Modality Interference:} \texttt{MOD14A1} spans $100 \times 100$ grid pixels per block and \texttt{S5P} spans $1{,}113\text{ m}$. \textbf{Hong et al.\ (2020)} warns against naive early concatenation across mismatched scales, while \textbf{Gao et al.\ (2025, \texttt{DAFDM} Table VI)} proved raw \texttt{NDVI}/\texttt{NBR} inside early CNN layers degraded \texttt{7/6/2} IoU ($87.28\% \rightarrow 84.85\%\text{--}85.45\%$).
+\item \textbf{Extreme Class Imbalance ($2.5\% / 3.6\% / 5.8\%$) \& Missing Thermal TIR:} Original \texttt{DAFDM} trained $100$ epochs on $161$ visually cleaned $0\text{--}255$ Landsat-8 positive patches ($0.04\%$ test pixels, $5\times$ augmented pre-split, no ImageNet mention) possessing $30\text{ m}$ \texttt{ST\_B10} LST; \texttt{SEN2FIRE} lacks TIR/LST and keeps noisy $1\text{ km}$ labels.
+\item \textbf{Missing Retraining-Free UQ \& Calibration Overloading:} \textbf{Singh et al.\ (2024)} reports $80\%$ of EO ML datasets omit uncertainty, while \textbf{Garshasbi et al.\ (2025, \texttt{BHED-U-Net})} requires Bayes-by-Backprop variational retraining and $100$ stochastic passes. Reusing \texttt{scene3} for early stopping, $\tau^*$, and conformal $\hat{q}$ induces selection optimism, and raw $250$-px strata represent only $2.5\%$ of one $1\text{ km}$ MODIS block.
+\item \textbf{Confounded Attribution:} If coarse \texttt{S5P} enters Stage-1 CNNs, Stage-2 \texttt{TreeSHAP} cannot unconfound optical spatial features from atmospheric aerosol signals.
+\end{itemize}
+
+\begin{tcolorbox}[colback=tint,colframe=navy,boxrule=0pt,leftrule=2.5pt,arc=0pt]
+\textbf{Core Idea in One Sentence:} Starting from an unhandicapped Sentinel-2 adaptation of \texttt{DAFDM} (\texttt{3-band B12/B11/B2} and \texttt{+S5P} via custom PyTorch \texttt{EFPM\_ECA}), we train a strictly optical-only \texttt{12}-band Stage-1 U-Net (\texttt{scene\_2fold} OOF) coupled into $160\text{ m}$ \texttt{LightGBM}/\texttt{XGBoost} ($37$ core features), audited on uncontaminated \texttt{scene3} via \textbf{Support-Aware Conformal UQ ($1\text{ km}$ blocks)} and \textbf{Unconfounded 4-Group TreeSHAP}.
+\end{tcolorbox}
+
+\section{Verified Literature Framing \& Methodology}
+All models share identical geographic splits (\texttt{scene1+2} train, \texttt{scene3} val/calibration, \texttt{scene4} held-out test across $504$ patches and the overlap-averaged $8{,}192 \times 9{,}344$ mosaic):
+\begin{enumerate}[leftmargin=5mm,itemsep=2pt]
+\item \textbf{Anchor Baselines (\texttt{M0}, \texttt{B\_DAFDM}):} \texttt{M0} (bug-fixed \texttt{SEN2FIRE} U-Net correcting \texttt{Train.py}'s $\mathrm{mIoU}=\mathrm{mean}(\mathrm{F1})$ and \texttt{Test.py}'s $1$-indexed border/overlap bugs) and \texttt{B\_DAFDM} (\texttt{configs/b\_dafdm.yaml}: custom PyTorch \texttt{EFPM\_ECA} since \texttt{smp 0.6.0} lacks \texttt{efpm\_eca}, preserving $5$-stage \texttt{VGG16} \texttt{features[:5]} $[H..H/16]$; benchmarking canonical \texttt{3-band [B12, B11, B2]} and \texttt{3-band + S5P} with \texttt{VGG16} (\texttt{weights=null}), \texttt{BCE}, and $0.50$ cutoff, plus optional \texttt{+NDVI/NBR}).
+\item \textbf{Pure Tabular \& Optical-Only Stage-1 DL (\texttt{M1}, \texttt{M2}):} \texttt{M1} ($26$ pure-physics features at $160\text{ m}$) and \texttt{M2} (strictly optical-only \texttt{12}-band \texttt{MobileNetV2-UNet + Custom EFPM\_ECA + Focal-Tversky}, fixed $30$-epoch cosine schedule, \texttt{scene\_2fold} \texttt{scene1}$\leftrightarrow$\texttt{scene2} OOF; \texttt{without\_eca} [\texttt{use\_eca=False}] and \texttt{bce\_only} ablations; dropping \texttt{with\_tv} and \texttt{spatial\_4fold}).
+\item \textbf{Optional Controlled EO Foundation Ablation (\texttt{M3}):} \texttt{Galileo-Tiny} ($5.3\text{M}$, code/normalization from GitHub \texttt{nasaharvest/galileo}, $10$ raw-DN bands at $P=4$ on $64\times64$ tiles $\rightarrow 32\times32$ cells, \texttt{fixed\_month=0}, \texttt{train}-PCA-$16$; noting Table 17's $78.0\%$ is SAR and optical S2 used $P=2/4$ lagging \texttt{CROMA}) evaluated cleanly as \texttt{M4\_core} ($37$) vs.\ \texttt{M4\_with\_galileo} ($53$).
+\item \textbf{Stage-2 Hybrid Fusion (\texttt{M4\_core}, \texttt{M4\_no\_s5p}):} \texttt{LightGBM}/\texttt{XGBoost} at \texttt{cell\_160m} ($16\times16 \rightarrow 32\times32$; dropping \texttt{cell\_100m} and boundary weighting), tuning \texttt{n\_estimators} and $\tau^*$ strictly via \texttt{train} $2$-fold OOF over $37$ disjoint features:
+\begin{itemize}[leftmargin=4mm,itemsep=1pt]
+\item \texttt{spatial\_dl} ($11$ core; $27$ w/ opt.\ \texttt{M3}): \texttt{p\_dl\_unet}, \texttt{dl\_logit}, clipped entropy $H_{\mathrm{DL}}(p) = -[\tilde{p}\log\tilde{p} + (1-\tilde{p})\log(1-\tilde{p})]$, cell max/std, and $3\times3/15\times15/51\times51$ context;
+\item \texttt{swir\_thermal} ($8$): \texttt{B11}, \texttt{B12}, bounded \texttt{B12/B11} \& \texttt{B12/B8} ($[0,100]$), $15\times15/51\times51$ \texttt{B12}, and pixel-grid \texttt{b12\_grad\_energy} / \texttt{b12\_laplacian\_energy} ($20\text{ m}$ native \texttt{B12} on $10\text{ m}$ grid, motivated as a VHR \texttt{AFENet} analogy);
+\item \texttt{burn\_interference} ($13$): unclipped active-fire \texttt{MIRBI} ($10\,\text{B12} - 9.8\,\text{B11} + 2.0$ on $R \ge 0.0$ preserving $\text{B12}>1.0$), bounded \texttt{BAIS2} ($[-10,10]$ via $0.865\,\mu\text{m}$ \texttt{image[8]}), guarded \texttt{NBR}, \texttt{NBR2}, \texttt{NDVI}, \texttt{NDWI}, \texttt{Haze\_blue\_red}, \texttt{nbr\_grad\_energy}, $15\times15/51\times51$ \texttt{NBR}, and \texttt{B2/B4/B8};
+\item \texttt{s5p\_aerosol} ($5$, dropped exclusively in \texttt{M4\_no\_s5p}): \texttt{s5p\_aerosol}, patch mean/std/max, and local contrast.
+\end{itemize}
+\item \textbf{Uncontaminated Conformal UQ \& 4-Group \texttt{TreeSHAP} (\texttt{M5a}/\texttt{M5b}):} Vectorized NumPy \texttt{float32} + \texttt{bool}-mask Split Conformal (no \texttt{MAPIE}) on uncontaminated \texttt{scene3} ($\alpha \in \{0.05, 0.10\}$; deduplicated $5{,}504 \times 13{,}952$ mosaic for mosaic level): primary \texttt{Marginal LAC} + \texttt{Class-Mondrian} with $1\text{ km}$ block support accounting ($\ge 30$ deduplicated blocks of $100\times100$ px), plus mandatory \texttt{Low vs.\ High S5P} (\texttt{train\_p50}/\texttt{p75}) \texttt{scene4} shift audit (and conditional 4-way calibration if \texttt{scene3} strata pass $\ge 30$ blocks), honestly diagnosing \texttt{scene3} $\rightarrow$ \texttt{scene4} shift without claiming out-of-region guarantees (\textbf{Ploton et al., 2020}). For \texttt{M5b}, exact \texttt{TreeSHAP} ($N \ge 10{,}000$, $\mathrm{atol}=10^{-4}$ for float32 \texttt{XGBoost} drift) reports both prevalence-weighted global ($w_s = N_s / N_{\mathrm{total}}$) and per-stratum (\texttt{TP/FP/FN/TN}) attributions while disclosing cross-group collinearity (\texttt{B12/B8} vs.\ \texttt{NBR}).
+\end{enumerate}
+
+\section{Dual-Hardware Execution & Verification Gate}
+\textbf{Phase 0 is verified complete} ($\texttt{pytest}$ passing $8/8$, \texttt{preflight.py} aligned on \texttt{vram\_free\_gb} $\rightarrow$ \texttt{cpu\_tabular\_uq} locally on Ryzen 9 8945HS / $14.85\text{ GiB}$ RAM / $119\text{ GiB}$ free disk). Stage-1 DL (\texttt{M0}, \texttt{B\_DAFDM}, optical \texttt{M2} + 2-fold OOF, optional \texttt{M3}) executes on \textbf{Google Colab T4 GPU (\texttt{gpu\_t4\_fp16})}, transferring compact compressed \texttt{float16} \texttt{.npz} mosaics and \texttt{.parquet} cell tables ($< 200\text{ MB}$ active outputs), while Phase 1 ingestion, \texttt{M1}, \texttt{M4}/\texttt{M4\_no\_s5p}, \texttt{M5a}, \texttt{M5b}, evaluation, and \texttt{pytest} run locally on CPU.
+
+\end{document}

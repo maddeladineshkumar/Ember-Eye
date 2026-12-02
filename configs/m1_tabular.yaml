@@ -1,0 +1,57 @@
+# M1: Pure Tabular ML Baseline (LightGBM & XGBoost on 160m physics/aerosol features, no DL)
+# Uses 2-fold scene1 <-> scene2 CV strictly inside `train` for tree early stopping and
+# threshold selection (tau*) so `scene3` stays uncontaminated for validation & M5a conformal UQ.
+
+model_stage: "M1"
+model_name: "pure_tabular_gbdt"
+execution_target: "cpu_tabular_uq"
+
+grid:
+  mode: "cell_160m"  # Exact 16x16 blocks -> 32x32 grid per 512x512 patch (no padding/cropping)
+  cell_size_px: 16
+  upsampling_mode: "nearest_16x16"  # Exact 32x32 -> 512x512 block repeat prior to pixel/mosaic scoring
+
+# Pure physics feature groups only (strictly excludes all spatial_dl / Galileo DL features)
+feature_schema_source: "configs/m4_hybrid.yaml"  # Canonical source for the 26 physics+S5P columns and pooling/gradient/S5P extraction rules
+feature_groups:
+  - "swir_thermal"
+  - "burn_interference"
+  - "s5p_aerosol"
+
+cv_for_trees_and_threshold:
+  strategy: "scene_2fold_oof"  # scene1 <-> scene2 strictly within train
+  split: "train"
+  grid_min: 0.05
+  grid_max: 0.95
+  grid_steps: 181
+  objective: "fire_f1"
+
+models:
+  lightgbm:
+    objective: "binary"
+    metric: "average_precision"
+    n_estimators: 1200
+    learning_rate: 0.03
+    num_leaves: 63
+    subsample_for_bin: 200000
+    colsample_bytree: 0.8
+    subsample: 0.8
+    min_child_samples: 50
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    n_jobs: -1
+    early_stopping_rounds: 50
+  xgboost:
+    objective: "binary:logistic"
+    eval_metric: "aucpr"
+    tree_method: "hist"
+    n_estimators: 1200
+    learning_rate: 0.03
+    max_depth: 6
+    colsample_bytree: 0.8
+    subsample: 0.8
+    min_child_weight: 10.0
+    reg_alpha: 0.1
+    reg_lambda: 1.0
+    n_jobs: -1
+    early_stopping_rounds: 50

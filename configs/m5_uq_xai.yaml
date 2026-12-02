@@ -1,0 +1,60 @@
+# M5: Support-Aware Split/Class-Mondrian Conformal UQ (M5a) & Unconfounded 4-Group TreeSHAP (M5b)
+# Key Statistical & Algorithmic Fixes:
+# 1. No scene3 overloading: early stopping & tau* occur via train OOF; scene3 is dedicated to
+#    independent validation & conformal calibration (deduplicated 5,504x13,952 mosaic for mosaic level).
+# 2. Primary conformal modes: `marginal_lac` + `mondrian_class_conditional` with explicit 1 km
+#    MOD14A1 block support accounting (1 block = 100x100 px = 10,000 pixels at pixel_512).
+# 3. Smoke-regime analysis: mandatory `Low vs High S5P` shift diagnostic on scene4; conditional 4-way
+#    `(Class x Smoke)` calibration runs ONLY if every deduplicated scene3 stratum has >= 30 1 km blocks.
+# 4. Vectorized NumPy quantile calibration directly on pixel grids (MAPIE dropped as mandatory dependency).
+# 5. TreeSHAP additivity_atol raised to 1.0e-4 (XGBoost float32 drift ~1.34e-5 at 400 trees);
+#    reports BOTH prevalence-weighted global SHAP and per-stratum (TP/FP/FN/TN) SHAP + collinearity disclosure.
+
+model_stage: "M5"
+model_name: "conformal_treeshap_audit"
+execution_target: "cpu_tabular_uq"
+
+conformal:
+  calibration_split: "val"  # Strictly scene3 only
+  mosaic_cal_deduplication: true  # Overlap-averaged scene3 mosaic (5504x13952) for eval_level="mosaic"
+  alphas: [0.05, 0.10]
+  primary_cal_modes:
+    - "marginal_lac"
+    - "mondrian_class_conditional"
+  cal_modes:
+    - "marginal_lac"
+    - "mondrian_class_conditional"
+    - "smoke_regime_mondrian"  # Conditional on min_stratum_blocks_1km >= 30 in deduplicated scene3
+  smoke_regime:
+    variable: "s5p_aerosol"
+    threshold_stat: "train_p50"  # Cutoff stored in normalization_stats (computed_from_split='train')
+    sensitivity_stat: "train_p75"
+    regimes: ["low_s5p", "high_s5p"]
+    block_size_px_1km: 100  # MOD14A1 1 km native block = 100x100 S2 10m pixels (10,000 px/block)
+    min_stratum_blocks_1km: 30  # Meaningful 1 km independent-block threshold (never 250 raw pixels!)
+    shift_diagnostic_always_enabled: true
+  quantile_method: "higher"
+  use_mapie: false
+  encode_sets_as_bool_masks: true  # Vectorized bool masks (in_set_0, in_set_1) avoid Python set OOM on 76.8M-132M px
+  eval_unit: "pixel_512"
+  eval_levels:
+    - "patch"
+    - "mosaic"
+  claim_out_of_region_guarantee: false  # Report scene3 -> scene4 gaps honestly as shift diagnostics
+
+treeshap:
+  target_split: "test"  # scene4 test cells
+  models_to_audit: ["lightgbm", "xgboost"]
+  feature_perturbation: "tree_path_dependent"
+  sample_size: 10000
+  stratify_by: ["TP", "FP", "FN", "TN"]
+  reporting_modes: ["prevalence_weighted_global", "per_stratum_tp_fp_fn_tn"]
+  prevalence_weights: "scene4_stratum_fractions"  # w_s = N_s / N_total across TP/FP/FN/TN
+  additivity_atol: 1.0e-4  # Raised from 1e-5 for float32 XGBoost margin drift at >= 400 trees
+  disclose_cross_group_collinearity: true
+  include_galileo_in_group: "spatial_dl"
+  groups:
+    - "spatial_dl"
+    - "swir_thermal"
+    - "burn_interference"
+    - "s5p_aerosol"

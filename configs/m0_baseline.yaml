@@ -1,0 +1,25 @@
+# M0: Published SEN2FIRE U-Net Baseline Reproduction (Xu et al., 2024)
+# Preserves Baseline_code.zip training setup while fixing Train.py metric/UnboundLocal
+# and Test.py 1-indexed mosaic stitching bugs in our evaluator.
+
+model_stage: "M0"
+model_name: "sen2fire_baseline_unet"
+execution_target: "gpu_t4_fp16"
+baseline_seed: 1234
+
+variants:
+  vanilla_optical:
+    mode: 0
+    description: "Vanilla B1-B12 (without S5P aerosol)"
+  swir_plus_aerosol:
+    mode: 5
+    description: "SWIR composite (B12, B8, B4) + S5P aerosol"
+
+training:
+  batch_size: 8
+  lr: 1.0e-4
+  weight_decay: 5.0e-4
+  poly_lr_power: 0.9
+  num_steps: 5000
+  val_interval: 500
+  pos_weight: 10.0

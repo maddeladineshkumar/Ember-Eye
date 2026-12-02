@@ -1,0 +1,71 @@
+# M2: Improved Optical-Only Lightweight DL (MobileNetV2-UNet + Custom EFPM_ECA + Focal-Tversky)
+# CRITICAL DESIGN FIXES:
+# 1. Optical-only (in_channels: 12 S2 bands, strictly excluding S5P aerosol) so M4 vs M4_no_s5p
+#    and 4-Group TreeSHAP have zero S5P leakage through Stage-1 DL features.
+# 2. Custom PyTorch EFPM_ECA decoder module (smp 0.6.0 raises ValueError for decoder_attention_type="efpm_eca").
+# 3. Dropped Zhao & Ban (2025) with_tv bloat (bitemporal/SAR burned-area mismatch) and spatial_4fold.
+# 4. Fixed-epoch cosine schedule / train-OOF monitoring so scene3 stays uncontaminated for M5a UQ.
+
+model_stage: "M2"
+model_name: "lightweight_optical_unet"
+execution_target: "gpu_t4_fp16"
+
+architecture:
+  encoder_name: "mobilenet_v2"  # "mobilenet_v2" or "resnet18"
+  encoder_weights: "imagenet"
+  in_channels: 12  # Optical-only S2 (B1..B12); S5P enters exclusively in Stage-2 tabular fusion
+  optical_bands_only: true
+  decoder_module: "custom_efpm_eca"  # Custom PyTorch EFPM (ECA-Net Conv1D k=3); without_eca sets custom_efpm_no_eca
+  eca_kernel_size: 3
+  classes: 1
+
+loss:
+  name: "focal_tversky"
+  tversky_alpha: 0.3
+  tversky_beta: 0.7
+  tversky_gamma: 0.75
+  focal_weight: 0.5
+  tversky_weight: 0.5
+  focal_alpha: 0.75
+  focal_gamma: 2.0
+
+ablations:
+  without_eca:
+    architecture:
+      decoder_module: "custom_efpm_no_eca"  # Identical custom decoder topology with ECA channel weighting disabled
+  bce_only:
+    loss:
+      name: "bce_with_logits"
+
+augmentations:
+  random_horizontal_flip: true
+  random_vertical_flip: true
+  random_rot90: true
+
+training:
+  epochs: 30
+  lr_schedule: "cosine"
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  batch_size_t4: 8
+  batch_size_small_gpu: 4
+  crop_size_small_gpu: 256
+  use_amp: true  # Executes on Colab T4 GPU (gpu_t4_fp16) or small CUDA GPU
+  num_workers: 2
+  select_schedule_without_val_leakage: true  # Do not early-stop on scene3 (reserved for val & M5a)
+
+oof:
+  strategy: "scene_2fold"  # Strict scene1 <-> scene2 OOF within train
+  num_folds: 2
+  outputs: ["p_dl_unet", "dl_logit", "h_dl_entropy"]
+
+inference:
+  fixed_threshold: 0.50  # Direct fixed-cutoff comparison against M0 & B_DAFDM (0.50)
+  oof_threshold_tuning:
+    enabled: true
+    strategy: "scene_2fold_oof"  # Tuned on existing train OOF predictions (zero extra training, scene3 untouched)
+    split: "train"
+    grid_min: 0.05
+    grid_max: 0.95
+    grid_steps: 181
+    objective: "fire_f1"

@@ -1,0 +1,41 @@
+# M3: Optional Frozen EO Foundation Ablation (Galileo-Tiny 5.3M)
+# Fact-Check Notes (Tseng et al., ICML 2025):
+# - Table 17 78.0% mIoU is Sen1Floods11 SAR; optical S2 segmentation (MADOS/Cashew/SA-Crop)
+#   used P=2 or P=4 (P=8 was never tested for segmentation in Galileo) and lags CROMA.
+# - Kept strictly as an optional/controlled ablation (M4 w/ vs w/o Galileo) rather than
+#   betting core novelty on frozen foundation features.
+# - Source provenance: `single_file_galileo.py` and `config/normalization.json` live on
+#   GitHub (`github.com/nasaharvest/galileo`); model weights (`models/tiny/config.json`,
+#   `models/tiny/encoder.pt`) are fetched from HuggingFace/GitHub `nasaharvest/galileo`.
+
+model_stage: "M3"
+model_name: "galileo_tiny_frozen"
+optional_ablation: true
+execution_target: "gpu_t4_fp16"
+
+galileo:
+  code_github_repo: "nasaharvest/galileo"
+  code_github_branch: "main"
+  code_subpath: "single_file_galileo.py"
+  normalization_subpath: "config/normalization.json"
+  weights_repo: "nasaharvest/galileo"
+  weights_subpath: "models/tiny"
+  weights_dir: "data/pretrained/galileo_tiny"
+  code_filename: "single_file_galileo.py"
+  config_filename: "config.json"
+  encoder_filename: "encoder.pt"
+  normalization_filename: "normalization.json"
+  band_indices: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+  scaling_source: "pretrained_galileo_dn"  # Raw DN scale (~1300-2750) matching normalization.json
+  tile_size: 64
+  tiles_per_axis: 8  # 512 / 64 = 8 -> 64 tiles/patch -> 128x128 tokens at P=4
+  patch_size: 4  # Matches Galileo Table 13/17 optical S2 segmentation (P=4; 16x16/tile -> 128x128)
+  pool_output_factor: 4  # 128x128 (40m) -> 4x4 avg pool -> 32x32 (160m cells)
+  fixed_month: 0  # 0-indexed Jan NSW bushfire peak (verify 0-indexing in single_file_galileo.py)
+  batch_size: 16
+
+pca:
+  enabled: true
+  fit_split: "train"  # Strictly fit on train embeddings only
+  n_components: 16
+  whiten: false

@@ -1,0 +1,99 @@
+project:
+  name: "sen2fire_hybrid_wildfire"
+  seed: 42
+  stage_order: ["M0", "B_DAFDM", "M1", "M2", "M3", "M4", "M5"]
+
+paths:
+  downloads_dir: "data/downloads"
+  raw_data_dir: "data/raw/sen2fire"
+  reference_baseline_dir: "data/reference_baseline"
+  pretrained_galileo_dir: "data/pretrained/galileo_tiny"
+  registry_db: "data/sen2fire_registry.db"
+  features_dir: "data/features"
+  outputs_dir: "outputs"
+  checkpoints_dir: "outputs/checkpoints"
+  predictions_dir: "outputs/predictions"
+  tables_dir: "outputs/tables"
+  figures_dir: "outputs/figures"
+  logs_dir: "outputs/logs"
+
+zenodo:
+  record_id: "10881058"
+  sen2fire_zip_filename: "Sen2Fire.zip"
+  sen2fire_zip_size_bytes: 6346737700
+  sen2fire_zip_md5: "135be2af2a8577c6deb12cbd7cc76c1a"
+  baseline_zip_filename: "Baseline_code.zip"
+  baseline_zip_size_bytes: 16373
+  baseline_zip_md5: "ca9f5ef752e19b0dfcf76eab8413d8db"
+
+splits:
+  train:
+    scenes: ["scene1", "scene2"]
+    scene_counts:
+      scene1: 864
+      scene2: 594
+    expected_patches: 1458
+    split_list_rel: "dataset/train.txt"
+  val:
+    scenes: ["scene3"]
+    scene_counts:
+      scene3: 504
+    expected_patches: 504
+    split_list_rel: "dataset/val.txt"
+  test:
+    scenes: ["scene4"]
+    scene_counts:
+      scene4: 504
+    expected_patches: 504
+    split_list_rel: "dataset/test.txt"
+  total_patches: 2466
+
+mosaic_geometry:
+  patch_height: 512
+  patch_width: 512
+  overlap: 128
+  stride: 384
+  scene_grids:
+    scene1: {rows: 32, cols: 27}
+    scene2: {rows: 22, cols: 27}
+    scene3: {rows: 14, cols: 36, canvas_height: 5504, canvas_width: 13952}
+    scene4: {rows: 21, cols: 24, canvas_height: 8192, canvas_width: 9344}
+
+bands:
+  optical_count: 12
+  reflectance_scale: 10000.0
+  reflectance_floor: 0.0  # Floor R >= 0.0 only; do NOT upper-clip at 1.0 (active fires exceed B12 > 1.0)
+  eps: 1.0e-8
+  ratio_clip_min: 0.0
+  ratio_clip_max: 100.0
+  bais2_clip_min: -10.0
+  bais2_clip_max: 10.0
+  # Verified 0-indexed mapping into SEN2FIRE .npz `image` (12, 512, 512)
+  # Note: SEN2FIRE Table 1 labels 0.865 um (20 m, ESA B8A) as B9 (index 8)
+  # and 0.945 um (60 m, ESA B9) as B10 (index 9).
+  index_by_esa_name:
+    B1: 0
+    B2: 1
+    B3: 2
+    B4: 3
+    B5: 4
+    B6: 5
+    B7: 6
+    B8: 7
+    B8A: 8
+    B9: 9
+    B11: 10
+    B12: 11
+  galileo_10band_indices: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11]
+  galileo_10band_names: ["B2", "B3", "B4", "B5", "B6", "B7", "B8", "B8A", "B11", "B12"]
+
+runtime:
+  min_disk_free_ingestion_gb: 20.0
+  min_disk_free_steady_gb: 10.0
+  max_host_ram_gb: 8.0
+  vram_t4_min_free_gb: 12.0
+  vram_small_gpu_min_free_gb: 4.0
+  min_std_floor: 1.0e-6
+  max_active_outputs_mb: 200.0
+  mosaic_storage_dtype: "float16"
+  mosaic_compressed: true
