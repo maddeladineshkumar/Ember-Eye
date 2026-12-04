@@ -1,1 +1,1 @@
-"""Epsilon-safe spectral indices, multi-scale pooling, and Parquet feature builders."""
+"""Epsilon-safe native 20 m SWIR physics, local contrast/texture, and Parquet builders."""

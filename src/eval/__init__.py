@@ -1,1 +1,1 @@
-"""Metric computation, scene4 overlap mosaic reconstruction, and reporting."""
+"""Active-fire evaluation metrics, OOD Seamlines/CalFire audits, and reporting."""

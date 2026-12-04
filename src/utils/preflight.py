@@ -19,6 +19,7 @@ REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ("scipy", "scipy"),
     ("pandas", "pandas"),
     ("pyarrow", "pyarrow"),
+    ("PIL", "pillow"),
     ("yaml", "pyyaml"),
     ("tqdm", "tqdm"),
     ("psutil", "psutil"),
@@ -41,7 +42,7 @@ REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
 
 @dataclass(frozen=True)
 class HardwareReport:
-    """Measured runtime hardware resources and resolved SEN2FIRE hardware profile."""
+    """Measured runtime hardware resources and resolved Active-Fire DL+ML hardware profile."""
 
     python_version: str
     platform_system: str

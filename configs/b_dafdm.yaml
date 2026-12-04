@@ -1,70 +1,39 @@
-# B_DAFDM: Sentinel-2 Adaptation of Gao et al. (2025, IEEE JSTARS — DAFDM)
-# Verified Paper Notes (Gao et al., 2025):
-# - Original DAFDM trained on 161 visually cleaned Landsat-8 256x256 positive patches
-#   (0.04% test pixel prevalence), augmented 5x before splitting (805 pos + 805 neg),
-#   scaled 0-255, trained 100 epochs (Adam 1e-4), and never mentions ImageNet weights.
-# - Table VI proved canonical 3-band (7/6/2) [87.28% IoU / 93.21% F1] outperformed adding
-#   NBR [85.45% IoU] or NDVI [84.85% IoU]; only 7/6/2 + 30m ST_B10 LST improved [87.49% IoU].
-# - SEN2FIRE lacks thermal TIR/LST and keeps uncleaned 1 km MOD14A1 labels, so B_DAFDM MUST
-#   evaluate canonical 3-band (B12, B11, B2) and (B12, B11, B2) + S5P (never handicapping
-#   the baseline with only 6-band NDVI+NBR+S5P).
-# - Note: smp 0.6.0 does NOT implement 'efpm_eca' (raises ValueError); decoder_module uses
-#   a custom PyTorch EFPM_ECA implementation (ECA-Net Conv1D k=3 over concatenated skips).
+# B_DAFDM: Journal Active-Fire DL Baseline (Gao et al., IEEE J-STARS 2025; Fusioka et al., IEEE TGRS 2026)
+# Evaluated fairly on the exact same 3-band (B12, B11, B8A) 5-fold tile-cluster-disjoint splits.
+# Note: custom_efpm_eca is retained strictly for faithful baseline reproduction (not claimed as our novelty).
 
 model_stage: "B_DAFDM"
-model_name: "dafdm_s2_adapted"
+model_name: "dafdm_s2_journal_baseline"
 execution_target: "gpu_t4_fp16"
-default_variant: "canonical_3band_plus_s5p"
-primary_variants: ["canonical_3band", "canonical_3band_plus_s5p"]
-
-variants:
-  canonical_3band:
-    optical_bands: ["B12", "B11", "B2"]
-    spectral_indices: []
-    include_s5p_aerosol: false
-    early_projection: false  # Eq. (1): identity pass-through when c == 3
-    description: "Canonical Sentinel-2 equivalent of Landsat-8 (7/6/2)"
-  canonical_3band_plus_s5p:
-    optical_bands: ["B12", "B11", "B2"]
-    spectral_indices: []
-    include_s5p_aerosol: true
-    early_projection: true  # Eq. (1): 1x1 Conv (4 -> 3)
-    description: "Canonical 3-band (B12, B11, B2) + standardized S5P aerosol"
-  aux_indices_plus_s5p:
-    optical_bands: ["B12", "B11", "B2"]
-    spectral_indices: ["ndvi", "nbr"]
-    include_s5p_aerosol: true
-    early_projection: true  # Eq. (1): 1x1 Conv (6 -> 3)
-    description: "Optional Table VI index-interference check (B12, B11, B2 + NDVI + NBR + S5P)"
 
 inputs:
-  standardization: "train_only_zscore"  # Leak-free train-only z-score replacing 0-255 stretch
+  bands: ["B12", "B11", "B8A"]
+  in_channels: 3
+  standardization: "train_fold_zscore"
 
 architecture:
-  early_projection_out_channels: 3  # Eq. (1): 1x1 Conv reducing c > 3 channels to 3
   backbone: "vgg16"
-  backbone_weights: null  # Original DAFDM never specifies ImageNet pretraining
-  encoder_stages: 5  # Use VGG16 features[:5] at [H, H/2, H/4, H/8, H/16] (64,128,256,512,512); do NOT drop HxW skip!
+  backbone_weights: null  # Matches original Gao et al. (2025)
+  encoder_stages: 5       # Uses VGG16 features[:5] [H..H/16] preserving 64@H shallow details
   encoder_resolutions: ["1", "1/2", "1/4", "1/8", "1/16"]
-  decoder_module: "custom_efpm_eca"  # Custom PyTorch module (smp 0.6.0 lacks efpm_eca)
+  decoder_module: "custom_efpm_eca"  # Custom PyTorch ECA-Net (k=3) decoder since smp 0.6.0 lacks efpm_eca
   eca_kernel_size: 3
   classes: 1
 
 loss:
-  name: "bce_with_logits"  # Matches DAFDM Eq. (2)
+  name: "bce_with_logits"
 
 inference:
-  fixed_threshold: 0.50  # Matches DAFDM Sec. III-A
-  also_log_train_oof_threshold_sensitivity: false  # Keep Phase 2 single-run on train; PR-AUC provides threshold-free comparison
+  fixed_threshold: 0.50
+  also_log_inner_oof_threshold: true
 
 training:
   optimizer: "adam"
-  epochs: 40  # Adapted for 1,458 full 512x512 patches on T4 GPU (vs 100 on 224x224 crops)
+  epochs: 40
   lr: 1.0e-4
   weight_decay: 0.0
-  batch_size_t4: 8
-  batch_size_small_gpu: 4
-  crop_size_small_gpu: 224  # Matches DAFDM Sec. IV-B random crop on small GPUs
+  batch_size_t4: 16
+  batch_size_small_gpu: 8
   use_amp: true
   num_workers: 2
   augmentations:

@@ -1,87 +1,69 @@
-# M4: Proposed Hybrid Optical-DL + Tabular ML Fusion (OOF/Full M2 + Multi-Scale + Physics + S5P)
-# Core Model (M4_core): 37 disjoint features (11 optical spatial_dl + 8 swir_thermal + 13 burn_interference + 5 s5p_aerosol).
-# Paired Ablations:
-#   - M4_no_s5p (32 features): drops ONLY the 5-feature s5p_aerosol group (unconfounded because M2 is optical-only!).
-#   - M4_with_galileo (53 features): optional ablation enabling M3 Galileo PCA-16 inside spatial_dl (+16 -> 27 spatial_dl).
-#   - M4_with_galileo_no_s5p (48 features): optional S5P ablation alongside Galileo.
-# Cleanliness Fixes:
-#   - Grid standardized strictly to cell_160m (16x16 blocks -> 32x32 grid; dropped cell_100m & train_boundary_confidence_weighting).
-#   - Tree early stopping (n_estimators) & threshold tau* tuned via 2-fold scene1 <-> scene2 OOF strictly inside train
-#     so scene3 remains uncontaminated for validation & M5a conformal calibration.
+# M4: Stage-2 Hybrid DL + ML Fusion (LightGBM & XGBoost at Native 20 m Pixels)
+# Combines OOF spatial context from M2 (ResNet18-UNet) with saturation-safe 20 m SWIR physics
+# and local neighborhood contrast/edge texture across 18 clean features (3 disjoint groups).
 
 model_stage: "M4"
-model_name: "hybrid_dl_gbdt"
+model_name: "hybrid_unet_20m_gbdt"
 execution_target: "cpu_tabular_uq"
 
 features:
-  grid_mode: "cell_160m"
-  cell_size_px: 16
-  upsampling_mode: "nearest_16x16"  # Exact 32x32 -> 512x512 block repeat prior to pixel/mosaic scoring
-  s5p_parquet_scale: "raw_uvai"  # Store unscaled B13 UVAI so train_p50 / train_p75 cutoffs align 1:1
-  pooling_windows_px: [3, 15, 51]  # 30m, 150m, 510m reflect-padded pixel grid (note B12 is 20m native resampled to 10m grid)
-  spatial_grad_operator: "central_diff_3x3"  # Reflect-padded 0.5*(u[y,x+1]-u[y,x-1]), 0.5*(u[y+1,x]-u[y-1,x])
-  use_galileo_pca: false  # Core M4 uses 37 features; set true for optional M4_with_galileo (53 features)
-  galileo_prefix: "galileo_"
-  galileo_n_components: 16
-  use_s5p_aerosol: true  # Set false for M4_no_s5p ablation (drops ONLY group s5p_aerosol)
-
-  # Exhaustive, pairwise-disjoint 4-group TreeSHAP schema (100% aligned with m5_uq_xai.yaml).
-  # Note: CSI (= B8 / B12) is omitted (monotone reciprocal of swir_nir_ratio_12_8 = B12 / B8).
+  grid_mode: "native_20m_pixel"
+  cell_size_px: 1
+  upsampling_mode: "none"
+  local_contrast_window_px: 15
+  spatial_grad_operator: "central_diff_3x3"
   groups:
-    spatial_dl:
-      - "p_dl_unet"
+    dl_spatial:
+      - "p_dl"
       - "dl_logit"
       - "h_dl_entropy"
-      - "p_dl_cell_max"
-      - "p_dl_cell_std"
       - "p_dl_3x3_mean"
-      - "p_dl_15x15_mean"
-      - "p_dl_51x51_mean"
-      - "p_dl_15x15_std"
-      - "dl_logit_15x15_mean"
-      - "dl_logit_51x51_mean"
-      # Optional: plus galileo_0..galileo_15 when use_galileo_pca is true (11 core / 27 w/ Galileo)
-    swir_thermal:
-      - "b11_swir1"
+      - "p_dl_9x9_max"
+    swir_physics:
       - "b12_swir2"
+      - "b11_swir1"
+      - "b8a_nir"
       - "swir_ratio_12_11"
-      - "swir_nir_ratio_12_8"
-      - "b12_15x15_mean"
-      - "b12_51x51_mean"
+      - "swir_nir_ratio_12_8a"
+      - "swir_diff_12_11"
+      - "swir_nir_diff_12_8a"
+      - "sat_swir"
+    local_contrast_texture:
+      - "b12_local_contrast_15x15"
+      - "ratio_12_8a_local_contrast_15x15"
+      - "b12_3x3_max"
       - "b12_grad_energy"
       - "b12_laplacian_energy"
-    burn_interference:
-      - "nbr"
-      - "nbr2"
-      - "bais2"
-      - "mirbi"
-      - "nbr_15x15_mean"
-      - "nbr_51x51_mean"
-      - "nbr_grad_energy"
-      - "ndvi"
-      - "ndwi"
-      - "haze_blue_red"
-      - "b2_blue"
-      - "b4_red"
-      - "b8_nir"
-    s5p_aerosol:
-      - "s5p_aerosol"
-      - "s5p_patch_mean"
-      - "s5p_patch_std"
-      - "s5p_patch_max"
-      - "s5p_local_contrast"
+
+sampling:
+  keep_all_valid_positives: true
+  background_ratio_per_pos: 20
+  include_hard_swir_clutter: true
+
+evaluation_tracks:
+  track_a_fusioka_cv: "5-fold tile-cluster-disjoint CV (24 clusters across 26 tiles)"
+  track_b1_calfire_native: "CalFire S2-25Fires native 18/3/4 incident-disjoint split"
+  track_b2_calfire_stretch_transfer: "Fusioka-trained M2+M4 zero-shot on CalFire 233 chips with [0..0.60, 0..0.50, 0..0.45] stretch alignment"
+  track_c_seamlines_ood: "Zero-fine-tuning OOD commission audit on 441 Fusioka Seamlines patches"
+
+cv_for_trees_and_threshold:
+  strategy: "inner_cluster_4fold_oof"
+  split: "outer_train"
+  grid_min: 0.05
+  grid_max: 0.95
+  grid_steps: 181
+  objective: "scene_macro_fire_f1"
 
 models:
   lightgbm:
     objective: "binary"
     metric: "average_precision"
-    n_estimators: 1200
+    n_estimators: 1000
     learning_rate: 0.03
     num_leaves: 63
-    subsample_for_bin: 200000
     colsample_bytree: 0.8
     subsample: 0.8
-    min_child_samples: 50
+    min_child_samples: 30
     reg_alpha: 0.1
     reg_lambda: 1.0
     n_jobs: -1
@@ -90,21 +72,13 @@ models:
     objective: "binary:logistic"
     eval_metric: "aucpr"
     tree_method: "hist"
-    n_estimators: 1200
+    n_estimators: 1000
     learning_rate: 0.03
     max_depth: 6
     colsample_bytree: 0.8
     subsample: 0.8
-    min_child_weight: 10.0
+    min_child_weight: 5.0
     reg_alpha: 0.1
     reg_lambda: 1.0
     n_jobs: -1
     early_stopping_rounds: 50
-
-cv_for_trees_and_threshold:
-  strategy: "scene_2fold_oof"  # scene1 <-> scene2 strictly within train (no scene3 hyperparameter sweeps)
-  split: "train"
-  grid_min: 0.05
-  grid_max: 0.95
-  grid_steps: 181
-  objective: "fire_f1"

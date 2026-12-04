@@ -1,1 +1,1 @@
-"""Split/Mondrian Conformal UQ and EO-adapted Grouped TreeSHAP modules."""
+"""Non-empty 3-way Class-Mondrian Conformal Triage and 3-group TreeSHAP modules."""

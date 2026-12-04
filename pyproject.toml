@@ -1,7 +1,7 @@
 [project]
-name = "sen2fire-hybrid-wildfire"
+name = "conformal-active-fire-mldl"
 version = "0.1.0"
-description = "Unconfounded Optical-Tabular Hybrid Learning with Support-Aware Split Conformal Uncertainty and Grouped TreeSHAP for Multi-Sensor Satellite Wildfire Detection"
+description = "Two-Stage Spatial Deep Learning and Native 20 m SWIR Physics Stacking with Non-Empty Conformal Triage and Disentangled TreeSHAP for Sentinel-2 Active-Fire Segmentation"
 readme = "README.md"
 requires-python = ">=3.10,<3.13"
 dependencies = [
@@ -9,6 +9,7 @@ dependencies = [
     "scipy",
     "pandas",
     "pyarrow",
+    "pillow",
     "pyyaml",
     "tqdm",
     "psutil",

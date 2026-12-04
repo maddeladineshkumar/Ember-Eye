@@ -13,7 +13,8 @@ dist/
 # === Research Literature PDFs (Keep Local Only; Track metadata/ & Markdown Indexes) ===
 /papers/
 /EXTRA_RESEARCH/
-Selected_11_Research_Papers/*.pdf
+Selected_13_Research_Papers/*.pdf
+archive/sen2fire_legacy/11_DATASET_PAPER_*.pdf
 
 # === Experiment Checkpoints, Raw Predictions & Logs (Track outputs/tables & outputs/figures) ===
 /outputs/checkpoints/
@@ -51,6 +52,7 @@ mlruns/
 wandb/
 .DS_Store
 Thumbs.db
+.licenses/
 *.tmp
 *.aux
 *.fdb_latexmk

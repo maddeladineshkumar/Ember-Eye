@@ -1,1 +1,1 @@
-"""SEN2FIRE Hybrid ML + DL Wildfire Detection package."""
+"""ConformalFire-MLDL (`Ember-Eye`) Sentinel-2 active-fire segmentation package."""
