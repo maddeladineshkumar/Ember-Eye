@@ -17,9 +17,9 @@ Research workspace for a solo B.Tech project combining **Deep Learning (`ResNet1
 ## Navigation Index
 
 ### Core Novelty, Implementation & Agent Rules
-- **[novelty.md](novelty.md)** — Verified `2020–2026` IEEE/Elsevier journal gaps, 3 clean `DL + ML` novelty pillars, and falsifiable hypotheses.
-- **[IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md](IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md)** — Strict `2020–2026` peer-reviewed IEEE & Elsevier journal comparison matrix (`B_DAFDM`, `Fusioka 2024/2026`, `DualSight-Fire 2026`, conformal UQ, and XAI).
-- **[exact_implementation.md](exact_implementation.md)** — End-to-end engineering blueprint (`ResNet18-UNet` OOF → `20 m` `LightGBM`/`XGBoost` `18` features → 3-way Conformal Triage → `M1 vs M4` `TreeSHAP`), dual-hardware split, and `< 200 MB` artifact budget.
+- **[docs/novelty.md](docs/novelty.md)** — Verified `2020–2026` IEEE/Elsevier journal gaps, 3 clean `DL + ML` novelty pillars, and falsifiable hypotheses.
+- **[docs/IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md](docs/IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md)** — Strict `2020–2026` peer-reviewed IEEE & Elsevier journal comparison matrix (`B_DAFDM`, `Fusioka 2024/2026`, `DualSight-Fire 2026`, conformal UQ, and XAI).
+- **[docs/exact_implementation.md](docs/exact_implementation.md)** — End-to-end engineering blueprint (`ResNet18-UNet` OOF → native `20 m` `LightGBM`/`XGBoost` → empirical non-empty triage → `M1 vs M4` `TreeSHAP`), held-out zero-shot transfer, and sampled-feature artifact plan.
 - **[AGENTS.md](AGENTS.md)** — Mandatory coding, anti-leakage, radiometric safety, and verification gates.
 
 ### Operational Specifications (`docs/`)
@@ -27,12 +27,15 @@ Research workspace for a solo B.Tech project combining **Deep Learning (`ResNet1
 - **[docs/PIPELINE_AND_EXPERIMENTS.md](docs/PIPELINE_AND_EXPERIMENTS.md)** — `B_RULES`, `B_DAFDM`, `M1`, `M2`, `M4`, `M5a` (non-empty 3-way Conformal Triage), and `M5b` (`M1 vs M4` 3-group `TreeSHAP` + drop-group ablation).
 - **[docs/ENVIRONMENT_AND_EXECUTION_GUIDE.md](docs/ENVIRONMENT_AND_EXECUTION_GUIDE.md)** — Dependency stack, YAML contract (`configs/*.yaml`), `pytest` verification, and Phases 1–6 execution gates.
 - **[docs/PHASE_ROADMAP.md](docs/PHASE_ROADMAP.md)** — End-to-end Phases `0–6` milestone summary.
-- **[docs/CLEANUP_AND_MAINTENANCE.md](docs/CLEANUP_AND_MAINTENANCE.md)** — Disk-budget rules (`< 200 MB` active outputs), archive cleanup, and `.gitignore` policy.
+- **[docs/CLEANUP_AND_MAINTENANCE.md](docs/CLEANUP_AND_MAINTENANCE.md)** — Retained/transfer artifact budget (`< 200 MB`), archive cleanup, and `.gitignore` policy.
 - **[docs/READING_GUIDE.md](docs/READING_GUIDE.md)** — Focused reading order across the key IEEE & Elsevier journal papers.
 - **[docs/RESEARCH_MODEL_MAP_2021_2026.md](docs/RESEARCH_MODEL_MAP_2021_2026.md)** — `2021–2026` peer-reviewed active-fire, hybrid `DL + ML`, and conformal/XAI model comparison map.
 
 ### Literature Corpus (`2016–2026`, Read-Only)
-- **[Selected_13_Research_Papers/00_PAPER_INDEX_AND_ROLES.md](Selected_13_Research_Papers/00_PAPER_INDEX_AND_ROLES.md)** — Paper roles updated to include `Fusioka 2024a` (primary dataset), `Fusioka 2024b` (Seamlines), and `Gao 2025` (*MDPI Fire*) while retiring `Sen2Fire`.
+- **[output/pdf/ConformalFire_Model_Architecture_Brief.pdf](output/pdf/ConformalFire_Model_Architecture_Brief.pdf)** — Concise 4-page technical brief on `ResNet18-UNet`, `LightGBM`, and `XGBoost` aligned 1-to-1 with `configs/*.yaml` (mirrored to `Fourth-Sem-OS-Documents`).
+- **[output/pdf/ConformalFire_13_Paper_Guide.pdf](output/pdf/ConformalFire_13_Paper_Guide.pdf)** — Implementation-aligned companion guide to the 13 curated papers (`01` Base Paper, `02–10` IEEE/Elsevier pillars, `11–13` Dataset-Thread papers in `Fourth-Sem-OS-Documents`).
+- **[satellite_fire_detection_research_map_2021_2026_vs_conformalfire_mldl.html](satellite_fire_detection_research_map_2021_2026_vs_conformalfire_mldl.html)** — Interactive browser view of [docs/RESEARCH_MODEL_MAP_2021_2026.md](docs/RESEARCH_MODEL_MAP_2021_2026.md).
+- **[Selected_13_Research_Papers/00_PAPER_INDEX_AND_ROLES.md](Selected_13_Research_Papers/00_PAPER_INDEX_AND_ROLES.md)** — Index of the preserved local `13`-PDF folder (`01–13`, untouched per read-only corpus rules); see [output/pdf/ConformalFire_13_Paper_Guide.pdf](output/pdf/ConformalFire_13_Paper_Guide.pdf) for the rebuilt `02–10` implementation-aligned paper set.
 - **[RESEARCH_SYNTHESIS_AND_PROPOSALS.md](RESEARCH_SYNTHESIS_AND_PROPOSALS.md)** — Cross-category synthesis across all `10` Earth Observation research domains (`350` curated papers).
 - **[DOWNLOADED_PAPERS.md](DOWNLOADED_PAPERS.md)** (`250` local PDFs in `papers/` + `EXTRA_RESEARCH/`), **[UNAVAILABLE_OR_READ_ONLY_PAPERS.md](UNAVAILABLE_OR_READ_ONLY_PAPERS.md)** (`100` read-only DOI entries), **[metadata/papers_catalog.json](metadata/papers_catalog.json)**, and **[metadata/papers_summary.csv](metadata/papers_summary.csv)**.
 - Legacy `Sen2Fire` proposals/audits and abandoned drafts are cleanly archived under `archive/`.

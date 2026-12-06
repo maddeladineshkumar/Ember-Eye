@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Satellite Fire Detection Research Map (2021–2026) vs. ConformalFire-MLDL</title>
+
+  <!-- Google Fonts: Inter for UI/prose and JetBrains Mono for inline code tokens -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Custom Tailwind Theme Configuration for Warm Editorial Beige Palette -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            beige: {
+              50: '#FDFBF7',
+              100: '#F7F2E9',
+              200: '#F2EADD',
+              300: '#E7DCC9',
+              400: '#D6C5AC',
+              500: '#B59E82',
+              600: '#8C755C',
+              700: '#6B5844',
+              800: '#46382B',
+              900: '#261E18',
+            },
+            ember: {
+              50: '#FCF0EA',
+              100: '#F8DDD0',
+              500: '#C85628',
+              600: '#B4471E',
+              700: '#8F3615',
+            },
+            sage: {
+              50: '#ECF3EE',
+              100: '#D6E6DC',
+              600: '#35664D',
+              700: '#274E3A',
+            },
+          },
+          boxShadow: {
+            'warm-sm': '0 2px 10px rgba(70, 56, 43, 0.05)',
+            'warm-md': '0 10px 30px rgba(70, 56, 43, 0.07)',
+            'warm-lg': '0 18px 45px rgba(70, 56, 43, 0.09)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Minimal Base Styles for Inline Code Chips, Scrollbar, and Print -->
+  <style>
+    body {
+      background-color: #F2EADD;
+      background-image:
+        radial-gradient(circle at 12% 0%, rgba(200, 86, 40, 0.06) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(181, 158, 130, 0.14) 0%, transparent 45%);
+      color: #261E18;
+    }
+
+    /* Inline code styling matching Markdown backticks */
+    code.md-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 0.82em;
+      background-color: #EFE6D7;
+      color: #7D3418;
+      padding: 0.14rem 0.42rem;
+      border-radius: 0.5rem;
+      border: 1px solid #E2D3BC;
+      word-break: break-word;
+    }
+
+    /* Smooth subtle scrollbar for responsive tables */
+    .warm-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .warm-scroll::-webkit-scrollbar-track {
+      background: #F2EADD;
+      border-radius: 9999px;
+    }
+    .warm-scroll::-webkit-scrollbar-thumb {
+      background: #D6C5AC;
+      border-radius: 9999px;
+    }
+    .warm-scroll::-webkit-scrollbar-thumb:hover {
+      background: #B59E82;
+    }
+
+    /* Print optimization */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #FFFFFF !important;
+      }
+      section {
+        break-inside: avoid;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="font-sans antialiased selection:bg-ember-100 selection:text-ember-700 min-h-screen flex flex-col">
+
+  <!-- ===================================================================== -->
+  <!-- STICKY TOP NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="no-print sticky top-3 z-40 px-3 sm:px-6 pt-3">
+    <div class="max-w-7xl mx-auto bg-beige-50/90 backdrop-blur-md border border-beige-300/90 rounded-2xl shadow-warm-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Document Label -->
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none">
+        <span class="w-9 h-9 rounded-xl bg-ember-600 text-beige-50 flex items-center justify-center shadow-sm group-hover:bg-ember-700 transition-colors">
+          <!-- Inline Flame/Satellite SVG Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0112 21 8.25 8.25 0 016.038 7.048 8.287 8.287 0 009 9.6a8.983 8.983 0 013.361-6.867 8.21 8.21 0 003 2.48z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 00.495-7.467 5.99 5.99 0 00-1.925 3.546 5.974 5.974 0 01-2.133-1A3.75 3.75 0 0012 18z" />
+          </svg>
+        </span>
+        <div class="leading-tight">
+          <span class="block text-sm font-bold text-beige-900 tracking-tight">ConformalFire-MLDL</span>
+          <span class="block text-[11px] font-medium text-beige-600">Research Map · 2021–2026</span>
+        </div>
+      </a>
+
+      <!-- Quick Section Navigation Pills -->
+      <nav aria-label="Section navigation" class="flex flex-wrap items-center gap-1.5">
+        <a href="#section-1" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-beige-800 hover:bg-beige-200 transition-colors">
+          1. Optical Fire
+        </a>
+        <a href="#section-2" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-beige-800 hover:bg-beige-200 transition-colors">
+          2. Hybrid DL + ML
+        </a>
+        <a href="#section-3" class="px-3 py-1.5 rounded-xl text-xs font-semibold text-beige-800 hover:bg-beige-200 transition-colors">
+          3. UQ &amp; XAI
+        </a>
+        <a href="#section-4" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-100 hover:bg-sage-100 transition-colors">
+          4. Our Stack
+        </a>
+      </nav>
+
+      <!-- Utility Action: Print / Export PDF -->
+      <div class="flex items-center gap-2">
+        <button
+          id="printBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-beige-200/80 hover:bg-beige-300/80 text-beige-900 border border-beige-300 transition-colors"
+          title="Print or save as PDF"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z" />
+          </svg>
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT CONTAINER                                                -->
+  <!-- ===================================================================== -->
+  <main id="top" class="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-6 pt-6 pb-16 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- HERO SECTION (EXACT TITLE & INTRO FROM MARKDOWN)                    -->
+    <!-- =================================================================== -->
+    <section class="bg-beige-50 border border-beige-300 rounded-3xl shadow-warm-md p-6 sm:p-10 relative overflow-hidden">
+      <!-- Subtle decorative warm corner accent -->
+      <div class="pointer-events-none absolute -top-20 -right-20 w-72 h-72 rounded-full bg-ember-500/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-24 -left-16 w-64 h-64 rounded-full bg-beige-400/20 blur-3xl"></div>
+
+      <div class="relative z-10 space-y-5">
+        <!-- Document Source Badge -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-ember-50 text-ember-700 border border-ember-100">
+            <span class="w-2 h-2 rounded-full bg-ember-600"></span>
+            RESEARCH_MODEL_MAP_2021_2026.md
+          </span>
+          <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-beige-100 text-beige-700 border border-beige-300">
+            Peer-Reviewed Literature &amp; Architecture Matrix
+          </span>
+        </div>
+
+        <!-- Exact H1 Title -->
+        <h1 class="text-2xl sm:text-4xl lg:text-[2.5rem] font-extrabold text-beige-900 tracking-tight leading-tight">
+          Satellite Fire Detection Research Map (<code class="md-code text-[0.82em] align-middle">2021–2026</code>) vs. <code class="md-code text-[0.82em] align-middle">ConformalFire-MLDL</code>
+        </h1>
+
+        <!-- Exact Introductory Paragraph -->
+        <p class="text-base sm:text-[1.05rem] leading-relaxed text-beige-800 max-w-5xl">
+          This document maps peer-reviewed <strong class="font-semibold text-beige-900">2021–2026</strong> journal papers, conference proceedings, and relevant preprints across <strong class="font-semibold text-beige-900">optical active-fire segmentation</strong>, <strong class="font-semibold text-beige-900">hybrid <code class="md-code">DL + ML</code> satellite fire modeling</strong>, and <strong class="font-semibold text-beige-900">conformal uncertainty / XAI</strong> directly against the model stack configured in <code class="md-code">configs/*.yaml</code> (<a href="docs/novelty.md" class="text-ember-600 hover:text-ember-700 underline decoration-ember-500/40 underline-offset-4 font-medium transition-colors">novelty.md</a>, <a href="docs/IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md" class="text-ember-600 hover:text-ember-700 underline decoration-ember-500/40 underline-offset-4 font-medium transition-colors">IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md</a>, and <a href="docs/PIPELINE_AND_EXPERIMENTS.md" class="text-ember-600 hover:text-ember-700 underline decoration-ember-500/40 underline-offset-4 font-medium transition-colors">PIPELINE_AND_EXPERIMENTS.md</a>).
+        </p>
+
+        <!-- Quick Overview Cards (Navigation + Counts) -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <a href="#section-1" class="group bg-beige-100/80 hover:bg-beige-200/70 border border-beige-300 rounded-2xl p-4 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-beige-600">Section 01</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-beige-50 text-ember-700 border border-beige-300">21</span>
+            </div>
+            <p class="mt-2 text-sm font-bold text-beige-900 group-hover:text-ember-700 transition-colors">Optical Active-Fire &amp; Hotspot</p>
+            <p class="text-xs text-beige-600 mt-0.5">2021–2026 Benchmarks</p>
+          </a>
+
+          <a href="#section-2" class="group bg-beige-100/80 hover:bg-beige-200/70 border border-beige-300 rounded-2xl p-4 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-beige-600">Section 02</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-beige-50 text-ember-700 border border-beige-300">12</span>
+            </div>
+            <p class="mt-2 text-sm font-bold text-beige-900 group-hover:text-ember-700 transition-colors">Hybrid DL + ML Satellite Fire</p>
+            <p class="text-xs text-beige-600 mt-0.5">2021–2026 Counterparts</p>
+          </a>
+
+          <a href="#section-3" class="group bg-beige-100/80 hover:bg-beige-200/70 border border-beige-300 rounded-2xl p-4 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-beige-600">Section 03</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-beige-50 text-ember-700 border border-beige-300">10</span>
+            </div>
+            <p class="mt-2 text-sm font-bold text-beige-900 group-hover:text-ember-700 transition-colors">Conformal UQ &amp; XAI</p>
+            <p class="text-xs text-beige-600 mt-0.5">2023–2026 Methods</p>
+          </a>
+
+          <a href="#section-4" class="group bg-sage-50/90 hover:bg-sage-100/80 border border-sage-100 rounded-2xl p-4 transition-all">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-sage-600">Section 04</span>
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-beige-50 text-sage-700 border border-sage-100">7</span>
+            </div>
+            <p class="mt-2 text-sm font-bold text-beige-900 group-hover:text-sage-700 transition-colors">ConformalFire-MLDL</p>
+            <p class="text-xs text-sage-700/80 mt-0.5">Models We Are Using</p>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- INTERACTIVE SEARCH, YEAR FILTER & VIEW MODE BAR                     -->
+    <!-- =================================================================== -->
+    <section aria-label="Filter and search controls" class="no-print bg-beige-50 border border-beige-300 rounded-3xl shadow-warm-sm p-4 sm:p-5">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-xl">
+          <svg class="w-4 h-4 text-beige-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+          </svg>
+          <input
+            id="searchInput"
+            type="text"
+            placeholder="Filter by author, venue, model (e.g. LightGBM, U-Net, Seamlines, SHAP, 2026)..."
+            class="w-full pl-10 pr-10 py-2.5 rounded-2xl bg-beige-100/80 border border-beige-300 text-sm text-beige-900 placeholder:text-beige-600 focus:outline-none focus:ring-2 focus:ring-ember-500/40 focus:border-ember-500 transition-all"
+          />
+          <button
+            id="clearSearchBtn"
+            type="button"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-beige-600 hover:text-beige-900 p-1 rounded-lg"
+            aria-label="Clear search"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Year Filter Pills & View Switcher -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-3">
+          <!-- Year Pills -->
+          <div id="yearFilters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by year">
+            <button data-year="all" class="year-pill active px-3 py-1.5 rounded-xl text-xs font-semibold bg-ember-600 text-beige-50 shadow-sm transition-all">All Years</button>
+            <button data-year="2021" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2021</button>
+            <button data-year="2022" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2022</button>
+            <button data-year="2023" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2023</button>
+            <button data-year="2024" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2024</button>
+            <button data-year="2025" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2025</button>
+            <button data-year="2026" class="year-pill px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-100 text-beige-800 border border-beige-300 hover:bg-beige-200 transition-all">2026</button>
+          </div>
+
+          <!-- View Toggle: Table vs Cards -->
+          <div class="inline-flex items-center p-1 rounded-2xl bg-beige-200/80 border border-beige-300">
+            <button
+              id="tableViewBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-beige-50 text-beige-900 shadow-sm transition-all"
+            >
+              Table View
+            </button>
+            <button
+              id="cardViewBtn"
+              type="button"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold text-beige-700 hover:text-beige-900 transition-all"
+            >
+              Card View
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filter Status Bar -->
+      <div id="filterStatusBar" class="hidden mt-3 pt-3 border-t border-beige-200 flex flex-wrap items-center justify-between gap-2 text-xs text-beige-700">
+        <span id="filterStatusText">Showing all 50 entries across 4 sections.</span>
+        <button id="resetAllBtn" type="button" class="text-ember-600 hover:text-ember-700 font-semibold underline underline-offset-2">
+          Reset filters
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: OPTICAL ACTIVE-FIRE & HOTSPOT SEGMENTATION (2021–2026)   -->
+    <!-- =================================================================== -->
+    <section id="section-1" class="scroll-mt-24 bg-beige-50 border border-beige-300 rounded-3xl shadow-warm-md p-5 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-ember-50 text-ember-700 border border-ember-100 flex items-center justify-center font-extrabold text-sm">01</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-beige-900 tracking-tight">
+              1. Optical Active-Fire &amp; Hotspot Segmentation (<code class="md-code text-[0.82em]">2021–2026</code>)
+            </h2>
+          </div>
+        </div>
+        <span id="count-sec1" class="px-3 py-1 rounded-full text-xs font-semibold bg-beige-100 text-beige-700 border border-beige-300">21 entries</span>
+      </div>
+
+      <!-- Container populated with exact Section 1 data -->
+      <div id="container-sec1" class="section-content"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: HYBRID DL + ML SATELLITE FIRE PAPERS (2021–2026)         -->
+    <!-- =================================================================== -->
+    <section id="section-2" class="scroll-mt-24 bg-beige-50 border border-beige-300 rounded-3xl shadow-warm-md p-5 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-ember-50 text-ember-700 border border-ember-100 flex items-center justify-center font-extrabold text-sm">02</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-beige-900 tracking-tight">
+              2. Hybrid <code class="md-code text-[0.82em]">DL + ML</code> Satellite Fire Papers (<code class="md-code text-[0.82em]">2021–2026</code>)
+            </h2>
+          </div>
+        </div>
+        <span id="count-sec2" class="px-3 py-1 rounded-full text-xs font-semibold bg-beige-100 text-beige-700 border border-beige-300">12 entries</span>
+      </div>
+
+      <!-- Container populated with exact Section 2 data -->
+      <div id="container-sec2" class="section-content"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: CONFORMAL UNCERTAINTY & XAI COUNTERPARTS (2023–2026)     -->
+    <!-- =================================================================== -->
+    <section id="section-3" class="scroll-mt-24 bg-beige-50 border border-beige-300 rounded-3xl shadow-warm-md p-5 sm:p-8 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-ember-50 text-ember-700 border border-ember-100 flex items-center justify-center font-extrabold text-sm">03</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-beige-900 tracking-tight">
+              3. Conformal Uncertainty &amp; XAI Counterparts (<code class="md-code text-[0.82em]">2023–2026</code>)
+            </h2>
+          </div>
+        </div>
+        <span id="count-sec3" class="px-3 py-1 rounded-full text-xs font-semibold bg-beige-100 text-beige-700 border border-beige-300">10 entries</span>
+      </div>
+
+      <!-- Container populated with exact Section 3 data -->
+      <div id="container-sec3" class="section-content"></div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: MODELS WE ARE USING (ConformalFire-MLDL)                 -->
+    <!-- =================================================================== -->
+    <section id="section-4" class="scroll-mt-24 bg-beige-50 border-2 border-sage-100 rounded-3xl shadow-warm-lg p-5 sm:p-8 space-y-5 relative overflow-hidden">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige-200 pb-4">
+        <div class="flex items-center gap-3">
+          <span class="w-10 h-10 rounded-2xl bg-sage-50 text-sage-700 border border-sage-100 flex items-center justify-center font-extrabold text-sm">04</span>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-bold text-beige-900 tracking-tight">
+              4. Models We Are Using (<code class="md-code text-[0.82em]">ConformalFire-MLDL</code>)
+            </h2>
+          </div>
+        </div>
+        <span id="count-sec4" class="px-3 py-1 rounded-full text-xs font-semibold bg-sage-50 text-sage-700 border border-sage-100">7 stages</span>
+      </div>
+
+      <!-- Exact Section 4 Intro Paragraph -->
+      <div class="bg-sage-50/60 border border-sage-100 rounded-2xl p-4 sm:p-5 text-sm sm:text-[0.95rem] leading-relaxed text-beige-800">
+        All stages share exact <code class="md-code">3</code>-band <strong class="font-semibold text-beige-900"><code class="md-code">(B12, B11, B8A)</code> inputs at native <code class="md-code">20 m</code> pixels</strong>, strict <code class="md-code">24</code>-cluster <code class="md-code">5</code>-fold tile-disjoint CV on <code class="md-code">Fusioka S2</code> (<code class="md-code">12,584</code> patches / <code class="md-code">11,983</code> valid), and zero-shot OOD audits on <code class="md-code">Fusioka Seamlines</code> (<code class="md-code">441</code> patches) and <code class="md-code">CalFire S2-25Fires</code> (<code class="md-code">233</code> analyst-reviewed test chips).
+      </div>
+
+      <!-- Container populated with exact Section 4 data -->
+      <div id="container-sec4" class="section-content"></div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FOOTER                                                                -->
+  <!-- ===================================================================== -->
+  <footer class="no-print border-t border-beige-300/80 bg-beige-100/80 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-beige-700">
+      <p>
+        Rendered verbatim from <code class="md-code">RESEARCH_MODEL_MAP_2021_2026.md</code> · <strong class="text-beige-900">ConformalFire-MLDL</strong>
+      </p>
+      <a href="#top" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-beige-50 border border-beige-300 hover:bg-beige-200 text-beige-800 font-semibold transition-colors">
+        Back to top
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING BACK-TO-TOP BUTTON & TOAST NOTIFICATION                      -->
+  <!-- ===================================================================== -->
+  <button
+    id="floatingTopBtn"
+    type="button"
+    aria-label="Scroll to top"
+    class="no-print fixed bottom-6 right-6 z-40 hidden w-11 h-11 rounded-2xl bg-ember-600 hover:bg-ember-700 text-beige-50 shadow-warm-lg flex items-center justify-center transition-all"
+  >
+    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5-7.5 7.5 7.5" />
+    </svg>
+  </button>
+
+  <!-- Toast message box (replaces alert/confirm) -->
+  <div
+    id="toastBox"
+    role="status"
+    aria-live="polite"
+    class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200 bg-beige-900 text-beige-50 text-xs font-medium px-4 py-2.5 rounded-2xl shadow-warm-lg"
+  ></div>
+
+  <!-- ===================================================================== -->
+  <!-- DATA & INTERACTIVE RENDERING SCRIPT                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * Helper to wrap external DOI / arXiv links consistently with an external-link icon.
+     */
+    function extLink(url, label, isCode = true) {
+      const inner = isCode
+        ? `<code class="md-code hover:bg-ember-50 hover:text-ember-700 hover:border-ember-200 transition-colors">${label}</code>`
+        : `<span class="underline decoration-ember-500/40 underline-offset-2 text-ember-700 hover:text-ember-600 font-medium">${label}</span>`;
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 align-baseline">${inner}</a>`;
+    }
+
+    /**
+     * Helper for inline code chips.
+     */
+    function c(text) {
+      return `<code class="md-code">${text}</code>`;
+    }
+
+    /**
+     * Exact dataset from RESEARCH_MODEL_MAP_2021_2026.md
+     * Every single row, column, bold/italic style, code token, and link is preserved verbatim.
+     */
+    const SECTIONS = {
+      sec1: {
+        id: 'sec1',
+        containerId: 'container-sec1',
+        countId: 'count-sec1',
+        unitSingular: 'entry',
+        unitPlural: 'entries',
+        isOurStack: false,
+        columns: ['Year', 'Paper & Venue', 'Sensor / Task', 'Exact Models Used', 'Gap vs. Our Stack'],
+        rows: [
+          {
+            year: '2021',
+            cells: [
+              '<strong>2021</strong>',
+              `<strong>de Almeida Pereira et al.</strong> (<em>ISPRS JPRS</em>, ${extLink('https://doi.org/10.1016/j.isprsjprs.2021.06.002', '10.1016/j.isprsjprs.2021.06.002')})`,
+              `Landsat-8 (${c('30 m')}) active fire`,
+              `${c('U-Net')} CNN variants (${c('10')}-band &amp; ${c('3')}-band) vs. ${c('Schroeder')}, ${c('Murphy')}, ${c('Kumar-Roy')} rules`,
+              'Pure DL; no Sentinel-2 GBDT stacking, saturation branching, or UQ/SHAP'
+            ]
+          },
+          {
+            year: '2021',
+            cells: [
+              '<strong>2021</strong>',
+              `<strong>Liu et al.</strong> (<em>ISPRS JPRS</em>, ${extLink('https://doi.org/10.1016/j.isprsjprs.2021.05.008', '10.1016/j.isprsjprs.2021.05.008')}) &amp; <strong>Hu et al.</strong> (<em>Elsevier JAG</em>, ${extLink('https://doi.org/10.1016/j.jag.2021.102347', '10.1016/j.jag.2021.102347')})`,
+              `Sentinel-2 (${c('20 m')}) active fire`,
+              `Pure SWIR/NIR physics thresholds (${c('TAI')} / multi-criteria rules + dual-SWIR saturation dilation)`,
+              'No spatial CNN context; false alarms on bright roofs, glint, and seamlines'
+            ]
+          },
+          {
+            year: '2021',
+            cells: [
+              '<strong>2021</strong>',
+              `<strong>Rashkovetsky et al.</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2021.3093625', '10.1109/jstars.2021.3093625')})`,
+              `${c('S1/S2/S3/MODIS')} wildfire`,
+              `Per-sensor ${c('U-Net')} + linear probability fusion`,
+              'Linear probability blending instead of nonlinear tabular physics stacking'
+            ]
+          },
+          {
+            year: '2022',
+            cells: [
+              '<strong>2022</strong>',
+              `<strong>Rostami et al.</strong> (<em>Remote Sensing</em>, ${extLink('https://doi.org/10.3390/rs14040992', '10.3390/rs14040992')})`,
+              'Landsat-8 active fire',
+              `${c('MultiScale-Net')} (parallel ${c('3×3/5×5/7×7')} + dilated CNN + custom ${c('AFI')} index)`,
+              'Pure CNN on Landsat-8; no Sentinel-2 GBDT stage or conformal triage'
+            ]
+          },
+          {
+            year: '2023',
+            cells: [
+              '<strong>2023</strong>',
+              `<strong>SAFD-LightGBM</strong> (<em>MDPI Land</em>, ${extLink('https://doi.org/10.3390/land12061246', '10.3390/land12061246')})`,
+              'Landsat-8 cropland active fire',
+              `Multi-criteria rules + <strong>${c('LightGBM')}</strong> (${c('ReliefF')} spectral + texture features)`,
+              `Pure tabular ML + rules; <strong>no</strong> spatial DL (${c('U-Net')}) context`
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>Fusioka et al.</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2024.3436811', '10.1109/jstars.2024.3436811')})`,
+              `Sentinel-2 (${c('20 m')}) active fire (${c('12,584')} patches)`,
+              `<strong>${c('U-Net')}</strong> (${c('L8 → S2')} transfer) vs. ${c('Kato')}, ${c('Liu')}, ${c('Murphy')} heuristics`,
+              'Pure DL; single-scene fine-tuning &amp; upstream tile-mixed folds'
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>Fusioka et al.</strong> (<em>IEEE GRSL</em>, ${extLink('https://doi.org/10.1109/lgrs.2024.3443775', '10.1109/lgrs.2024.3443775')})`,
+              `Sentinel-2 + <strong>Seamlines (${c('441')})</strong>`,
+              `<strong>${c('U-Net')}</strong>, <strong>${c('DeepLabV3+ (ResNet-50)')}</strong>, <strong>${c('SegFormer')}</strong>`,
+              `Pure CNN/Transformer; ${c('KFold(shuffle=True)')} leakage; no GBDT/UQ`
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>Xu et al. (${c('SEN2FIRE')})</strong> (<em>IEEE IGARSS</em>, ${extLink('https://doi.org/10.1109/igarss53475.2024.10641441', '10.1109/igarss53475.2024.10641441')})`,
+              `${c('S2 + S5P')} (${c('1 km MOD14A1')} labels)`,
+              `<strong>${c('U-Net')}</strong> band/index benchmarks`,
+              `Coarse ${c('1 km')} labels (retired in our pipeline); pure DL only`
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>IGARSS 2024</strong> (${extLink('https://doi.org/10.1109/igarss53475.2024.10641631', '10.1109/igarss53475.2024.10641631')})`,
+              `Multi-temporal ${c('THRawS')} / Europe`,
+              `Self-Supervised Learning (${c('SSL')}) temporal hotspot model`,
+              `Multi-date temporal anomaly SSL; no single-date ${c('20 m')} S2 stacking`
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Gao et al. (${c('DAFDM')})</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2025.3545114', '10.1109/jstars.2025.3545114')})`,
+              'Landsat-8 active fire',
+              `<strong>${c('VGG16')} (${c('features[:5]')}) + ${c('EFPM_ECA')}</strong> (${c('BCE')} loss)`,
+              `Pure DL (${c('Table VI')} proves early index concat hurts IoU); our ${c('B_DAFDM')} baseline`
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Li et al. (${c('PDENet')})</strong> (<em>IEEE TGRS</em>, ${extLink('https://doi.org/10.1109/TGRS.2025.3587755', '10.1109/TGRS.2025.3587755')})`,
+              'Fire + smoke detection',
+              `Dual-stream ${c('DSHDB')} + ${c('PFIM')} + Elastic Response Head`,
+              'Pure DL object/fire network; no tabular physics or UQ'
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Moussa et al. (${c('PyroFocus')})</strong> (<em>IEEE/CVF ICCVW</em>, ${extLink('https://doi.org/10.1109/iccvw69036.2025.00298', '10.1109/iccvw69036.2025.00298')})`,
+              `Airborne ${c('MASTER')} multispectral`,
+              `Two-stage <strong>${c('CNN')} / ${c('Transformer')}</strong> (fire class → FRP/segmentation)`,
+              'Pure DL latency pipeline on airborne thermal bands'
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Gao et al.</strong> (<em>MDPI Fire</em>, ${extLink('https://doi.org/10.3390/fire8090344', '10.3390/fire8090344')})`,
+              `Yunnan ${c('L8/S2/GF-4/Himawari')}`,
+              `${c('U-Net')} (${c('L8 → S2')} transfer) + ${c('Kato/Liu/Murphy')} voting`,
+              'Pure DL/rules; highlights SWIR2 saturation &amp; small-fire misses'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Fusioka et al.</strong> (<em>IEEE TGRS</em>, ${extLink('https://doi.org/10.1109/tgrs.2026.3754182', '10.1109/tgrs.2026.3754182')})`,
+              `Multisensor ${c('L8 + S2')} active fire`,
+              `Deep segmentation backbone + <strong>${c('13')}-param differentiable spectral branch</strong>`,
+              `Closest rival, but uses <strong>joint neural thresholds</strong> (no GBDT, no ${c('sat_swir')} branching, no CP/TreeSHAP)`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>He et al. (${c('DualSight-Fire')})</strong> (<em>IEEE TGRS</em>, ${extLink('https://doi.org/10.1109/tgrs.2026.3724605', '10.1109/tgrs.2026.3724605')})`,
+              'Landsat-8 small active fires',
+              `Dual-decoder <strong>${c('Segmentation + Reconstruction (CBMB)')}</strong> + Spatial-Focal Loss`,
+              `Pure DL; no Sentinel-2 ${c('20 m')} GBDT or UQ`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Shi et al. (${c('MultiFireSeg')})</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2026.3703816', '10.1109/jstars.2026.3703816')})`,
+              'Flames, smoke &amp; burned area',
+              `<strong>${c('GLMamba')} (${c('CNN–Mamba')})</strong> + prompt + boundary supervision`,
+              'Pure DL multi-task network; no GBDT or CP'
+            ]
+          },
+          {
+            year: '2025/2026',
+            cells: [
+              '<strong>2025/2026</strong>',
+              `<strong>Gui et al.</strong> (<em>IEEE TGRS</em>, ${extLink('https://doi.org/10.1109/tgrs.2025.3647717', '10.1109/tgrs.2025.3647717')}) &amp; <strong>Liu et al.</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2026.3670276', '10.1109/jstars.2026.3670276')})`,
+              `${c('S2 + L8/9')} (${c('10–30 m')}) active fire`,
+              `Pure SWIR/hyperspectral <strong>${c('MSC')} physics thresholds</strong> + land cover/time filters`,
+              'Pure thresholds; no spatial DL suppression'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Mitra et al. (${c('CalFire S2-25Fires')})</strong> (<em>Elsevier Data in Brief</em>, ${extLink('https://doi.org/10.1016/j.dib.2026.113357', '10.1016/j.dib.2026.113357')})`,
+              `Sentinel-2 L2A ${c('25')} CA wildfires`,
+              `<strong>${c('ResNet-34 U-Net')}</strong> reference baseline (${c('B12, B11, B8A')})`,
+              `Pure DL; exposes ${c('5,290')} Caldor dual-SWIR saturation dropouts`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Traba et al. (${c('SegTHRawS')})</strong> (<em>Elsevier JAG</em>, ${extLink('https://doi.org/10.1016/j.jag.2026.105095', '10.1016/j.jag.2026.105095')})`,
+              'Raw L0 Sentinel-2 hotspots',
+              `<strong>${c('ResUnet-S2')}</strong> (lightweight FCN for CubeSat hardware)`,
+              `Pure onboard FCN on uncalibrated L0; not L1C/L2A ${c('DL + ML')}`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Kovaleski et al.</strong> (<em>IEEE CONTROLO</em> / arXiv, ${extLink('https://doi.org/10.1109/controlo67943.2026.11771583', '10.1109/controlo67943.2026.11771583')}, ${extLink('https://arxiv.org/abs/2609.01392', 'arXiv:2609.01392', false)})`,
+              'Landsat-8 size-stratified fire',
+              `<strong>${c('U-Net')}</strong>, <strong>${c('DeepLabV3+')}</strong>, <strong>${c('SegFormer')}</strong> (connected-component IQR strata)`,
+              'Pure DL on Landsat-8; no Sentinel-2 GBDT rescue or UQ'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>IGARSS 2026</strong> (${extLink('https://doi.org/10.1109/igarss60577.2026.11730864', '11730864')}, ${extLink('https://doi.org/10.1109/igarss60577.2026.11731019', '11731019')}, ${extLink('https://doi.org/10.1109/igarss60577.2026.11730269', '11730269')}, ${extLink('https://doi.org/10.1109/igarss60577.2026.11730554', '11730554')})`,
+              'PRISMA / Himawari-9 / L8-GOES / S2',
+              `<strong>${c('U-Net')} transfer</strong>, <strong>${c('CNN-LSTM + SHAP')}</strong>, <strong>${c('YOLOv12 + WildfireVLM')}</strong>, <strong>${c('LoRA (Prithvi-v2/TerraMind/DINOv3)')}</strong>`,
+              `Pure DL / VLM / Geospatial Foundation Models; zero ${c('DL → 20 m GBDT')} active-fire stacking`
+            ]
+          }
+        ]
+      },
+
+      sec2: {
+        id: 'sec2',
+        containerId: 'container-sec2',
+        countId: 'count-sec2',
+        unitSingular: 'entry',
+        unitPlural: 'entries',
+        isOurStack: false,
+        columns: ['Year', 'Paper & Venue', 'Satellite Fire Task', 'Exact Hybrid Models Used', 'Difference vs. Ours'],
+        rows: [
+          {
+            year: '2021',
+            cells: [
+              '<strong>2021</strong>',
+              `<strong>IGARSS 2021</strong> (${extLink('https://doi.org/10.1109/igarss47720.2021.9554073', '10.1109/igarss47720.2021.9554073')})`,
+              'Himawari IR thermal anomaly',
+              `<strong>${c('RF')}</strong> vs. <strong>${c('ANN')}</strong> vs. <strong>${c('LSTM')}</strong>`,
+              'Side-by-side comparison, not stacked'
+            ]
+          },
+          {
+            year: '2023',
+            cells: [
+              '<strong>2023</strong>',
+              `<strong>Umamaheswari et al.</strong> (<em>IEEE ICAIS</em>, ${extLink('https://doi.org/10.1109/icais56108.2023.10073910', '10.1109/icais56108.2023.10073910')})`,
+              'Visual/forest fire scenes',
+              `<strong>${c('CNN')} features → ${c('RF')} / ${c('XGBoost')} / ${c('SVM')}</strong>`,
+              `Scene-level RGB classification, not ${c('20 m')} S2 pixel segmentation`
+            ]
+          },
+          {
+            year: '2023',
+            cells: [
+              '<strong>2023</strong>',
+              `<strong>RAST 2023</strong> (${extLink('https://doi.org/10.1109/rast57548.2023.10197926', '10.1109/rast57548.2023.10197926')}) &amp; <strong>ICBDT 2023</strong> (${extLink('https://doi.org/10.1145/3627377.3627433', '10.1145/3627377.3627433')})`,
+              'Sentinel-2 burned area / severity',
+              `Standalone <strong>${c('CNN')} / ${c('Bi-temporal U-Net')}</strong> vs. <strong>${c('XGBoost')} / ${c('RF')} / ${c('SVM')}</strong>`,
+              'Comparative benchmark only; no hybrid fusion'
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>REEPE 2024</strong> (${extLink('https://doi.org/10.1109/reepe60449.2024.10479810', '10.1109/reepe60449.2024.10479810')})`,
+              'Sentinel-2 forest damage',
+              `Standalone <strong>${c('U-Net')}</strong> vs. <strong>${c('RF')} / ${c('XGBoost')}</strong>`,
+              `Comparative benchmark only; ${c('U-Net')} beats ${c('RF')}/${c('XGBoost')} without fusion`
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>IGARSS 2025</strong> (${extLink('https://doi.org/10.1109/igarss55030.2025.11243824', '10.1109/igarss55030.2025.11243824')})`,
+              'Wildfire susceptibility',
+              `<strong>${c('LSTM')} + ${c('XGBoost')} / ${c('RF')} + ${c('SHAP')}</strong>`,
+              'Pre-fire susceptibility mapping, not active fire'
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>WiSEFire</strong> (<em>IEEE ICMSCI</em>, ${extLink('https://doi.org/10.1109/icmsci62561.2025.10894262', '10.1109/icmsci62561.2025.10894262')})`,
+              'Wildfire prediction/monitoring',
+              `<strong>${c('RF')} feature selection + ${c('GRU')}</strong>`,
+              'Temporal prediction (satellite + IoT + weather)'
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>FlameGuard</strong> (<em>Scientific Reports</em>, ${extLink('https://doi.org/10.1038/s41598-025-28814-9', '10.1038/s41598-025-28814-9')})`,
+              `Agricultural fire alerts (${c('FIRMS')})`,
+              `${c('SAFD')} rules + <strong>${c('RF')} / ${c('XGBoost')} / ${c('Keras NN')} / LLMs</strong> (${c('Minos')}, ${c('ViRanker')})`,
+              `Tabular hotspot confidence filtering on coarse ${c('MODIS/VIIRS')}`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>DeepRemSen-FFP</strong> (<em>IEEE ICIC3S</em>, ${extLink('https://doi.org/10.1109/icic3s72305.2026.11737070', '10.1109/icic3s72305.2026.11737070')})`,
+              'Forest fire risk (Uttarakhand)',
+              `<strong>${c('CBAM-CNN')} / ${c('ResNet-18')} / ${c('MobileNetV2')} + ${c('FWI/KBDI')} → ${c('LightGBM')} / ${c('XGBoost')}</strong>`,
+              `Closest hybrid <em>pattern</em>, but regional <strong>risk prediction</strong>, not ${c('20 m')} active-fire segmentation`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>ICIMTech 2026</strong> (${extLink('https://doi.org/10.1109/icimtech202671078.2026.11698960', '10.1109/icimtech202671078.2026.11698960')})`,
+              'Sentinel-2 burned-area scenes',
+              `<strong>${c('ResNet-34')} CNN + ${c('dNBR')}/weather → ${c('SVM')}</strong>`,
+              'Post-fire scar classification, not active fire'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>MVML 2026</strong> (${extLink('https://doi.org/10.11159/mvml26.123', '10.11159/mvml26.123')}) &amp; <strong>ADSSSC 2026</strong> (${extLink('https://doi.org/10.1109/adsssc67751.2026.11582206', '10.1109/adsssc67751.2026.11582206')})`,
+              'Ignition / 2-day wildfire risk',
+              `<strong>${c('Attention-LSTM')} + ${c('XGBoost')} + ${c('RF')}</strong> / <strong>${c('XGBoost + LSTM')}</strong>`,
+              'Temporal risk forecasting, not active-fire masks'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>FireVision</strong> (<em>IEEE ICAISS</em>, ${extLink('https://doi.org/10.1109/icaiss68683.2026.11525687', '10.1109/icaiss68683.2026.11525687')}) &amp; <strong>FIRES</strong> (<em>IEEE IGARSS</em>, ${extLink('https://doi.org/10.1109/igarss60577.2026.11730559', '10.1109/igarss60577.2026.11730559')})`,
+              'Fire type / ignition classification',
+              `${c('RF')} (${c('MODIS/VIIRS')}) + ${c('CNN')} (CCTV) / <strong>${c('MobileNet')} → ${c('MLP/KNN/RF')}</strong>`,
+              'Parallel streams or image-level risk tiles'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Delsalle</strong> (<em>Zenodo software/preprint</em>, ${extLink('https://doi.org/10.5281/zenodo.24449695', '10.5281/zenodo.24449695')})`,
+              `Sentinel-3 ${c('SLSTR')} active fire`,
+              `<strong>${c('XGBoost')} + ${c('CNN')}</strong>`,
+              `Non-peer-reviewed; coarse ${c('500 m–1 km')} SLSTR, not ${c('20 m')} S2 segmentation`
+            ]
+          }
+        ]
+      },
+
+      sec3: {
+        id: 'sec3',
+        containerId: 'container-sec3',
+        countId: 'count-sec3',
+        unitSingular: 'entry',
+        unitPlural: 'entries',
+        isOurStack: false,
+        columns: ['Year', 'Paper & Venue', 'Domain / Task', 'Exact UQ / XAI Models Used', `Difference vs. Ours (${c('M5a')} / ${c('M5b')})`],
+        rows: [
+          {
+            year: '2023',
+            cells: [
+              '<strong>2023</strong>',
+              `<strong>Temenos et al.</strong> (<em>IEEE GRSL</em>, ${extLink('https://doi.org/10.1109/lgrs.2023.3251652', '10.1109/lgrs.2023.3251652')})`,
+              'EuroSAT LULC',
+              `${c('CNN')} + band-level ${c('SHAP')}`,
+              `Band-level CNN SHAP only; no ${c('M1 vs. M4')} stage disentanglement`
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>Mossina et al.</strong> (<em>IEEE/CVF CVPRW</em>, ${extLink('https://doi.org/10.1109/cvprw63382.2024.00361', '10.1109/cvprw63382.2024.00361')})`,
+              'Semantic segmentation',
+              `${c('LAC')} Conformal Prediction (${c('top-1')} fallback for empty sets)`,
+              `Forces ${c('top-1')} singleton instead of routing boundary ${c('∅')} to ${c('{0, 1}')} Review`
+            ]
+          },
+          {
+            year: '2024',
+            cells: [
+              '<strong>2024</strong>',
+              `<strong>Brunekreef et al.</strong> (<em>IEEE/CVF CVPR</em>, ${extLink('https://doi.org/10.1109/cvpr52733.2024.00396', '10.1109/cvpr52733.2024.00396')})`,
+              'Semantic segmentation',
+              '<em>Kandinsky Conformal Prediction</em> (spatially aggregated scores)',
+              `Medical/natural images; not Class-Mondrian ${c('20 m')} active fire`
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Konidakis et al.</strong> (<em>IEEE IGARSS</em>, ${extLink('https://doi.org/10.1109/igarss55030.2025.11242848', '10.1109/igarss55030.2025.11242848')})`,
+              'Sentinel-2 flood segmentation',
+              `Bitemporal ${c('U-Net')} + ${c('ICP')} / ${c('CV+')} Conformal Prediction`,
+              'Flood segmentation; no Class-Mondrian active-fire triage or Seamlines/L2A shift audit'
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Garshasbi et al.</strong> (<em>IEEE J-STARS</em>, ${extLink('https://doi.org/10.1109/jstars.2025.3610403', '10.1109/jstars.2025.3610403')})`,
+              'EO uncertainty mapping',
+              `${c('BHED-U-Net')} (${c('100')}-pass Bayesian Variational Inference)`,
+              `Requires variational retraining &amp; ${c('100')} stochastic passes vs. ${c('1')}-pass conformal calibration`
+            ]
+          },
+          {
+            year: '2025',
+            cells: [
+              '<strong>2025</strong>',
+              `<strong>Xu et al.</strong> (<em>ISPRS JPRS</em>, ${extLink('https://doi.org/10.1016/j.isprsjprs.2025.06.002', '10.1016/j.isprsjprs.2025.06.002')})`,
+              'Wildfire risk DL',
+              'Multimodal DL + collinearity / interpretability audit',
+              `Identifies collinearity gap without ${c('M1 vs. M4')} grouped ${c('TreeSHAP')} + drop-group ${c('ΔPR-AUC')}`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Donha &amp; Vignatti</strong> (<em>IEEE GRSL</em>, ${extLink('https://doi.org/10.1109/lgrs.2026.3734030', '10.1109/lgrs.2026.3734030')})`,
+              'EO spatial shift',
+              'Mondrian Conformal Prediction',
+              `Non-fire domain; motivates not claiming out-of-region coverage under ${c('CalFire')} shift`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Viti et al.</strong> (${c('CONSIGN')}, <em>ICLR</em>, ${extLink('https://arxiv.org/abs/2505.14113', 'arXiv:2505.14113', false)}) &amp; <strong>Combes et al.</strong> (${extLink('https://arxiv.org/abs/2610.35035', 'arXiv:2610.35035', false)})`,
+              'Semantic segmentation',
+              `Spatial decomposition CP (${c('CONSIGN')}) / Macro Mondrian CRC`,
+              'General / imbalanced semantic segmentation; not active-fire triage'
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Dayan</strong> (${extLink('https://arxiv.org/abs/2603.22331', 'arXiv:2603.22331', false)})`,
+              'Wildfire spread &amp; evacuation',
+              `<strong>${c('LightGBM')}</strong>, <strong>${c('Tiny U-Net')}</strong>, <strong>${c('Hybrid ResGNN-UNet')}</strong> + 3-way ${c('SAFE/MONITOR/EVACUATE')} CRC`,
+              `Closest UQ design, but wildfire <em>spread</em> (${c('~5%')}) rather than ${c('0.024%')} Sentinel-2 active-fire segmentation &amp; ${c('Seamlines')}`
+            ]
+          },
+          {
+            year: '2026',
+            cells: [
+              '<strong>2026</strong>',
+              `<strong>Yang et al.</strong> (<em>IEEE IGARSS</em>, ${extLink('https://doi.org/10.1109/igarss60577.2026.11731019', '10.1109/igarss60577.2026.11731019')})`,
+              `Himawari-9 bushfire (${c('~2 km')})`,
+              `<strong>${c('U-Net')}</strong> &amp; <strong>${c('CNN-LSTM')}</strong> + ${c('SHAP')}`,
+              `Coarse geostationary thermal channels; not ${c('20 m')} ${c('M1 vs. M4')} disentanglement`
+            ]
+          }
+        ]
+      },
+
+      sec4: {
+        id: 'sec4',
+        containerId: 'container-sec4',
+        countId: 'count-sec4',
+        unitSingular: 'stage',
+        unitPlural: 'stages',
+        isOurStack: true,
+        columns: ['Stage', 'Model(s) We Use', 'Exact Inputs / Features', 'Key Configuration & Role', 'Config File'],
+        rows: [
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('B_RULES')}</strong>`,
+              `Classical Sentinel-2 rules (${c('Kato')}, ${c('Liu')}, ${c('Murphy')}, ${c('Voting')}, ${c('Intersection')})`,
+              `${c('(B12, B11, B8A)')} ${c('20 m')} reflectance`,
+              `Reproduces Fusioka physics-only heuristic baselines (${c('NO_DATA == 0')} masked)`,
+              `<a href="configs/base.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/base.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('B_DAFDM')}</strong>`,
+              `DAFDM-inspired VGG16 + custom module adaptation`,
+              `3-band ${c('(B12, B11, B8A)')} z-scored patches`,
+              `Optional secondary comparison (${c('BCE')}, ${c('0.50')} cutoff, ${c('D4')} flips/rot90); call it a reproduction only after matching the published topology and protocol`,
+              `<a href="configs/b_dafdm.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/b_dafdm.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('M1')}</strong>`,
+              `<strong>${c('LightGBM')} &amp; ${c('XGBoost')}</strong> (${c('hist')}, ${c('aucpr')})`,
+              `<strong>${c('13')} native ${c('20 m')} physics features:</strong> ${c('8')} ${c('swir_physics')} (incl. unclipped ${c('R')} &amp; ${c('sat_swir')}) + ${c('5')} ${c('local_contrast_texture')} (${c('15×15')} median contrast, ${c('3×3')} max/grad, Laplacian)`,
+              `Pure tabular physics baseline (${c('20×')} bg+hard clutter sampling, inner ${c('4')}-fold OOF ${c('τ*')} tuning)`,
+              `<a href="configs/m1_tabular.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/m1_tabular.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('M2')}</strong>`,
+              `<strong>${c('ResNet18-UNet')}</strong> (${c('smp_unet_standard')}, ImageNet initialization as the primary setting)`,
+              `3-band ${c('(B12, B11, B8A)')} patches`,
+              `Stage-1 spatial DL (${c('Focal-Tversky')} vs. ${c('bce_plus_dice')}, ${c('D4')} only), with inner-fold OOF train features and four-model mean for outer-test/OOD inference`,
+              `<a href="configs/m2_unet.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/m2_unet.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: true,
+            cells: [
+              `<strong>${c('M4')}</strong> <em>(Core Hybrid)</em>`,
+              `<strong>${c('LightGBM')} &amp; ${c('XGBoost')}</strong> at native ${c('20 m')} pixels`,
+              `<strong>${c('18')} features (3 groups):</strong> ${c('5')} ${c('dl_spatial')} + ${c('8')} ${c('swir_physics')} + ${c('5')} ${c('local_contrast_texture')}`,
+              `Fuses M2 spatial context with unclipped SWIR physics on Fusioka CV, held-out CalFire zero-shot transfer, and Seamlines OOD; CalFire rule-mask scores and analyst-review agreement are reported separately`,
+              `<a href="configs/m4_hybrid.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/m4_hybrid.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('M5a')}</strong> <em>(UQ)</em>`,
+              '<strong>Non-Empty 3-Way Class-Mondrian Conformal Triage</strong> (vectorized NumPy, no MAPIE)',
+              `${c('M4')} calibrated probabilities via ${c('inner_cluster_cross_conformal')}`,
+              `Outputs ${c('{0}')} Safe / ${c('{0, 1}')} Review / ${c('{1}')} Fire (${c('α ∈ {0.05, 0.10}')}, maps ${c('∅')} boundary points to ${c('{0, 1}')} so ${c('empty_fraction == 0.0')}; empirical coverage diagnostics only under spatial dependence)`,
+              `<a href="configs/m5_uq_xai.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/m5_uq_xai.yaml</a>`
+            ]
+          },
+          {
+            year: 'stack',
+            highlight: false,
+            cells: [
+              `<strong>${c('M5b')}</strong> <em>(XAI)</em>`,
+              `<strong>${c('M1 vs. M4')} 3-Group ${c('TreeSHAP')}</strong> (${c('tree_path_dependent')}) + <strong>Drop-Group ${c('ΔPR-AUC')}</strong>`,
+              `Both ${c('LightGBM')} &amp; ${c('XGBoost')} across ${c('M1')} (${c('13')} feats) &amp; ${c('M4')} (${c('18')} feats)`,
+              `Verifies ${c('additivity_atol = 1e-4')} across ${c('TP/FP/FN/TN')} &amp; fire sizes (${c('1–2 px')}, ${c('3–10 px')}, ${c('>10 px')})`,
+              `<a href="configs/m5_uq_xai.yaml" class="inline-flex items-center gap-1 text-sage-700 hover:text-ember-700 font-mono text-xs underline decoration-sage-600/40 underline-offset-2">configs/m5_uq_xai.yaml</a>`
+            ]
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const state = {
+      search: '',
+      year: 'all',
+      view: 'table' // 'table' | 'card'
+    };
+
+    /**
+     * Strip HTML tags to get clean searchable plain text for each row.
+     */
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return (tmp.textContent || tmp.innerText || '').toLowerCase();
+    }
+
+    /**
+     * Filter rows for a given section based on active search query and year filter.
+     * Note: Section 4 ("Models We Are Using") always matches year filter so the user's
+     * reference stack remains visible while comparing against filtered papers.
+     */
+    function getFilteredRows(section) {
+      const q = state.search.trim().toLowerCase();
+      return section.rows.filter(row => {
+        // Year check (applies to literature sections 1–3)
+        if (state.year !== 'all' && !section.isOurStack) {
+          if (!row.year.includes(state.year)) {
+            return false;
+          }
+        }
+        // Text search check (applies to all sections)
+        if (q) {
+          const combined = row.cells.map(stripHtml).join(' ');
+          if (!combined.includes(q)) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    /**
+     * Render a section in Table View.
+     */
+    function renderTableHtml(section, rows) {
+      if (rows.length === 0) {
+        return `
+          <div class="rounded-2xl border border-dashed border-beige-300 bg-beige-100/60 p-8 text-center text-sm text-beige-600">
+            No matching rows in this section for the current filter.
+          </div>
+        `;
+      }
+
+      const headerBg = section.isOurStack
+        ? 'bg-sage-50/90 text-sage-700 border-b border-sage-100'
+        : 'bg-beige-200/75 text-beige-800 border-b border-beige-300';
+
+      const headersHtml = section.columns
+        .map((col, idx) => {
+          const widthClass = idx === 0 ? 'w-24 sm:w-28 whitespace-nowrap' : '';
+          return `<th scope="col" class="px-4 py-3.5 text-left text-xs font-bold uppercase tracking-wider ${widthClass}">${col}</th>`;
+        })
+        .join('');
+
+      const bodyHtml = rows
+        .map(row => {
+          const rowBg = row.highlight
+            ? 'bg-ember-50/55 hover:bg-ember-50/90'
+            : 'bg-beige-50 hover:bg-beige-100/75';
+          const cellsHtml = row.cells
+            .map((cell, idx) => {
+              if (idx === 0 && !section.isOurStack) {
+                return `
+                  <td class="px-4 py-3.5 align-top whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold bg-beige-200/80 text-beige-900 border border-beige-300">${cell}</span>
+                  </td>
+                `;
+              }
+              if (idx === 0 && section.isOurStack) {
+                return `
+                  <td class="px-4 py-3.5 align-top whitespace-nowrap text-sm text-beige-900">
+                    <div class="flex flex-col items-start gap-1">${cell}</div>
+                  </td>
+                `;
+              }
+              return `<td class="px-4 py-3.5 align-top text-sm leading-relaxed text-beige-800">${cell}</td>`;
+            })
+            .join('');
+          return `<tr class="${rowBg} border-b border-beige-200/90 last:border-b-0 transition-colors">${cellsHtml}</tr>`;
+        })
+        .join('');
+
+      return `
+        <div class="rounded-2xl border border-beige-300 overflow-hidden shadow-warm-sm">
+          <div class="overflow-x-auto warm-scroll">
+            <table class="min-w-[820px] w-full border-collapse">
+              <thead class="${headerBg}">
+                <tr>${headersHtml}</tr>
+              </thead>
+              <tbody>${bodyHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * Render a section in Card View (especially great on mobile or focused reading).
+     */
+    function renderCardsHtml(section, rows) {
+      if (rows.length === 0) {
+        return `
+          <div class="rounded-2xl border border-dashed border-beige-300 bg-beige-100/60 p-8 text-center text-sm text-beige-600">
+            No matching rows in this section for the current filter.
+          </div>
+        `;
+      }
+
+      const cards = rows
+        .map(row => {
+          const cardStyle = row.highlight
+            ? 'bg-ember-50/55 border-ember-200'
+            : 'bg-beige-100/50 border-beige-300 hover:bg-beige-100/90';
+
+          const badgeHtml = section.isOurStack
+            ? `<div class="text-sm font-bold text-beige-900">${row.cells[0]}</div>`
+            : `<span class="inline-flex items-center px-2.5 py-1 rounded-xl text-xs font-bold bg-beige-200/90 text-beige-900 border border-beige-300">${row.cells[0]}</span>`;
+
+          return `
+            <article class="rounded-2xl border ${cardStyle} p-4 sm:p-5 space-y-3 shadow-warm-sm transition-colors flex flex-col justify-between">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="text-sm sm:text-[0.95rem] leading-snug text-beige-900">${row.cells[1]}</div>
+                  <div class="shrink-0">${badgeHtml}</div>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5 pt-2 border-t border-beige-300/70 text-xs sm:text-sm">
+                  <div>
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-beige-600 mb-0.5">${section.columns[2]}</span>
+                    <div class="text-beige-800 leading-relaxed">${row.cells[2]}</div>
+                  </div>
+                  <div>
+                    <span class="block text-[11px] font-bold uppercase tracking-wider text-beige-600 mb-0.5">${section.columns[3]}</span>
+                    <div class="text-beige-800 leading-relaxed">${row.cells[3]}</div>
+                  </div>
+                  <div class="rounded-xl bg-beige-50/90 border border-beige-300/80 p-3">
+                    <span class="block text-[11px] font-bold uppercase tracking-wider ${section.isOurStack ? 'text-sage-700' : 'text-ember-700'} mb-0.5">${section.columns[4]}</span>
+                    <div class="text-beige-900 leading-relaxed">${row.cells[4]}</div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+
+      return `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${cards}</div>`;
+    }
+
+    /**
+     * Render all 4 sections and update counts and filter status bar.
+     */
+    function renderAll() {
+      let totalShown = 0;
+      let totalAll = 0;
+
+      Object.values(SECTIONS).forEach(section => {
+        const filtered = getFilteredRows(section);
+        totalShown += filtered.length;
+        totalAll += section.rows.length;
+
+        const container = document.getElementById(section.containerId);
+        const countEl = document.getElementById(section.countId);
+
+        if (container) {
+          container.innerHTML =
+            state.view === 'table'
+              ? renderTableHtml(section, filtered)
+              : renderCardsHtml(section, filtered);
+        }
+
+        if (countEl) {
+          const unit = filtered.length === 1 ? section.unitSingular : section.unitPlural;
+          countEl.textContent =
+            filtered.length === section.rows.length
+              ? `${section.rows.length} ${unit}`
+              : `${filtered.length} of ${section.rows.length} ${unit}`;
+        }
+      });
+
+      // Update filter status bar visibility
+      const statusBar = document.getElementById('filterStatusBar');
+      const statusText = document.getElementById('filterStatusText');
+      const isFiltered = state.search.trim() !== '' || state.year !== 'all';
+
+      if (isFiltered) {
+        statusBar.classList.remove('hidden');
+        const yearNote = state.year !== 'all' ? ` · Year: ${state.year}` : '';
+        const queryNote = state.search.trim() ? ` · Query: "${state.search.trim()}"` : '';
+        statusText.textContent = `Showing ${totalShown} of ${totalAll} total entries${yearNote}${queryNote}`;
+      } else {
+        statusBar.classList.add('hidden');
+      }
+    }
+
+    /**
+     * Display a subtle toast notification (no browser alert).
+     */
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & INITIALIZATION
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('searchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const yearPills = document.querySelectorAll('.year-pill');
+      const tableViewBtn = document.getElementById('tableViewBtn');
+      const cardViewBtn = document.getElementById('cardViewBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const printBtn = document.getElementById('printBtn');
+      const floatingTopBtn = document.getElementById('floatingTopBtn');
+
+      // Search input handler
+      searchInput.addEventListener('input', e => {
+        state.search = e.target.value;
+        clearSearchBtn.classList.toggle('hidden', state.search.length === 0);
+        renderAll();
+      });
+
+      // Clear search button
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        searchInput.focus();
+        renderAll();
+      });
+
+      // Year filter pills
+      yearPills.forEach(pill => {
+        pill.addEventListener('click', () => {
+          state.year = pill.getAttribute('data-year');
+          yearPills.forEach(btn => {
+            const isActive = btn === pill;
+            btn.classList.toggle('bg-ember-600', isActive);
+            btn.classList.toggle('text-beige-50', isActive);
+            btn.classList.toggle('shadow-sm', isActive);
+            btn.classList.toggle('bg-beige-100', !isActive);
+            btn.classList.toggle('text-beige-800', !isActive);
+            btn.classList.toggle('border', !isActive);
+            btn.classList.toggle('border-beige-300', !isActive);
+          });
+          renderAll();
+        });
+      });
+
+      // View mode toggle: Table vs Card
+      function setView(mode) {
+        state.view = mode;
+        const isTable = mode === 'table';
+        tableViewBtn.classList.toggle('bg-beige-50', isTable);
+        tableViewBtn.classList.toggle('text-beige-900', isTable);
+        tableViewBtn.classList.toggle('shadow-sm', isTable);
+        tableViewBtn.classList.toggle('text-beige-700', !isTable);
+
+        cardViewBtn.classList.toggle('bg-beige-50', !isTable);
+        cardViewBtn.classList.toggle('text-beige-900', !isTable);
+        cardViewBtn.classList.toggle('shadow-sm', !isTable);
+        cardViewBtn.classList.toggle('text-beige-700', isTable);
+        renderAll();
+      }
+
+      tableViewBtn.addEventListener('click', () => setView('table'));
+      cardViewBtn.addEventListener('click', () => setView('card'));
+
+      // Reset all filters
+      resetAllBtn.addEventListener('click', () => {
+        state.search = '';
+        state.year = 'all';
+        searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        yearPills.forEach(btn => {
+          const isAll = btn.getAttribute('data-year') === 'all';
+          btn.classList.toggle('bg-ember-600', isAll);
+          btn.classList.toggle('text-beige-50', isAll);
+          btn.classList.toggle('shadow-sm', isAll);
+          btn.classList.toggle('bg-beige-100', !isAll);
+          btn.classList.toggle('text-beige-800', !isAll);
+          btn.classList.toggle('border', !isAll);
+          btn.classList.toggle('border-beige-300', !isAll);
+        });
+        renderAll();
+        showToast('Filters reset');
+      });
+
+      // Print button
+      printBtn.addEventListener('click', () => {
+        window.print();
+      });
+
+      // Floating back-to-top button visibility on scroll
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 360) {
+          floatingTopBtn.classList.remove('hidden');
+        } else {
+          floatingTopBtn.classList.add('hidden');
+        }
+      });
+
+      floatingTopBtn.addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Initial render
+      renderAll();
+    });
+  </script>
+</body>
+</html>

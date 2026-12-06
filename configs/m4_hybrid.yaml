@@ -42,8 +42,9 @@ sampling:
 
 evaluation_tracks:
   track_a_fusioka_cv: "5-fold tile-cluster-disjoint CV (24 clusters across 26 tiles)"
-  track_b1_calfire_native: "CalFire S2-25Fires native 18/3/4 incident-disjoint split"
-  track_b2_calfire_stretch_transfer: "Fusioka-trained M2+M4 zero-shot on CalFire 233 chips with [0..0.60, 0..0.50, 0..0.45] stretch alignment"
+  track_b_calfire_zero_shot: "Fusioka-trained M2+M4 zero-shot on held-out CalFire test incidents; [0..0.60, 0..0.50, 0..0.45] stretch alignment; no CalFire training or tuning"
+  calfire_pixel_mask_metrics: "Score against distributed SWIR-rule masks; label as rule-mask agreement, not independent ground truth"
+  calfire_analyst_review: "Report the separate 233-chip/component agreement protocol and metrics only at the annotation-supported units"
   track_c_seamlines_ood: "Zero-fine-tuning OOD commission audit on 441 Fusioka Seamlines patches"
 
 cv_for_trees_and_threshold:

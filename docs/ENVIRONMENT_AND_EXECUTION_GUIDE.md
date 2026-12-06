@@ -12,7 +12,7 @@ Use **Python 3.10 or 3.11** locally (tested on `3.11.18`; `preflight.py` accepts
 
 | Layer | Packages | Role in Pipeline |
 |---|---|---|
-| **Core Array & I/O** | `numpy`, `scipy`, `pandas`, `pyarrow`, `pillow`, `pyyaml`, `tqdm`, `psutil`, `requests` *(+ `tifffile` if Fusioka GeoTIFFs exceed 4 bands)* | Raster loading, fold-only `float64` stats, `ε`-safe `20 m` features, Parquet cache, compressed `float16` `.npz` outputs |
+| **Core Array & I/O** | `numpy`, `scipy`, `pandas`, `pyarrow`, `pillow`, `pyyaml`, `tqdm`, `psutil`, `requests` *(+ `tifffile` if Fusioka GeoTIFFs exceed 4 bands)* | Raster loading, fold-only `float64` stats, `ε`-safe `20 m` features, Parquet cache, streamed inference, sampled `float16` feature transfers |
 | **Database & Logging** | `sqlite3` (stdlib) | `data/active_fire_registry.db` (`patches`, `normalization_stats`, `experiment_runs`, `conformal_audit`) |
 | **Stage-1 DL (`B_DAFDM`, `M2`)** | `torch`, `torchvision`, `timm`, `segmentation-models-pytorch` (`0.6.0`), `einops` | `ResNet18-UNet` (`M2`) and `VGG16 + EFPM_ECA` (`B_DAFDM`) under `fp16` AMP |
 | **Stage-2 Tabular ML (`M1`, `M4`)** | `lightgbm`, `xgboost`, `scikit-learn` | Pure-physics `M1` (`13` feats), hybrid `M4` (`18` feats) at native `20 m` pixels, `PR-AUC` |
@@ -24,11 +24,11 @@ Use **Python 3.10 or 3.11** locally (tested on `3.11.18`; `preflight.py` accepts
 ## 2. Configuration Contract (`configs/*.yaml`)
 
 - `configs/base.yaml`: relative paths, `seed: 42`, `datasets` (`fusioka_s2`, `fusioka_seamlines`, `calfire_s2_25fires`), `24`-cluster 5-fold `splits` (locked pairs `{T52WES, T52VFQ}` and `{T39TWN, T39UXT}`), `core_bands: [B12, B11, B8A]`, `reflectance_floor: 0.0`, `l1c_saturation_dn: 65535`, `calfire_saturation_uint8: 255`, `eps: 1e-8`, `max_active_outputs_mb: 200.0`.
-- `configs/b_dafdm.yaml`: `VGG16` `features[:5]`, `custom_efpm_eca`, `BCE`, `0.50` fixed cutoff on `(B12, B11, B8A)`.
+- `configs/b_dafdm.yaml`: DAFDM-inspired `VGG16` + custom module baseline, `BCE`, `0.50` fixed cutoff on `(B12, B11, B8A)`. Label as an adaptation unless the published module topology and protocol are verified and matched.
 - `configs/m1_tabular.yaml`: `native_20m_pixel` (`cell_size_px: 1`), `13` features (`swir_physics` + `local_contrast_texture`), `inner_cluster_4fold_oof` CV.
 - `configs/m2_unet.yaml`: `resnet18`, `imagenet`, `in_channels: 3`, `focal_tversky` (+ `bce_plus_dice` ablation), `D4` dihedral augmentations only, `inner_cluster_4fold` OOF export.
-- `configs/m4_hybrid.yaml`: `native_20m_pixel`, `18` disjoint features across `dl_spatial` (`5`), `swir_physics` (`8`), and `local_contrast_texture` (`5`), tracks `track_a_fusioka_cv`, `track_b1_calfire_native`, `track_b2_calfire_stretch_transfer`, `track_c_seamlines_ood`.
-- `configs/m5_uq_xai.yaml`: `inner_cluster_cross_conformal`, non-empty 3-way triage (`route_empty_to_review`, `use_mapie: false`, `claim_out_of_region_guarantee: false`), `M1 vs M4` 3-group `TreeSHAP` (`additivity_atol: 1e-4`, `leave_one_group_out_ablation: true`).
+- `configs/m4_hybrid.yaml`: `native_20m_pixel`, `18` disjoint features across `dl_spatial` (`5`), `swir_physics` (`8`), and `local_contrast_texture` (`5`), with Fusioka CV, held-out CalFire zero-shot, and Seamlines OOD evaluation only.
+- `configs/m5_uq_xai.yaml`: cluster-held-out calibration diagnostics, non-empty 3-way triage (`route_empty_to_review`, `use_mapie: false`), empirical coverage summaries only (no finite-sample guarantee claim under spatial dependence), and `M1 vs M4` 3-group `TreeSHAP` (`additivity_atol: 1e-4`, `leave_one_group_out_ablation: true`).
 
 ---
 
@@ -39,8 +39,8 @@ Every phase follows **Execute → `pytest` → Log to `active_fire_registry.db` 
 | Phase | Compute Tier | Exit Gate |
 |---:|---|---|
 | **1** | Local CPU | Ingest `Fusioka S2`, `Seamlines`, & `CalFire S2-25Fires`; delete `.zip` files; verify counts (`12,584` / `441` / `2,148`) and build leakage-free 24-cluster 5-fold splits. |
-| **2** | Colab T4 | Train `M2` (`ResNet18-UNet` + inner 4-fold OOF) & `B_DAFDM` across 5 clean folds; export `< 200 MB` compressed `float16` `.npz` predictions + `best_model.pth`. |
+| **2** | Colab T4 | Train M2 inner-fold models across the five clean outer folds; stream full-resolution maps into feature extraction and export sampled OOF features plus metadata within the `< 200 MB` retained-artifact cap. B_DAFDM remains an optional secondary baseline. |
 | **3** | Local CPU | Compute `20 m` feature Parquet (`13` / `18` cols, zero `NaN`/`Inf`); train `M1` and `M4` (`LightGBM`/`XGBoost`); score micro, scene-macro, `PR-AUC`, and size-stratified IoU. |
-| **4** | Local CPU | Run zero-fine-tuning `Track C` (`Seamlines` `441` FP rate) and `Track B1`/`B2` (`CalFire` `233` analyst chips). |
+| **4** | Local CPU | Run zero-fine-tuning Seamlines evaluation and CalFire zero-shot transfer. Report rule-mask pixel metrics separately from the 233-chip analyst-review agreement at supported units; do not train or tune on CalFire. |
 | **5** | Local CPU | Calibrate `M5a` non-empty 3-way Class-Mondrian Conformal Triage (`empty_fraction == 0.0`) inside `outer_train`; evaluate Folds, `Seamlines`, and `CalFire`. |
 | **6** | Local CPU | Run `M5b` `M1 vs M4` 3-Group `TreeSHAP` (`atol=1e-4`) + Leave-One-Group-Out `ΔPR-AUC`; generate CSVs/figures, pass full `pytest`, verify `< 200 MB` budget. |

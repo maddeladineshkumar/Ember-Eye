@@ -3,9 +3,9 @@
 # 1. Zero outer-test leakage: M5a calibrates strictly via inner cluster-disjoint cross-conformal
 #    inside each outer_train fold, leaving outer test folds, Seamlines, and CalFire untouched.
 # 2. Non-empty 3-way triage ({0} Safe / {0,1} Review / {1} Fire): routes empty boundary sets
-#    (q_0 < p < 1 - q_1) to {0,1} Review so empty_fraction == 0.0 while preserving coverage >= raw LAC.
-# 3. Reports both pixel_20m and patch_256/scene calibration diagnostics without claiming
-#    distribution-free guarantees under out-of-region or L1C->L2A shifts.
+#    to {0,1} Review by construction. This does not itself establish a coverage guarantee.
+# 3. Reports empirical pixel and patch/scene diagnostics; pixel dependence means no standard
+#    finite-sample coverage claim is made, including on in-region folds. OOD results are descriptive.
 # 4. M5b compares M1 (pure physics) vs M4 (DL + physics) with additivity_atol=1e-4,
 #    Leave-One-Group-Out delta PR-AUC, and size/error/seamline stratification.
 
@@ -27,11 +27,14 @@ conformal:
   eval_units:
     - "pixel_20m"
     - "patch_256"
+    - "scene_or_cluster_macro"
+  coverage_interpretation: "empirical_only_spatial_dependence"
+  claim_finite_sample_coverage: false
+  claim_out_of_region_guarantee: false
   ood_diagnostics:
     - "fusioka_seamlines_441"
-    - "calfire_233_human_test"
+    - "calfire_233_analyst_review"
     - "small_fire_vs_megafire"
-  claim_out_of_region_guarantee: false
 
 treeshap:
   target_splits: ["fusioka_cv_test", "fusioka_seamlines", "calfire_233_test"]

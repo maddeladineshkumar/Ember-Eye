@@ -1,0 +1,188 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[top=20mm,bottom=16mm,left=14.5mm,right=14.5mm,headheight=20pt,headsep=7pt,footskip=19pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[most]{tcolorbox}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\hypersetup{colorlinks=true,linkcolor=teal!60!black,urlcolor=teal!60!black,pdftitle={ConformalFire-MLDL: Models, ResNet18-UNet, LightGBM and XGBoost},pdfauthor={ConformalFire-MLDL Architecture Notes}}
+\definecolor{navy}{HTML}{17324D}
+\definecolor{teal}{HTML}{138A8A}
+\definecolor{gold}{HTML}{E7AE45}
+\definecolor{pale}{HTML}{F1F6F8}
+\definecolor{ink}{HTML}{263746}
+\definecolor{muted}{HTML}{5D6B75}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1.5pt,topsep=1.5pt}
+\titleformat{\section}{\large\bfseries\color{navy}}{}{0pt}{}[\vspace{-1mm}\color{teal}\rule{\linewidth}{0.6pt}\vspace{0.5mm}]
+\titleformat{\subsection}{\normalsize\bfseries\color{teal}}{}{0pt}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}CONFORMALFIRE-MLDL  /  MODEL ARCHITECTURE BRIEF}
+\fancyhead[R]{\small\color{muted}RESNET18-UNET + LIGHTGBM \& XGBOOST}
+\fancyfoot[L]{\small\color{muted}Aligned 1-to-1 with \texttt{configs/*.yaml} and \texttt{docs/exact\_implementation.md}}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{teal}\leaders\hrule height \headrulewidth\hfill}}
+\newtcolorbox{infobox}[1][]{colback=pale,colframe=teal!70!navy,boxrule=0.6pt,arc=2mm,left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,#1}
+\newtcolorbox{resultbox}[1][]{colback=navy,colframe=navy,coltext=white,boxrule=0pt,arc=2mm,left=2.5mm,right=2.5mm,top=1.2mm,bottom=1.2mm,#1}
+\begin{document}
+\thispagestyle{empty}
+
+% Compact Title Header Banner (Page 1)
+\begin{tcolorbox}[colback=navy,colframe=navy,coltext=white,boxrule=0pt,arc=2.5mm,left=4mm,right=4mm,top=3.5mm,bottom=3.5mm]
+{\small\bfseries\color{gold}CONFORMALFIRE-MLDL \quad\textbullet\quad TECHNICAL MODEL BRIEF}\par
+\vspace{1mm}
+{\LARGE\bfseries Models We Use: \texttt{ResNet18-UNet}, \texttt{LightGBM}, and \texttt{XGBoost}}\par
+\vspace{1mm}
+{\small\color{white!88}Why our two-stage hybrid uses a lightweight 3-band spatial U-Net followed strictly by \texttt{LightGBM} and \texttt{XGBoost} at native 20\,m Sentinel-2 pixels, plus conformal triage and \texttt{TreeSHAP}.}
+\end{tcolorbox}
+
+\section*{1. End-to-End Model Ladder \& Pipeline Flow}
+Our active-fire segmentation system evaluates every model on the exact same \textbf{3 core 20\,m Sentinel-2 bands \texttt{(B12, B11, B8A)}} under \textbf{24-cluster 5-fold tile-disjoint CV} (\texttt{Fusioka S2}, 12,584 patches) plus held-out \texttt{Seamlines} (441) and \texttt{CalFire S2-25Fires} (2,148 chips; 233 analyst-reviewed test chips). Stages below reflect the configured design in \texttt{configs/*.yaml} (execution Phases 1--6 are pending).
+
+\vspace{1mm}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=4.5mm and 7mm,
+  box/.style={draw=teal!75!navy,rounded corners=2mm,fill=pale,align=center,font=\scriptsize,inner sep=3.5pt,minimum height=10.5mm},
+  core/.style={draw=navy,rounded corners=2mm,fill=navy,text=white,align=center,font=\scriptsize,inner sep=4pt,minimum height=10.5mm},
+  goldbox/.style={draw=gold!80!black,rounded corners=2mm,fill=pale,align=center,font=\scriptsize,inner sep=3.5pt,minimum height=10.5mm},
+  arr/.style={-{Stealth[length=2mm]},thick,color=navy}
+]
+\node[box] (inp) {\textbf{3 Core 20\,m Bands}\\ \texttt{(B12, B11, B8A)}\\Unclipped $R{\ge}0$ + \texttt{sat\_swir}};
+\node[box, above right=2.5mm and 7mm of inp] (base) {\textbf{Baselines}\\ \texttt{B\_RULES} (Kato/Liu/Murphy)\\ \texttt{B\_DAFDM} (VGG16+EFPM)};
+\node[box, below right=2.5mm and 7mm of inp] (m1) {\textbf{\texttt{M1}: Pure Physics ML}\\ \texttt{LightGBM} \& \texttt{XGBoost}\\13 physics/contrast feats};
+\node[box, right=7mm of inp] (m2) {\textbf{\texttt{M2}: Stage-1 Spatial DL}\\ \texttt{ResNet18-UNet}\\Inner 4-fold OOF priors};
+\node[core, right=13mm of m2] (m4) {\textbf{\texttt{M4}: Hybrid DL + ML}\\ \texttt{LightGBM} \& \texttt{XGBoost}\\18 feats at native 20\,m};
+\node[goldbox, right=6mm of m4] (m5) {\textbf{\texttt{M5a}} Conformal Triage\\ \texttt{\{0\}} Safe / \texttt{\{0,1\}} Review / \texttt{\{1\}} Fire\\ \textbf{\texttt{M5b}} 3-Group \texttt{TreeSHAP}};
+
+\draw[arr] (inp.east) -- ++(3mm,0) |- (base.west);
+\draw[arr] (inp.east) -- (m2.west);
+\draw[arr] (inp.east) -- ++(3mm,0) |- (m1.west);
+\draw[arr] (m2.east) -- node[above,align=center,font=\tiny\color{navy}] {5 OOF\\cues} (m4.west);
+\draw[arr] (m1.east) -| (m4.south);
+\draw[arr] (m4.east) -- (m5.west);
+\end{tikzpicture}
+\end{center}
+\vspace{1mm}
+
+\begin{table}[h!]
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{16.5mm}>{\raggedright\arraybackslash}p{36.5mm}>{\raggedright\arraybackslash}p{41mm}>{\raggedright\arraybackslash}p{17mm}X}
+\toprule
+Stage & Model(s) & Exact Inputs / Features & Tier & Role in Study \\
+\midrule
+\texttt{B\_RULES} & Kato, Liu, Murphy, Voting, Intersection & 20\,m \texttt{(B12, B11, B8A)} reflectance & Local CPU & Classical SWIR heuristic baselines (\texttt{NO\_DATA} masked) \\
+\texttt{B\_DAFDM} & VGG16 + \texttt{custom\_efpm\_eca} & 3-band z-scored patches (\texttt{BCE}, 0.50) & Colab T4 & Optional secondary journal DL comparison baseline \\
+\texttt{M1} & \texttt{LightGBM} \& \texttt{XGBoost} & \textbf{13} features (\texttt{swir\_physics} + \texttt{local\_contrast}) & Local CPU & Pure tabular physics baseline without spatial DL \\
+\texttt{M2} & \texttt{ResNet18-UNet} (\texttt{smp}) & 3-band \texttt{(B12, B11, B8A)} patches & Colab T4 & Stage-1 spatial context prior via inner 4-fold OOF \\
+\texttt{M4} & \texttt{LightGBM} \& \texttt{XGBoost} & \textbf{18} features (5 DL + 8 SWIR + 5 Contrast) & Local CPU & \textbf{Core hybrid:} native 20\,m DL + SWIR physics stacker \\
+\texttt{M5a / M5b} & Non-empty Conformal + \texttt{TreeSHAP} & \texttt{M4} calibrated probs; \texttt{M1 vs.\ M4} trees & Local CPU & 3-way triage (\texttt{$\emptyset$=0\%}) \& 3-Group attribution \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}[colframe=gold!80!black]
+\textbf{Core Design Principle: Native 20\,m Resolution + 3 Shared Bands Everywhere.}\par
+\small Using only \texttt{(B12, B11, B8A)} at native 20\,m pixels (no 160\,m block coarsening) preserves sharp 1--2\,px fire cores (\texttt{T36LWL}) and ensures identical zero-shot transfer across \texttt{Fusioka S2}, \texttt{Seamlines (441)}, and \texttt{CalFire (233 chips)}.
+\end{infobox}
+
+\clearpage
+\section*{2. Stage-1 Spatial DL: \texttt{ResNet18-UNet} (\texttt{M2})}
+In \texttt{configs/m2\_unet.yaml}, Stage-1 deep learning uses a standard \texttt{ResNet18-UNet} (\texttt{segmentation\_models\_pytorch} \texttt{smp\_unet\_standard}, ImageNet-initialized encoder, 1 output logit channel) on 3-band \texttt{(B12, B11, B8A)} patches.
+
+\subsection*{Exact Training \& Feature-Export Configuration}
+\begin{itemize}
+\item \textbf{Imbalance-Aware Loss (\texttt{focal\_tversky}):} Combines $0.5\,L_{\text{Focal}}(\alpha=0.75,\gamma=2.0) + 0.5\,(1-\text{TI})^{0.75}$ with Tversky weights $\alpha=0.3$ (FP) and $\beta=0.7$ (FN) in \texttt{float32}, masking \texttt{NO\_DATA == 0}. Compared cleanly against \texttt{bce\_plus\_dice}.
+\item \textbf{Core-Preserving Augmentations (\texttt{D4} only):} Uses strictly exact dihedral flips and $90^\circ$ rotations; bilinear rotations, MixUp, and CutMix are prohibited so 1--2\,px active fires are never blurred across pixels.
+\item \textbf{Training Schedule:} 40 epochs, AdamW/cosine schedule (\texttt{lr=3e-4}, \texttt{weight\_decay=1e-4}), \texttt{fp16} mixed precision (\texttt{bs=16} on Colab T4; \texttt{bs=8} on smaller 4--12\,GB local GPUs), \texttt{1:3} positive-to-clutter/background patch sampling.
+\item \textbf{Leak-Free Inner OOF Protocol:} Within each outer fold's \texttt{outer\_train}, 4 models each hold out one inner cluster fold to produce unbiased Out-of-Fold (OOF) \texttt{p\_dl}, \texttt{dl\_logit}, and \texttt{h\_dl\_entropy} for \texttt{M4}. For \texttt{outer\_test}, \texttt{Seamlines}, and \texttt{CalFire}, predictions average the four inner-fold models.
+\end{itemize}
+
+\subsection*{Why \texttt{ResNet18-UNet} Instead of Heavy Transformers or Early-Index CNNs?}
+\begin{infobox}
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=1pt]
+\item \textbf{Suppresses Macro Clutter While Retaining Pixel Localization:} Multi-scale U-Net skip connections preserve 20\,m fire positions while wide encoder context rejects bright industrial roofs, solar PV arrays, and Sentinel-2 granule seamlines that fool pixel-only rules.
+\item \textbf{Matches Sentinel-2's 3 Shared SWIR/NIR Bands (\texttt{Gao 2025, Table VI}):} \texttt{DAFDM} proved adding derived spectral indices directly to CNN inputs hurt IoU, and \texttt{Pereira et al.\ (2021)} showed 3-band U-Nets match 10-band active-fire models. Keeping \texttt{M2} on raw \texttt{(B12, B11, B8A)} avoids confounding Stage-1 DL with Stage-2 physics.
+\item \textbf{Fast T4 Compute \& Zero Overfitting on Rare Labels:} With 387 fire patches (19,274 fire pixels), a compact \texttt{ResNet18} backbone avoids the overfitting and multi-hour GPU overhead of heavy Vision Transformers or custom dual-decoder attention modules while remaining reproducible under a $<200$\,MB artifact budget.
+\item \textbf{Clean Division of Labor:} \texttt{ResNet18-UNet} acts as a \textit{spatial context filter}, intentionally leaving sharp sub-pixel SWIR threshold carving and dual-SWIR saturation rescue to Stage-2 tabular GBDTs.
+\end{enumerate}
+\end{infobox}
+
+\clearpage
+\section*{3. Stage-2 Tabular ML: Why \textit{Only} \texttt{LightGBM} and \texttt{XGBoost}?}
+Both \texttt{M1} (pure physics) and \texttt{M4} (hybrid \texttt{DL + ML}) run exclusively on \textbf{\texttt{LightGBM}} and \textbf{\texttt{XGBoost}} over native 20\,m pixel tables stored in Apache Parquet ($<2$\,GB) and executed on Local CPU (\texttt{cpu\_tabular\_uq}).
+
+\subsection*{Four Reasons We Use Strictly \texttt{LightGBM} \& \texttt{XGBoost} (and Drop RF, SVM, KNN, CatBoost, MLPs)}
+\begin{resultbox}
+\small
+\begin{enumerate}[leftmargin=1.3em,itemsep=2pt,topsep=1pt]
+\item \textbf{Sharp Axis-Aligned Physics \& Saturation Switches:} Active-fire physics obeys crisp regime boundaries ($R_{B12} > 1.0$, $B12/B8A$ cutoffs, and binary dual-SWIR saturation \texttt{sat\_swir == 1}). Tree splits model discontinuous saturation branches cleanly without smoothing single-pixel cores (unlike MLPs or linear probability blending).
+\item \textbf{Histogram Scalability Under Extreme Class Imbalance ($\sim$0.024\%):} \texttt{LightGBM} and \texttt{XGBoost (tree\_method="hist")} bin continuous float features and optimize \texttt{average\_precision} / \texttt{aucpr} over hundreds of thousands of pixel rows in seconds on CPU. Kernel SVMs and KNN scale poorly in memory/latency, while deep Random Forests create oversized checkpoints exceeding our $<200$\,MB budget.
+\item \textbf{Exact Polynomial-Time \texttt{TreeSHAP} (\texttt{M5b}):} Both libraries support exact \texttt{tree\_path\_dependent} log-odds \texttt{TreeSHAP} (\texttt{atol = 1e-4}), letting us audit \texttt{M1 vs.\ M4} across 3 disjoint feature groups and \texttt{TP/FP/FN/TN} strata---impossible natively for SVMs, KNN, or neural MLPs without noisy \texttt{KernelSHAP} sampling.
+\item \textbf{Two Complementary Tree Builders Without Redundant Bloat:} \texttt{LightGBM} uses \textbf{leaf-wise} splitting (\texttt{num\_leaves=63}, aggressive on tiny 1--2\,px and saturated pockets), while \texttt{XGBoost} uses \textbf{depth-wise} splitting (\texttt{max\_depth=6}, conservative regularization). Running both confirms scientific findings hold across split geometries; adding CatBoost adds minimal diversity since all 18 inputs are continuous/binary (zero high-cardinality categoricals).
+\end{enumerate}
+\end{resultbox}
+
+\subsection*{What We Feed Into \texttt{LightGBM} \& \texttt{XGBoost}: Exact 18-Feature Schema (\texttt{configs/m4\_hybrid.yaml})}
+All denominators use $\varepsilon = 10^{-8}$, ratios are clipped to $[0.0, 100.0]$, reflectances are unclipped ($R = \max(\text{DN}/10000, 0)$ so intense cores $R_{B12} > 1.0$ are preserved), and \texttt{sat\_swir} is flagged pre-scaling ($\text{DN}=65535$ or $R_{B11}\ge 1 \land R_{B12}\ge 1$ on L1C; $\texttt{u8\_B11}=255 \land \texttt{u8\_B12}=255$ on CalFire, with $\texttt{mask}=255$ ignored).
+
+\begin{table}[h!]
+\centering\small\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{>{\bfseries\raggedright\arraybackslash}p{41mm}>{\raggedright\arraybackslash}p{11mm}X}
+\toprule
+Feature Group & Count & Exact Feature Names \& Physical / Spatial Meaning \\
+\midrule
+\texttt{dl\_spatial} \textit{(\texttt{M4} only)} & 5 & \texttt{p\_dl} (OOF/4-model mean prob), \texttt{dl\_logit}, \texttt{h\_dl\_entropy}, \texttt{p\_dl\_3x3\_mean}, \texttt{p\_dl\_9x9\_max} \\
+\texttt{swir\_physics} \textit{(\texttt{M1} \& \texttt{M4})} & 8 & \texttt{b12\_swir2}, \texttt{b11\_swir1}, \texttt{b8a\_nir}, \texttt{swir\_ratio\_12\_11}, \texttt{swir\_nir\_ratio\_12\_8a}, \texttt{swir\_diff\_12\_11}, \texttt{swir\_nir\_diff\_12\_8a}, \texttt{sat\_swir} \\
+\texttt{local\_contrast\_texture} \textit{(\texttt{M1} \& \texttt{M4})} & 5 & \texttt{b12\_local\_contrast\_15x15} ($R_{12} - \text{med}_{15\times 15}$), \texttt{ratio\_12\_8a\_local\_contrast\_15x15}, \texttt{b12\_3x3\_max}, \texttt{b12\_grad\_energy} ($3{\times}3$ central diff), \texttt{b12\_laplacian\_energy} (4-neighbor) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{infobox}
+\textbf{Exact Hyperparameters, Sampling \& Inference (\texttt{configs/m1\_tabular.yaml}, \texttt{m4\_hybrid.yaml}):}\par
+\small Both engines share \texttt{n\_estimators=1000}, \texttt{lr=0.03}, \texttt{colsample\_bytree=0.8}, \texttt{subsample=0.8}, \texttt{reg\_alpha=0.1}, \texttt{reg\_lambda=1.0}, and \texttt{early\_stopping\_rounds=50} (\texttt{LightGBM}: \texttt{num\_leaves=63, min\_child\_samples=30}; \texttt{XGBoost}: \texttt{max\_depth=6, min\_child\_weight=5.0, tree\_method="hist"}). Training retains 100\% of valid \texttt{mask1} positives plus 20$\times$ stratified background and hard SWIR clutter ($B12 \ge 0.25 \land B12/B8A < 2.0$), tuning trees and threshold $\tau^* \in [0.05, 0.95]$ via \texttt{inner\_cluster\_4fold\_oof}. Inference runs densely on every valid 20\,m pixel.
+\end{infobox}
+
+\clearpage
+\section*{4. Downstream Reliability (\texttt{M5a}) \& Explainability (\texttt{M5b})}
+Because \texttt{M4} outputs well-calibrated tabular scores from \texttt{LightGBM} and \texttt{XGBoost}, Stage \texttt{M5} adds retraining-free conformal triage and exact additive feature attribution on Local CPU:
+
+\subsection*{\texttt{M5a}: Non-Empty 3-Way Class-Mondrian Conformal Triage}
+\begin{itemize}
+\item \textbf{Leak-Free Calibration:} Uses \texttt{inner\_cluster\_cross\_conformal} strictly inside \texttt{outer\_train} (\texttt{alphas = [0.05, 0.10]}, \texttt{quantile\_method = "higher"}, pure vectorized NumPy without MAPIE). Outer test folds, \texttt{Seamlines}, and \texttt{CalFire} remain untouched.
+\item \textbf{Zero Empty Sets (\texttt{empty\_fraction == 0.0}):} Class-conditional quantiles $(q_0, q_1)$ define \texttt{raw\_0 = ($\hat{p} \le q_0$)} and \texttt{raw\_1 = ($\hat{p} \ge 1-q_1$)}. Any empty boundary point \texttt{(\textasciitilde{}raw\_0) \& (\textasciitilde{}raw\_1)} is routed to \texttt{\{0, 1\} Review}, yielding three operational zones: \textbf{\texttt{\{0\}} Confident Safe}, \textbf{\texttt{\{0, 1\}} Human Review}, and \textbf{\texttt{\{1\}} Confident Active Fire}.
+\item \textbf{Honest Spatial Caveat:} Because 20\,m pixels within fires/scenes are spatially dependent, all pixel, patch (\texttt{256}), and scene/cluster coverage summaries are reported as empirical diagnostics (not finite-sample guarantees), alongside descriptive OOD shift audits on \texttt{Seamlines (441)} and \texttt{CalFire (233 chips)}.
+\end{itemize}
+
+\subsection*{\texttt{M5b}: Stage-Disentangled 3-Group \texttt{TreeSHAP} + Group Ablation}
+\begin{itemize}
+\item \textbf{Why Contrast \texttt{M1} vs.\ \texttt{M4}:} Because \texttt{dl\_spatial} already encodes nonlinear SWIR cues, explaining \texttt{M4} alone understates SWIR physics. Running exact log-odds \texttt{TreeSHAP} (\texttt{additivity\_atol = 1e-4}, $N = 10{,}000$ stratified samples) on \textbf{both \texttt{M1} (13 feats) and \texttt{M4} (18 feats)} isolates intrinsic physics vs.\ residual physics beyond \texttt{ResNet18-UNet}.
+\item \textbf{Stratification \& Perturbation Verification:} Reports \texttt{LightGBM} and \texttt{XGBoost} attributions across \texttt{TP/FP/FN/TN}, fire sizes (\texttt{1--2\,px}, \texttt{3--10\,px}, \texttt{>10\,px}), saturated cores (\texttt{sat\_swir == 1}), and \texttt{Seamlines} FPs, verified directly by \textbf{Leave-One-Group-Out $\Delta$\texttt{PR-AUC}} and collinearity disclosure.
+\end{itemize}
+
+\vspace{2mm}
+\begin{resultbox}
+\textbf{One-Paragraph Takeaway: Why This Exact Stack Fits Active-Fire Segmentation}\par\small
+\begin{itemize}
+\item \textbf{\texttt{ResNet18-UNet} (\texttt{M2})} supplies fast, 3-band spatial clutter filtering on Colab T4 without blurring 1--2\,px cores (\texttt{D4} symmetry only) or early-index degradation.
+\item \textbf{\texttt{LightGBM} + \texttt{XGBoost} (\texttt{M1/M4})} restore native 20\,m SWIR physics, sharp saturation switches (\texttt{sat\_swir}), and \texttt{15$\times$15} contrast cues while guaranteeing exact \texttt{TreeSHAP} (\texttt{M5b}) and fast CPU conformal calibration (\texttt{M5a}) across leaf-wise and depth-wise tree geometries.
+\end{itemize}
+\end{resultbox}
+
+\vfill
+{\small\color{muted}End of brief. Exact parameter source: \texttt{configs/base.yaml}, \texttt{b\_dafdm.yaml}, \texttt{m1\_tabular.yaml}, \texttt{m2\_unet.yaml}, \texttt{m4\_hybrid.yaml}, \texttt{m5\_uq\_xai.yaml}.}
+\end{document}

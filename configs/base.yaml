@@ -57,7 +57,10 @@ datasets:
       B12: 0.60
       B11: 0.50
       B8A: 0.45
-    role: "external_generalization_benchmark"
+    role: "held_out_zero_shot_external_evaluation_only"
+    train_on_calfire: false
+    pixel_mask_metrics_source: "swir_rule_mask"
+    independent_review_unit: "chip_and_component_agreement"
 
 splits:
   cv_strategy: "tile_cluster_disjoint_5fold"
@@ -92,3 +95,5 @@ runtime:
   max_active_outputs_mb: 200.0
   prediction_storage_dtype: "float16"
   prediction_compressed: true
+  prediction_persistence: "sampled_features_only"
+  stream_full_resolution_maps: true

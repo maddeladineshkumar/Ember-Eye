@@ -1,9 +1,10 @@
 # B_DAFDM: Journal Active-Fire DL Baseline (Gao et al., IEEE J-STARS 2025; Fusioka et al., IEEE TGRS 2026)
 # Evaluated fairly on the exact same 3-band (B12, B11, B8A) 5-fold tile-cluster-disjoint splits.
-# Note: custom_efpm_eca is retained strictly for faithful baseline reproduction (not claimed as our novelty).
+# Note: current custom_efpm_eca configuration is a DAFDM-inspired adaptation until its published topology and protocol are matched.
 
 model_stage: "B_DAFDM"
-model_name: "dafdm_s2_journal_baseline"
+model_name: "dafdm_inspired_s2_adaptation"
+reproduction_status: "adaptation_pending_source_architecture_match"
 execution_target: "gpu_t4_fp16"
 
 inputs:
@@ -16,7 +17,7 @@ architecture:
   backbone_weights: null  # Matches original Gao et al. (2025)
   encoder_stages: 5       # Uses VGG16 features[:5] [H..H/16] preserving 64@H shallow details
   encoder_resolutions: ["1", "1/2", "1/4", "1/8", "1/16"]
-  decoder_module: "custom_efpm_eca"  # Custom PyTorch ECA-Net (k=3) decoder since smp 0.6.0 lacks efpm_eca
+  decoder_module: "custom_efpm_eca"  # Current local implementation is an adaptation until the published topology/protocol are matched and recorded
   eca_kernel_size: 3
   classes: 1
 

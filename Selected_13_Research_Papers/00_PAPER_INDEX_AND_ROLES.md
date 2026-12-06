@@ -1,6 +1,8 @@
 # Selected 13 Curated Research Papers (`13` Local PDFs)
 
-This folder (`Selected_13_Research_Papers/`) stores all **`13` active local PDFs**: the `10` core journal PDFs (`01–10`) untouched, plus the `3` new papers (`#11–#13`) added after retiring `#11` (`SEN2FIRE`, Xu et al. 2024 — archived to [../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf](../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf)).
+This folder (`Selected_13_Research_Papers/`) preserves the **`13` local PDFs** untouched per read-only corpus rules (`01–10` plus `#11–#13` after retiring `SEN2FIRE` to [../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf](../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf)).
+
+> **Implementation-Aligned Companion Set:** For the rebuilt `02–10` IEEE/Elsevier papers mapped 1-to-1 to every `ConformalFire-MLDL` module (`Hu 2021`, `Kato 2021`, `Pereira 2021`, `Rashkovetsky 2021`, `Mitra 2026`, `Song 2026`, `Schweden 2026`, `Xu 2025`, `Kakogeorgiou 2021`), see [../output/pdf/ConformalFire_13_Paper_Guide.pdf](../output/pdf/ConformalFire_13_Paper_Guide.pdf) and the `Fourth-Sem-OS-Documents` repository.
 
 ---
 
@@ -8,7 +10,7 @@ This folder (`Selected_13_Research_Papers/`) stores all **`13` active local PDFs
 
 | # | Local File | Authors & Year | Venue & DOI | Role in Active-Fire `DL + ML` Pipeline |
 |---:|---|---|---|---|
-| **01** | [01_BASE_JOURNAL_Gao_2025_DAFDM_ActiveFire_IEEE_JSTARS.pdf](01_BASE_JOURNAL_Gao_2025_DAFDM_ActiveFire_IEEE_JSTARS.pdf) | Gao et al. (2025) | **IEEE J-STARS** [`10.1109/jstars.2025.3545114`](https://doi.org/10.1109/jstars.2025.3545114) | **Primary Journal DL Baseline (`B_DAFDM`)** adapted to `3`-band `(B12, B11, B8A)` S2; Table VI also justifies keeping Stage-1 DL pure rather than appending derived indices early. |
+| **01** | [01_BASE_JOURNAL_Gao_2025_DAFDM_ActiveFire_IEEE_JSTARS.pdf](01_BASE_JOURNAL_Gao_2025_DAFDM_ActiveFire_IEEE_JSTARS.pdf) | Gao et al. (2025) | **IEEE J-STARS** [`10.1109/jstars.2025.3545114`](https://doi.org/10.1109/jstars.2025.3545114) | **Optional Secondary DL Adaptation (`B_DAFDM`)** adapted to `3`-band `(B12, B11, B8A)` S2; Table VI also justifies keeping Stage-1 DL pure rather than appending derived indices early. |
 | **02** | [02_COBASE_Nasios_2026_Hybrid_ViT_LightGBM_Elsevier_RSASE.pdf](02_COBASE_Nasios_2026_Hybrid_ViT_LightGBM_Elsevier_RSASE.pdf) | Nasios (2026) | **Elsevier RSASE** [`10.1016/j.rsase.2026.102037`](https://doi.org/10.1016/j.rsase.2026.102037) | **Cautionary Contrast Only:** Patch-level probability averaging with `train+test` normalization leakage (`Sec. 2.1.3`), contrasted against our leak-free OOF pixel-level `DL → ML` stacking. |
 | **03** | [03_IEEE_TGRS_Hong_2020_Multimodal_DL_Fusion.pdf](03_IEEE_TGRS_Hong_2020_Multimodal_DL_Fusion.pdf) | Hong et al. (2021) | **IEEE TGRS** [`10.1109/tgrs.2020.3016820`](https://doi.org/10.1109/tgrs.2020.3016820) | **Multimodal / Feature-Fusion Foundation:** Motivates decoupling spatial CNN extraction from physical/tabular decision fusion (`M2 → M4`). |
 | **04** | [04_IEEE_TGRS_Gao_2025_AFENet_Frequency_Segmentation.pdf](04_IEEE_TGRS_Gao_2025_AFENet_Frequency_Segmentation.pdf) | Gao et al. (2025) | **IEEE TGRS** [`10.1109/tgrs.2025.3558472`](https://doi.org/10.1109/tgrs.2025.3558472) | **Background Context Only:** VHR FFT architecture (`0.05–0.3 m`); note our `M4` uses simple `3×3` finite-difference edge gradients and 4-neighbor Laplacian texture (not FFT). |

@@ -1,6 +1,6 @@
 # Project Execution Roadmap (Phases `0–6`)
 
-Unified roadmap matching [novelty.md](../novelty.md), [exact_implementation.md](../exact_implementation.md), and `configs/*.yaml` 1-to-1.
+Unified roadmap matching [novelty.md](novelty.md), [exact_implementation.md](exact_implementation.md), and `configs/*.yaml` 1-to-1.
 
 ---
 
@@ -11,7 +11,7 @@ Sentinel-2 20m Core Bands (B12, B11, B8A)
 [Fusioka S2 5-Fold 24-Cluster CV | Seamlines 441 OOD | CalFire 233 Analyst Chips]
    │
    ├──► B_RULES  [Local CPU]: Classical Fusioka heuristics (Kato, Liu, Murphy, Voting, Intersection)
-   ├──► B_DAFDM  [Colab T4]:  Journal DL baseline (VGG16 + Custom EFPM_ECA + BCE 0.50)
+   ├──► B_DAFDM  [Colab T4]:  Optional DAFDM-inspired adapted baseline (VGG16 + custom module + BCE 0.50)
    ├──► M1       [Local CPU]: Pure 20m Physics ML (LightGBM & XGBoost on 13 SWIR/Contrast feats)
    ├──► M2       [Colab T4]:  Stage-1 Spatial DL (ResNet18-UNet + Focal-Tversky + inner 4-fold OOF)
    │
@@ -31,8 +31,8 @@ M5 [Local CPU]: M5a Non-Empty 3-Way Class-Mondrian Conformal Triage ({0} Safe / 
 |---|---|---|---|
 | **Phase 0** | Environment, Configs & Clean Repo Setup | Local CPU | **Completed** (`pytest` smoke tests passing, `Sen2Fire` legacy archived) |
 | **Phase 1** | `Fusioka S2`, `Seamlines`, & `CalFire` Ingestion + 24-Cluster Splits | Local CPU | Pending |
-| **Phase 2** | Stage-1 `M2` (`ResNet18-UNet` OOF) & `B_DAFDM` Baseline | Colab T4 (`gpu_t4_fp16`) | Pending |
+| **Phase 2** | Stage-1 `M2` (`ResNet18-UNet` OOF); optional adapted `B_DAFDM` baseline | Colab T4 (`gpu_t4_fp16`) | Pending |
 | **Phase 3** | Native `20 m` Feature Parquet + `M1` & `M4` (`LightGBM`/`XGBoost`) | Local CPU (`cpu_tabular_uq`) | Pending |
-| **Phase 4** | External Generalization (`Seamlines 441` OOD & `CalFire 233` Chips) | Local CPU (`cpu_tabular_uq`) | Pending |
+| **Phase 4** | Held-Out Transfer (`Seamlines 441` OOD & CalFire zero-shot; analyst review reported at supported units) | Local CPU (`cpu_tabular_uq`) | Pending |
 | **Phase 5** | Non-Empty 3-Way Conformal Fire Triage (`M5a`) | Local CPU (`cpu_tabular_uq`) | Pending |
 | **Phase 6** | `M1 vs M4` 3-Group `TreeSHAP`, Tables/Figures & Final Thesis Report | Local CPU (`cpu_tabular_uq`) | Pending |

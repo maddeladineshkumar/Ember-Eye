@@ -14,6 +14,10 @@ architecture:
   bands: ["B12", "B11", "B8A"]
   decoder_module: "smp_unet_standard"
   classes: 1
+  initialization_ablation:
+    enabled: false
+    comparison: "imagenet_vs_random_init"
+    note: "Optional sensitivity check; ResNet18 ImageNet initialization remains the primary setting."
 
 loss:
   name: "focal_tversky"
