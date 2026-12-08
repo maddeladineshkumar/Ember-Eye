@@ -1,0 +1,936 @@
+{
+  "cluster_to_fold": {
+    "C_CASPIAN_39": 0,
+    "C_SIBERIA_52": 4,
+    "C_T12TUQ": 3,
+    "C_T16SCD": 2,
+    "C_T19FDA": 3,
+    "C_T20JQR": 4,
+    "C_T21LVK": 1,
+    "C_T21WXU": 2,
+    "C_T22MEA": 1,
+    "C_T30PYB": 1,
+    "C_T30SUG": 3,
+    "C_T30UYC": 2,
+    "C_T35ULR": 1,
+    "C_T36LWL": 0,
+    "C_T37MCM": 3,
+    "C_T37TEN": 4,
+    "C_T38SPA": 4,
+    "C_T43TGH": 0,
+    "C_T43VED": 4,
+    "C_T47RPJ": 1,
+    "C_T49WFM": 2,
+    "C_T50TLK": 0,
+    "C_T52LFL": 3,
+    "C_T55HGV": 2
+  },
+  "clusters": [
+    {
+      "cluster_id": "C_CASPIAN_39",
+      "fire_patches": 12,
+      "fire_pixels": 3346,
+      "is_locked_pair": true,
+      "jointly_valid_patches": 958,
+      "tiles": [
+        "T39TWN",
+        "T39UXT"
+      ],
+      "total_patches": 968,
+      "valid_patches": 958,
+      "valid_pixels": 59171351,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_SIBERIA_52",
+      "fire_patches": 14,
+      "fire_pixels": 1401,
+      "is_locked_pair": true,
+      "jointly_valid_patches": 917,
+      "tiles": [
+        "T52VFQ",
+        "T52WES"
+      ],
+      "total_patches": 968,
+      "valid_patches": 919,
+      "valid_pixels": 56135570,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T12TUQ",
+      "fire_patches": 4,
+      "fire_pixels": 687,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T12TUQ"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T16SCD",
+      "fire_patches": 10,
+      "fire_pixels": 59,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 469,
+      "tiles": [
+        "T16SCD"
+      ],
+      "total_patches": 484,
+      "valid_patches": 469,
+      "valid_pixels": 28686396,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T19FDA",
+      "fire_patches": 0,
+      "fire_pixels": 0,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 470,
+      "tiles": [
+        "T19FDA"
+      ],
+      "total_patches": 484,
+      "valid_patches": 470,
+      "valid_pixels": 29270679,
+      "zero_fire_tiles": 1
+    },
+    {
+      "cluster_id": "C_T20JQR",
+      "fire_patches": 27,
+      "fire_pixels": 401,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 314,
+      "tiles": [
+        "T20JQR"
+      ],
+      "total_patches": 484,
+      "valid_patches": 314,
+      "valid_pixels": 19263466,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T21LVK",
+      "fire_patches": 12,
+      "fire_pixels": 3662,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T21LVK"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140099,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T21WXU",
+      "fire_patches": 0,
+      "fire_pixels": 0,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T21WXU"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 1
+    },
+    {
+      "cluster_id": "C_T22MEA",
+      "fire_patches": 16,
+      "fire_pixels": 291,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 423,
+      "tiles": [
+        "T22MEA"
+      ],
+      "total_patches": 484,
+      "valid_patches": 423,
+      "valid_pixels": 26238536,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T30PYB",
+      "fire_patches": 0,
+      "fire_pixels": 0,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 287,
+      "tiles": [
+        "T30PYB"
+      ],
+      "total_patches": 484,
+      "valid_patches": 288,
+      "valid_pixels": 17585263,
+      "zero_fire_tiles": 1
+    },
+    {
+      "cluster_id": "C_T30SUG",
+      "fire_patches": 60,
+      "fire_pixels": 1755,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 482,
+      "tiles": [
+        "T30SUG"
+      ],
+      "total_patches": 484,
+      "valid_patches": 482,
+      "valid_pixels": 29776939,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T30UYC",
+      "fire_patches": 3,
+      "fire_pixels": 8,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T30UYC"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T35ULR",
+      "fire_patches": 24,
+      "fire_pixels": 236,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T35ULR"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30079695,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T36LWL",
+      "fire_patches": 107,
+      "fire_pixels": 765,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 407,
+      "tiles": [
+        "T36LWL"
+      ],
+      "total_patches": 484,
+      "valid_patches": 409,
+      "valid_pixels": 24255338,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T37MCM",
+      "fire_patches": 15,
+      "fire_pixels": 505,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T37MCM"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T37TEN",
+      "fire_patches": 21,
+      "fire_pixels": 909,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T37TEN"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140097,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T38SPA",
+      "fire_patches": 10,
+      "fire_pixels": 193,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 475,
+      "tiles": [
+        "T38SPA"
+      ],
+      "total_patches": 484,
+      "valid_patches": 475,
+      "valid_pixels": 29088188,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T43TGH",
+      "fire_patches": 0,
+      "fire_pixels": 0,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T43TGH"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 1
+    },
+    {
+      "cluster_id": "C_T43VED",
+      "fire_patches": 2,
+      "fire_pixels": 59,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T43VED"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140099,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T47RPJ",
+      "fire_patches": 11,
+      "fire_pixels": 100,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T47RPJ"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140098,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T49WFM",
+      "fire_patches": 10,
+      "fire_pixels": 4681,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T49WFM"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140098,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T50TLK",
+      "fire_patches": 1,
+      "fire_pixels": 7,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T50TLK"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140095,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T52LFL",
+      "fire_patches": 1,
+      "fire_pixels": 42,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T52LFL"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 0
+    },
+    {
+      "cluster_id": "C_T55HGV",
+      "fire_patches": 27,
+      "fire_pixels": 167,
+      "is_locked_pair": false,
+      "jointly_valid_patches": 484,
+      "tiles": [
+        "T55HGV"
+      ],
+      "total_patches": 484,
+      "valid_patches": 484,
+      "valid_pixels": 30140100,
+      "zero_fire_tiles": 0
+    }
+  ],
+  "cv_strategy": "tile_cluster_disjoint_5fold",
+  "inner_4fold_splits": {
+    "0": {
+      "C_SIBERIA_52": 3,
+      "C_T12TUQ": 2,
+      "C_T16SCD": 1,
+      "C_T19FDA": 2,
+      "C_T20JQR": 0,
+      "C_T21LVK": 0,
+      "C_T21WXU": 1,
+      "C_T22MEA": 3,
+      "C_T30PYB": 0,
+      "C_T30SUG": 2,
+      "C_T30UYC": 0,
+      "C_T35ULR": 0,
+      "C_T37MCM": 3,
+      "C_T37TEN": 3,
+      "C_T38SPA": 2,
+      "C_T43VED": 3,
+      "C_T47RPJ": 1,
+      "C_T49WFM": 1,
+      "C_T52LFL": 2,
+      "C_T55HGV": 1
+    },
+    "1": {
+      "C_CASPIAN_39": 0,
+      "C_SIBERIA_52": 3,
+      "C_T12TUQ": 2,
+      "C_T16SCD": 1,
+      "C_T19FDA": 2,
+      "C_T20JQR": 3,
+      "C_T21WXU": 1,
+      "C_T30SUG": 2,
+      "C_T30UYC": 1,
+      "C_T36LWL": 0,
+      "C_T37MCM": 2,
+      "C_T37TEN": 3,
+      "C_T38SPA": 3,
+      "C_T43TGH": 0,
+      "C_T43VED": 3,
+      "C_T49WFM": 1,
+      "C_T50TLK": 0,
+      "C_T52LFL": 2,
+      "C_T55HGV": 1
+    },
+    "2": {
+      "C_CASPIAN_39": 0,
+      "C_SIBERIA_52": 3,
+      "C_T12TUQ": 2,
+      "C_T19FDA": 2,
+      "C_T20JQR": 3,
+      "C_T21LVK": 1,
+      "C_T22MEA": 3,
+      "C_T30PYB": 1,
+      "C_T30SUG": 2,
+      "C_T35ULR": 1,
+      "C_T36LWL": 0,
+      "C_T37MCM": 2,
+      "C_T37TEN": 3,
+      "C_T38SPA": 1,
+      "C_T43TGH": 0,
+      "C_T43VED": 2,
+      "C_T47RPJ": 1,
+      "C_T50TLK": 0,
+      "C_T52LFL": 3
+    },
+    "3": {
+      "C_CASPIAN_39": 0,
+      "C_SIBERIA_52": 3,
+      "C_T16SCD": 1,
+      "C_T20JQR": 3,
+      "C_T21LVK": 2,
+      "C_T21WXU": 2,
+      "C_T22MEA": 2,
+      "C_T30PYB": 1,
+      "C_T30UYC": 1,
+      "C_T35ULR": 2,
+      "C_T36LWL": 0,
+      "C_T37TEN": 3,
+      "C_T38SPA": 3,
+      "C_T43TGH": 0,
+      "C_T43VED": 3,
+      "C_T47RPJ": 2,
+      "C_T49WFM": 1,
+      "C_T50TLK": 0,
+      "C_T55HGV": 1
+    },
+    "4": {
+      "C_CASPIAN_39": 0,
+      "C_T12TUQ": 3,
+      "C_T16SCD": 1,
+      "C_T19FDA": 3,
+      "C_T21LVK": 2,
+      "C_T21WXU": 2,
+      "C_T22MEA": 2,
+      "C_T30PYB": 1,
+      "C_T30SUG": 3,
+      "C_T30UYC": 1,
+      "C_T35ULR": 2,
+      "C_T36LWL": 0,
+      "C_T37MCM": 3,
+      "C_T43TGH": 0,
+      "C_T47RPJ": 2,
+      "C_T49WFM": 1,
+      "C_T50TLK": 0,
+      "C_T52LFL": 3,
+      "C_T55HGV": 1
+    }
+  },
+  "inner_num_folds": 4,
+  "locked_close_pairs": [
+    [
+      "T52WES",
+      "T52VFQ"
+    ],
+    [
+      "T39TWN",
+      "T39UXT"
+    ]
+  ],
+  "locked_pair_distances_km": {
+    "T39TWN_T39UXT": 509.83,
+    "T52WES_T52VFQ": 223.05
+  },
+  "macro_regional_holdout": {
+    "holdout_fire_pixels": 4354,
+    "holdout_tiles": [
+      "T19FDA",
+      "T20JQR",
+      "T21LVK",
+      "T22MEA"
+    ],
+    "min_haversine_km": 5873.47,
+    "region": "South_America",
+    "threshold_km": 1000.0,
+    "train_fire_pixels": 14920,
+    "train_tiles": [
+      "T12TUQ",
+      "T16SCD",
+      "T21WXU",
+      "T30PYB",
+      "T30SUG",
+      "T30UYC",
+      "T35ULR",
+      "T36LWL",
+      "T37MCM",
+      "T37TEN",
+      "T38SPA",
+      "T39TWN",
+      "T39UXT",
+      "T43TGH",
+      "T43VED",
+      "T47RPJ",
+      "T49WFM",
+      "T50TLK",
+      "T52LFL",
+      "T52VFQ",
+      "T52WES",
+      "T55HGV"
+    ]
+  },
+  "never_use_upstream_mixed_folds": true,
+  "num_clusters": 24,
+  "num_folds": 5,
+  "num_tiles": 26,
+  "outer_fold_summary": [
+    {
+      "clusters": [
+        "C_CASPIAN_39",
+        "C_T36LWL",
+        "C_T43TGH",
+        "C_T50TLK"
+      ],
+      "fire_patches": 120,
+      "fire_pixels": 4118,
+      "jointly_valid_patches": 2333,
+      "n_clusters": 4,
+      "n_tiles": 5,
+      "n_zero_fire_tiles": 1,
+      "outer_fold": 0,
+      "tiles": [
+        "T36LWL",
+        "T39TWN",
+        "T39UXT",
+        "T43TGH",
+        "T50TLK"
+      ],
+      "total_patches": 2420,
+      "train_clusters_count": 20,
+      "train_tiles_count": 21,
+      "valid_patches": 2335,
+      "valid_pixels": 143706884,
+      "zero_fire_tiles": [
+        "T43TGH"
+      ]
+    },
+    {
+      "clusters": [
+        "C_T21LVK",
+        "C_T22MEA",
+        "C_T30PYB",
+        "C_T35ULR",
+        "C_T47RPJ"
+      ],
+      "fire_patches": 63,
+      "fire_pixels": 4289,
+      "jointly_valid_patches": 2162,
+      "n_clusters": 5,
+      "n_tiles": 5,
+      "n_zero_fire_tiles": 1,
+      "outer_fold": 1,
+      "tiles": [
+        "T21LVK",
+        "T22MEA",
+        "T30PYB",
+        "T35ULR",
+        "T47RPJ"
+      ],
+      "total_patches": 2420,
+      "train_clusters_count": 19,
+      "train_tiles_count": 21,
+      "valid_patches": 2163,
+      "valid_pixels": 134183691,
+      "zero_fire_tiles": [
+        "T30PYB"
+      ]
+    },
+    {
+      "clusters": [
+        "C_T16SCD",
+        "C_T21WXU",
+        "C_T30UYC",
+        "C_T49WFM",
+        "C_T55HGV"
+      ],
+      "fire_patches": 50,
+      "fire_pixels": 4915,
+      "jointly_valid_patches": 2405,
+      "n_clusters": 5,
+      "n_tiles": 5,
+      "n_zero_fire_tiles": 1,
+      "outer_fold": 2,
+      "tiles": [
+        "T16SCD",
+        "T21WXU",
+        "T30UYC",
+        "T49WFM",
+        "T55HGV"
+      ],
+      "total_patches": 2420,
+      "train_clusters_count": 19,
+      "train_tiles_count": 21,
+      "valid_patches": 2405,
+      "valid_pixels": 149246794,
+      "zero_fire_tiles": [
+        "T21WXU"
+      ]
+    },
+    {
+      "clusters": [
+        "C_T12TUQ",
+        "C_T19FDA",
+        "C_T30SUG",
+        "C_T37MCM",
+        "C_T52LFL"
+      ],
+      "fire_patches": 80,
+      "fire_pixels": 2989,
+      "jointly_valid_patches": 2404,
+      "n_clusters": 5,
+      "n_tiles": 5,
+      "n_zero_fire_tiles": 1,
+      "outer_fold": 3,
+      "tiles": [
+        "T12TUQ",
+        "T19FDA",
+        "T30SUG",
+        "T37MCM",
+        "T52LFL"
+      ],
+      "total_patches": 2420,
+      "train_clusters_count": 19,
+      "train_tiles_count": 21,
+      "valid_patches": 2404,
+      "valid_pixels": 149467918,
+      "zero_fire_tiles": [
+        "T19FDA"
+      ]
+    },
+    {
+      "clusters": [
+        "C_SIBERIA_52",
+        "C_T20JQR",
+        "C_T37TEN",
+        "C_T38SPA",
+        "C_T43VED"
+      ],
+      "fire_patches": 74,
+      "fire_pixels": 2963,
+      "jointly_valid_patches": 2674,
+      "n_clusters": 5,
+      "n_tiles": 6,
+      "n_zero_fire_tiles": 0,
+      "outer_fold": 4,
+      "tiles": [
+        "T20JQR",
+        "T37TEN",
+        "T38SPA",
+        "T43VED",
+        "T52VFQ",
+        "T52WES"
+      ],
+      "total_patches": 2904,
+      "train_clusters_count": 19,
+      "train_tiles_count": 20,
+      "valid_patches": 2676,
+      "valid_pixels": 164767420,
+      "zero_fire_tiles": []
+    }
+  ],
+  "scene_geo": {
+    "T12TUQ": {
+      "center_lat": 44.644964,
+      "center_lon": -112.829744,
+      "epsg": 32612,
+      "swath_timestamp": "20200813T181931",
+      "tile_id": "T12TUQ"
+    },
+    "T16SCD": {
+      "center_lat": 34.737705,
+      "center_lon": -88.584995,
+      "epsg": 32616,
+      "swath_timestamp": "20200815T162839",
+      "tile_id": "T16SCD"
+    },
+    "T19FDA": {
+      "center_lat": -53.740612,
+      "center_lon": -69.684397,
+      "epsg": 32719,
+      "swath_timestamp": "20200827T141049",
+      "tile_id": "T19FDA"
+    },
+    "T20JQR": {
+      "center_lat": -26.691981,
+      "center_lon": -60.438696,
+      "epsg": 32720,
+      "swath_timestamp": "20200827T141049",
+      "tile_id": "T20JQR"
+    },
+    "T21LVK": {
+      "center_lat": -9.542525,
+      "center_lon": -57.411313,
+      "epsg": 32721,
+      "swath_timestamp": "20200802T141051",
+      "tile_id": "T21LVK"
+    },
+    "T21WXU": {
+      "center_lat": 70.6626,
+      "center_lon": -52.805697,
+      "epsg": 32621,
+      "swath_timestamp": "20200825T153911",
+      "tile_id": "T21WXU"
+    },
+    "T22MEA": {
+      "center_lat": -4.115036,
+      "center_lon": -50.505547,
+      "epsg": 32722,
+      "swath_timestamp": "20200806T135121",
+      "tile_id": "T22MEA"
+    },
+    "T30PYB": {
+      "center_lat": 14.868555,
+      "center_lon": -0.631405,
+      "epsg": 32630,
+      "swath_timestamp": "20200827T102559",
+      "tile_id": "T30PYB"
+    },
+    "T30SUG": {
+      "center_lat": 37.441373,
+      "center_lon": -4.640246,
+      "epsg": 32630,
+      "swath_timestamp": "20200821T105631",
+      "tile_id": "T30SUG"
+    },
+    "T30UYC": {
+      "center_lat": 51.798754,
+      "center_lon": 0.696477,
+      "epsg": 32630,
+      "swath_timestamp": "20200821T105631",
+      "tile_id": "T30UYC"
+    },
+    "T35ULR": {
+      "center_lat": 50.040852,
+      "center_lon": 24.973569,
+      "epsg": 32635,
+      "swath_timestamp": "20200821T092031",
+      "tile_id": "T35ULR"
+    },
+    "T36LWL": {
+      "center_lat": -13.159956,
+      "center_lon": 33.5064,
+      "epsg": 32736,
+      "swath_timestamp": "20200821T073621",
+      "tile_id": "T36LWL"
+    },
+    "T37MCM": {
+      "center_lat": -7.73187,
+      "center_lon": 37.684251,
+      "epsg": 32737,
+      "swath_timestamp": "20200823T072619",
+      "tile_id": "T37MCM"
+    },
+    "T37TEN": {
+      "center_lat": 47.357418,
+      "center_lon": 39.726724,
+      "epsg": 32637,
+      "swath_timestamp": "20200808T081609",
+      "tile_id": "T37TEN"
+    },
+    "T38SPA": {
+      "center_lat": 32.031468,
+      "center_lon": 46.64039,
+      "epsg": 32638,
+      "swath_timestamp": "20200823T072619",
+      "tile_id": "T38SPA"
+    },
+    "T39TWN": {
+      "center_lat": 47.357418,
+      "center_lon": 51.726724,
+      "epsg": 32639,
+      "swath_timestamp": "20200823T072619",
+      "tile_id": "T39TWN"
+    },
+    "T39UXT": {
+      "center_lat": 51.835389,
+      "center_lon": 53.248254,
+      "epsg": 32639,
+      "swath_timestamp": "20200823T072619",
+      "tile_id": "T39UXT"
+    },
+    "T43TGH": {
+      "center_lat": 42.816028,
+      "center_lon": 78.117392,
+      "epsg": 32643,
+      "swath_timestamp": "20200825T053651",
+      "tile_id": "T43TGH"
+    },
+    "T43VED": {
+      "center_lat": 57.245853,
+      "center_lon": 75.909427,
+      "epsg": 32643,
+      "swath_timestamp": "20200812T061639",
+      "tile_id": "T43VED"
+    },
+    "T47RPJ": {
+      "center_lat": 25.716009,
+      "center_lon": 100.543987,
+      "epsg": 32647,
+      "swath_timestamp": "20200827T034539",
+      "tile_id": "T47RPJ"
+    },
+    "T49WFM": {
+      "center_lat": 64.396345,
+      "center_lon": 114.213538,
+      "epsg": 32649,
+      "swath_timestamp": "20200825T035541",
+      "tile_id": "T49WFM"
+    },
+    "T50TLK": {
+      "center_lat": 40.143722,
+      "center_lon": 115.296601,
+      "epsg": 32650,
+      "swath_timestamp": "20200810T030551",
+      "tile_id": "T50TLK"
+    },
+    "T52LFL": {
+      "center_lat": -13.156479,
+      "center_lon": 130.429189,
+      "epsg": 32752,
+      "swath_timestamp": "20200812T013719",
+      "tile_id": "T52LFL"
+    },
+    "T52VFQ": {
+      "center_lat": 62.604245,
+      "center_lon": 132.01812,
+      "epsg": 32652,
+      "swath_timestamp": "20200821T023551",
+      "tile_id": "T52VFQ"
+    },
+    "T52WES": {
+      "center_lat": 64.427093,
+      "center_lon": 130.139482,
+      "epsg": 32652,
+      "swath_timestamp": "20200812T025549",
+      "tile_id": "T52WES"
+    },
+    "T55HGV": {
+      "center_lat": -36.605218,
+      "center_lon": 149.849359,
+      "epsg": 32755,
+      "swath_timestamp": "20200827T000251",
+      "tile_id": "T55HGV"
+    }
+  },
+  "seed": 42,
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1",
+  "tile_to_cluster": {
+    "T12TUQ": "C_T12TUQ",
+    "T16SCD": "C_T16SCD",
+    "T19FDA": "C_T19FDA",
+    "T20JQR": "C_T20JQR",
+    "T21LVK": "C_T21LVK",
+    "T21WXU": "C_T21WXU",
+    "T22MEA": "C_T22MEA",
+    "T30PYB": "C_T30PYB",
+    "T30SUG": "C_T30SUG",
+    "T30UYC": "C_T30UYC",
+    "T35ULR": "C_T35ULR",
+    "T36LWL": "C_T36LWL",
+    "T37MCM": "C_T37MCM",
+    "T37TEN": "C_T37TEN",
+    "T38SPA": "C_T38SPA",
+    "T39TWN": "C_CASPIAN_39",
+    "T39UXT": "C_CASPIAN_39",
+    "T43TGH": "C_T43TGH",
+    "T43VED": "C_T43VED",
+    "T47RPJ": "C_T47RPJ",
+    "T49WFM": "C_T49WFM",
+    "T50TLK": "C_T50TLK",
+    "T52LFL": "C_T52LFL",
+    "T52VFQ": "C_SIBERIA_52",
+    "T52WES": "C_SIBERIA_52",
+    "T55HGV": "C_T55HGV"
+  },
+  "tile_to_fold": {
+    "T12TUQ": 3,
+    "T16SCD": 2,
+    "T19FDA": 3,
+    "T20JQR": 4,
+    "T21LVK": 1,
+    "T21WXU": 2,
+    "T22MEA": 1,
+    "T30PYB": 1,
+    "T30SUG": 3,
+    "T30UYC": 2,
+    "T35ULR": 1,
+    "T36LWL": 0,
+    "T37MCM": 3,
+    "T37TEN": 4,
+    "T38SPA": 4,
+    "T39TWN": 0,
+    "T39UXT": 0,
+    "T43TGH": 0,
+    "T43VED": 4,
+    "T47RPJ": 1,
+    "T49WFM": 2,
+    "T50TLK": 0,
+    "T52LFL": 3,
+    "T52VFQ": 4,
+    "T52WES": 4,
+    "T55HGV": 2
+  },
+  "zero_fire_tiles": [
+    "T19FDA",
+    "T21WXU",
+    "T30PYB",
+    "T43TGH"
+  ]
+}

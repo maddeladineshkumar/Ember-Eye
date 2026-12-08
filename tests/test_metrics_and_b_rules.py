@@ -1,0 +1,266 @@
+"""Tests for D-04 Metric Contract v1.0, 8-CC size-bin conservation, threshold ties, and B_RULES."""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+import tifffile
+
+from src.data.radiometry import extract_core_bands, process_fusioka_l1c
+from src.eval.metrics import (
+    SIZE_BINS,
+    TileMetricsAccumulator,
+    combine_b_rules,
+    compute_binary_metrics_from_counts,
+    compute_patch_confusion_and_size_bins,
+    evaluate_split_predictions,
+    select_threshold_oof,
+)
+from src.utils.config import REPO_ROOT
+
+
+def test_binary_metrics_edge_cases() -> None:
+    # All empty (TP=FP=FN=0): P=0, R=0, F1=1.0, IoU=1.0 per D-04
+    m0 = compute_binary_metrics_from_counts(0, 0, 0)
+    assert m0 == {"precision": 0.0, "recall": 0.0, "f1": 1.0, "iou": 1.0}
+
+    # TP=0 with FP>0 or FN>0: F1=0.0, IoU=0.0
+    m1 = compute_binary_metrics_from_counts(0, 4, 2)
+    assert m1 == {"precision": 0.0, "recall": 0.0, "f1": 0.0, "iou": 0.0}
+
+    m2 = compute_binary_metrics_from_counts(3, 1, 2)
+    assert m2["precision"] == pytest.approx(0.75)
+    assert m2["recall"] == pytest.approx(0.60)
+    assert m2["f1"] == pytest.approx(6.0 / 9.0)
+    assert m2["iou"] == pytest.approx(3.0 / 6.0)
+
+
+def test_8cc_size_bins_tie_breaking_nodata_and_conservation() -> None:
+    gt = np.zeros((16, 16), dtype=np.uint8)
+    pred = np.zeros((16, 16), dtype=np.uint8)
+    valid = np.ones((16, 16), dtype=bool)
+
+    # 1. Diagonal 2-pixel tiny GT component at (1,1) and (2,2) -> 8-CC merges into area=2 (tiny_1_2px)
+    gt[1, 1] = 1
+    gt[2, 2] = 1
+    pred[1, 1] = 1        # 1 TP on tiny
+    pred[1, 2] = 1        # 1 FP attached to tiny GT component -> FP goes to tiny_1_2px
+    # (2,2) missed -> 1 FN on tiny
+
+    # 2. Predicted bridge overlapping tiny GT (area=1, ov=1) AND large GT (area=12, ov=1)
+    # Tie on overlap_area=1 -> D-04 tie-breaker picks largest GT component area (large_gt_10px)!
+    gt[5, 1] = 1          # tiny GT area=1
+    gt[5, 4:10] = 1
+    gt[6, 4:10] = 1       # large GT 2x6 area=12
+    pred[5, 1:5] = 1      # touches gt[5,1] (1 px) AND gt[5,4] (1 px), plus FP at (5,2),(5,3) -> 2 FP -> large_gt_10px!
+
+    # 3. Standalone FP component of size 4 (small_3_10px) at row 10, cols 1..4
+    pred[10, 1:5] = 1     # 4 FP -> small_3_10px
+
+    # 4. Pure FN component of size 3 (small_3_10px) at row 12, cols 1..3
+    gt[12, 1:4] = 1       # 3 FN -> small_3_10px
+
+    # 5. Fake GT=1 & Pred=1 on invalid NO_DATA cells -> MUST be completely excluded!
+    valid[14, 14] = False
+    gt[14, 14] = 1
+    pred[14, 14] = 1
+    valid[14, 15] = False
+    pred[14, 15] = 1
+
+    res = compute_patch_confusion_and_size_bins(gt, pred, valid)
+    # Exact hand totals:
+    # tiny_1_2px: GT components {(1,1),(2,2)} [TP=1, FN=1] + {(5,1)} [TP=1, FN=0]; FP from (1,2)=1
+    # small_3_10px: GT {(12,1..3)} [TP=0, FN=3]; standalone FP (10,1..4)=4
+    # large_gt_10px: GT {2x6 block=12} [TP=1, FN=11]; bridged FP (5,2..3)=2
+    assert res["tp"] == 3
+    assert res["fp"] == 7
+    assert res["fn"] == 15
+    assert res["valid_pixels"] == 16 * 16 - 2
+    assert res["bin_counts"]["tiny_1_2px"] == {"tp": 2, "fp": 1, "fn": 1}
+    assert res["bin_counts"]["small_3_10px"] == {"tp": 0, "fp": 4, "fn": 3}
+    assert res["bin_counts"]["large_gt_10px"] == {"tp": 1, "fp": 2, "fn": 11}
+
+
+def test_scene_macro_zero_fire_handling_and_pr_auc() -> None:
+    valid = np.ones((10, 10), dtype=bool)
+    # Tile A (positive): 2 GT, 2 TP, 2 FP -> F1=2*2/(4+2+0)=2/3, IoU=2/4=0.5
+    gt_a = np.zeros((10, 10), dtype=np.uint8)
+    gt_a[0, :2] = 1
+    prob_a = np.full((10, 10), 0.1, dtype=np.float32)
+    prob_a[0, :4] = 0.9
+    pred_a = prob_a >= 0.5
+
+    # Tile B (positive): 2 GT, 0 TP, 1 FP, 2 FN -> F1=0.0, IoU=0.0
+    gt_b = np.zeros((10, 10), dtype=np.uint8)
+    gt_b[0, :2] = 1
+    prob_b = np.full((10, 10), 0.1, dtype=np.float32)
+    prob_b[2, 0] = 0.9
+    pred_b = prob_b >= 0.5
+
+    # Tile Z (zero-fire): 0 GT, 3 FP out of 100 valid px -> zero_fire_tile_fp_rate = 0.03
+    gt_z = np.zeros((10, 10), dtype=np.uint8)
+    prob_z = np.full((10, 10), 0.1, dtype=np.float32)
+    prob_z[5, :3] = 0.9
+    pred_z = prob_z >= 0.5
+
+    m = evaluate_split_predictions(
+        ["T_POS1", "T_POS2", "T_ZERO"],
+        [gt_a, gt_b, gt_z],
+        [pred_a, pred_b, pred_z],
+        [valid, valid, valid],
+        probs=[prob_a, prob_b, prob_z],
+    )
+    assert m["positive_scene_count"] == 2
+    assert m["zero_fire_scene_count"] == 1
+    assert m["scene_macro_f1"] == pytest.approx((2.0 / 3.0 + 0.0) / 2.0)
+    assert m["scene_macro_iou"] == pytest.approx((0.5 + 0.0) / 2.0)
+    assert m["zero_fire_tile_fp_pixels"] == 3
+    assert m["zero_fire_tile_valid_pixels"] == 100
+    assert m["zero_fire_tile_fp_rate"] == pytest.approx(0.03)
+    assert 0.0 <= m["pr_auc"] <= 1.0
+
+    # Fold with no zero-fire tiles -> zero_fire_tile_fp_rate is None
+    m_pos_only = evaluate_split_predictions(["T_POS1"], [gt_a], [pred_a], [valid])
+    assert m_pos_only["zero_fire_tile_fp_rate"] is None
+    assert m_pos_only["pr_auc"] is None
+
+
+def test_select_threshold_oof_tie_breaking() -> None:
+    valid = np.ones((4, 4), dtype=bool)
+    gt = np.zeros((4, 4), dtype=np.uint8)
+    gt[0, 0] = 1
+    # Probs: positive pixel at 0.70, negative pixels at 0.10.
+    # Every tau in [0.105, 0.70] gives identical F1 = 1.0!
+    # Distances to 0.50: 0.50 is inside [0.105, 0.70], so tau = 0.50 wins!
+    prob1 = np.full((4, 4), 0.10, dtype=np.float32)
+    prob1[0, 0] = 0.70
+    tau1, score1 = select_threshold_oof(["T1"], [gt], [prob1], [valid])
+    assert score1 == pytest.approx(1.0)
+    assert tau1 == pytest.approx(0.50)
+
+    # Symmetrical tie around 0.50:
+    # Suppose pos=0.60 and one neg=0.40? Wait: tau<=0.40 has FP, tau>0.60 has FN.
+    # Create exact tie between [0.35..0.40] and [0.60..0.65] -> closest to 0.50 are 0.40 and 0.60;
+    # D-04 picks lower threshold (0.40)!
+    # How: if pos1=0.60, pos2=0.40, neg=0.399? No, at tau=0.40 TP=2,FP=1->F1=4/5; at tau=0.60 TP=1,FP=0,FN=1->F1=2/3.
+    # Easier: 1 pos at 0.60, 1 neg at 0.35 -> F1=1.0 on [0.355..0.60], closest to 0.50 is 0.50.
+    # Force an exact valley around 0.50? Impossible on monotonic thresholding of a single scene with fixed counts unless F1 happens to match at 0.40 and 0.60!
+    # Build two tiles where F1(0.40) == F1(0.60) > F1(0.50)? No, F1 can dip at 0.50:
+    # Tile 1: 1 pos at 0.60, 1 neg at 0.45 -> F1(0.40)=2/3, F1(0.50)=1.0, F1(0.60)=1.0 -> asymmetric tie: 0.50 closer.
+    # Instead test asymmetric range [0.545..0.80] where F1=1.0 -> closest to 0.50 is 0.545!
+    prob2 = np.full((4, 4), 0.54, dtype=np.float32)
+    prob2[0, 0] = 0.80
+    tau2, score2 = select_threshold_oof(["T1"], [gt], [prob2], [valid])
+    assert score2 == pytest.approx(1.0)
+    assert tau2 == pytest.approx(0.545, abs=1e-6)
+
+    # Exact symmetric tie around 0.50 between 0.40 and 0.60 (both dist 0.10 from 0.50; 0.50 dips to 4/6)
+    gt_t1 = np.zeros((4, 4), dtype=np.uint8)
+    gt_t1[0, 0] = 1
+    gt_t1[0, 1] = 1
+    p_t1 = np.zeros((4, 4), dtype=np.float32)
+    p_t1[0, 0] = 0.90
+    p_t1[0, 1] = 0.40
+
+    gt_t2 = np.zeros((4, 4), dtype=np.uint8)
+    gt_t2[0, 0] = 1
+    p_t2 = np.zeros((4, 4), dtype=np.float32)
+    p_t2[0, 0] = 0.90
+    p_t2[0, 1] = 0.599
+
+    tau_sym, score_sym = select_threshold_oof(
+        ["T1", "T2"], [gt_t1, gt_t2], [p_t1, p_t2], [valid, valid]
+    )
+    assert score_sym == pytest.approx(5.0 / 6.0)
+    assert tau_sym == pytest.approx(0.40, abs=1e-6)
+
+
+def test_combine_b_rules_voting_and_intersection() -> None:
+    k = np.array([[1, 1, 0], [0, 1, 0]], dtype=np.uint16)
+    l = np.array([[1, 0, 1], [0, 1, 0]], dtype=np.uint16)
+    m = np.array([[1, 0, 0], [1, 0, 0]], dtype=np.uint16)
+    out = combine_b_rules(k, l, m)
+    assert np.array_equal(out["Voting"], np.array([[True, False, False], [False, True, False]]))
+    assert np.array_equal(out["Intersection"], np.array([[True, False, False], [False, False, False]]))
+
+
+def test_single_patch_p00050_b_rules_and_fold_table_conservation() -> None:
+    # Hand-verified numbers from T12TUQ_20200813T181931_20m_stack_p00050.tif
+    f_root = REPO_ROOT / "data" / "raw" / "fusioka_s2" / "gdal_croped_full"
+    img = tifffile.imread(f_root / "imgs_256_with_nodata" / "T12TUQ_20200813T181931_20m_stack_p00050.tif")
+    ann = tifffile.imread(f_root / "annotations" / "T12TUQ_20200813T181931_20m_stack_maskf_p00050.tif")
+    kato = tifffile.imread(f_root / "methods" / "KatoNakamura" / "T12TUQ_20200813T181931_mask_p00050.tif")
+    liu = tifffile.imread(f_root / "methods" / "Liu" / "T12TUQ_20200813T181931_mask_p00050.tif")
+    murphy = tifffile.imread(f_root / "methods" / "Murphy" / "T12TUQ_20200813T181931_mask_p00050.tif")
+
+    rad = process_fusioka_l1c(extract_core_bands(img))
+    rules = combine_b_rules(kato, liu, murphy)
+
+    expected = {
+        "Kato": (163, 1, 216),
+        "Liu": (357, 486, 22),
+        "Murphy": (379, 355, 0),
+        "Voting": (372, 342, 7),
+        "Intersection": (148, 1, 231),
+    }
+    for name, (exp_tp, exp_fp, exp_fn) in expected.items():
+        res = compute_patch_confusion_and_size_bins(ann, rules[name], rad.valid_mask)
+        assert (res["tp"], res["fp"], res["fn"]) == (exp_tp, exp_fp, exp_fn)
+
+    # Verify generated Phase 1 fold & summary tables
+    fold_csv = REPO_ROOT / "outputs" / "tables" / "b_rules_fold_metrics.csv"
+    sum_csv = REPO_ROOT / "outputs" / "tables" / "b_rules_summary.csv"
+    assert fold_csv.is_file()
+    assert sum_csv.is_file()
+
+    fdf = pd.read_csv(fold_csv)
+    assert len(fdf) == 25
+    assert set(fdf["model_name"]) == {"Kato", "Liu", "Murphy", "Voting", "Intersection"}
+    assert set(fdf["outer_fold"]) == {0, 1, 2, 3, 4}
+
+    # Exact pixel conservation across size bins in every single fold row
+    for row in fdf.itertuples(index=False):
+        assert row.tp_tiny_1_2px + row.tp_small_3_10px + row.tp_large_gt_10px == row.micro_tp
+        assert row.fp_tiny_1_2px + row.fp_small_3_10px + row.fp_large_gt_10px == row.micro_fp
+        assert row.fn_tiny_1_2px + row.fn_small_3_10px + row.fn_large_gt_10px == row.micro_fn
+
+    # Each rule evaluated across all 5 outer folds sums to exact 19,274 GT fire pixels
+    for rule_name, grp in fdf.groupby("model_name"):
+        assert int(grp["gt_fire_pixels"].sum()) == 19274, f"{rule_name} fold GT fire px != 19274"
+
+
+def test_metrics_rejects_broadcasting_nonfinite_probs_and_float64_threshold_boundary() -> None:
+    valid = np.ones((4, 4), dtype=bool)
+    gt = np.zeros((4, 4), dtype=np.uint8)
+    pred = np.zeros((4, 4), dtype=np.uint8)
+
+    # Reject 3D/mismatched shapes instead of silently NumPy-broadcasting
+    with pytest.raises(ValueError, match="matching 2D shapes"):
+        compute_patch_confusion_and_size_bins(gt[:, :, None], pred, valid)
+    with pytest.raises(ValueError, match="matching 2D"):
+        combine_b_rules(gt[:, :, None], gt, gt)
+
+    # Reject NaN probabilities and mixed probs=None/not-None
+    acc = TileMetricsAccumulator()
+    p_nan = np.zeros((4, 4), dtype=np.float32)
+    p_nan[0, 0] = np.nan
+    with pytest.raises(ValueError, match="Non-finite"):
+        acc.add_patch("T1", gt, pred, valid, probs=p_nan)
+
+    acc2 = TileMetricsAccumulator()
+    acc2.add_patch("T1", gt, pred, valid)
+    with pytest.raises(ValueError, match="Cannot mix probs=None"):
+        acc2.add_patch("T1", gt, pred, valid, probs=np.zeros((4, 4), dtype=np.float32))
+
+    # Float64 exact threshold boundary (0.70 >= 0.70 must stay True without float32 truncation)
+    gt_f64 = np.zeros((4, 4), dtype=np.uint8)
+    gt_f64[0, 0] = 1
+    p_f64 = np.full((4, 4), 0.10, dtype=np.float64)
+    p_f64[0, 0] = 0.70
+    tau, score = select_threshold_oof(["T1"], [gt_f64], [p_f64], [valid], grid_min=0.70, grid_max=0.70, grid_steps=1)
+    assert tau == pytest.approx(0.70)
+    assert score == pytest.approx(1.0)
+
+    with pytest.raises(ValueError, match="Non-finite"):
+        select_threshold_oof(["T1"], [gt_f64], [p_nan], [valid])

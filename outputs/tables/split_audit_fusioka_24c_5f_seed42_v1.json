@@ -1,0 +1,20 @@
+{
+  "deterministic_rerun_identical": true,
+  "inner_vs_outer_test_overlap_count": 0,
+  "locked_pair_distances_km": {
+    "T39TWN_T39UXT": 509.83,
+    "T52WES_T52VFQ": 223.05
+  },
+  "locked_pairs_intact": true,
+  "macro_holdout_min_haversine_km": 5873.47,
+  "macro_holdout_overlap_count": 0,
+  "never_use_upstream_mixed_folds": true,
+  "num_clusters": 24,
+  "num_inner_folds": 4,
+  "num_outer_folds": 5,
+  "num_tiles": 26,
+  "outer_train_test_cluster_overlap_count": 0,
+  "outer_train_test_tile_overlap_count": 0,
+  "passed": true,
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1"
+}

@@ -1,0 +1,4 @@
+partition,fires_count,fire_names,chips_count,rule_fire_chips_count,rule_fire_pixels,analyst_hand_masks_count,analyst_nonempty_masks_count
+train,18,Antelope;Bug;Caldor;Creek;DOE;Dixie;Dolan;Gifford;Haypress (River Complex);Kelly;MCFARLAND;MONUMENT;Madre;PARK;Red;Sugar;W-5 Cold Springs;YORK,1470,548,284948,0,0
+val,3,Bobcat;Castle;McCash,246,137,75028,0,0
+test,4,CALDWELL;Hopkins;Slater;Windy,432,156,71451,233,55

@@ -1,0 +1,27 @@
+dataset_id,check_name,expected_value,observed_value,status,notes
+fusioka_s2,tiles_count,26,26,PASS,26 MGRS scenes
+fusioka_s2,fire_tiles_count,22,22,PASS,22 fire-bearing tiles
+fusioka_s2,zero_fire_tiles_count,4,4,PASS,4 zero-fire tiles
+fusioka_s2,zero_fire_tile_ids,"T19FDA,T21WXU,T30PYB,T43TGH","T19FDA,T21WXU,T30PYB,T43TGH",PASS,exact tile IDs
+fusioka_s2,total_patches,12584,12584,PASS,256x256 L1C patches
+fusioka_s2,valid_patches_max_core_gt_0,11983,11983,PASS,"max(B12, B11, B8A) > 0"
+fusioka_s2,jointly_valid_patches_all_core_gt_0,11978,11978,PASS,"any(all((B12,B11,B8A) > 0))"
+fusioka_s2,fire_patches,387,387,PASS,patches with mask1==1 > 0
+fusioka_s2,mask1_fire_pixels,19274,19274,PASS,total mask1 fire pixels
+fusioka_s2,nan_inf_count,0,0,PASS,zero non-finite scaled values
+fusioka_seamlines,total_patches,1278,1278,PASS,gdal_patches_441/ patches
+fusioka_seamlines,valid_patches_max_core_gt_0,1278,1278,PASS,"max(B12, B11, B8A) > 0"
+fusioka_seamlines,jointly_valid_patches_all_core_gt_0,1278,1278,PASS,"any(all((B12,B11,B8A) > 0))"
+fusioka_seamlines,fire_patches,0,0,PASS,no manual fire labels
+fusioka_seamlines,nan_inf_count,0,0,PASS,zero non-finite scaled values
+calfire_s2_25fires,total_fires,25,25,PASS,18 train / 3 val / 4 test
+calfire_s2_25fires,partition_fire_counts,18/3/4,18/3/4,PASS,train/val/test incident counts
+calfire_s2_25fires,total_chips,2148,2148,PASS,1470 train / 246 val / 432 test
+calfire_s2_25fires,partition_chip_counts,1470/246/432,1470/246/432,PASS,train/val/test chip counts
+calfire_s2_25fires,rule_fire_chips,841,841,PASS,chips with SWIR rule fire_px > 0
+calfire_s2_25fires,rule_fire_pixels,431427,431427,PASS,total SWIR rule fire pixels
+calfire_s2_25fires,test_incident_ids,"CALDWELL,Hopkins,Slater,Windy","CALDWELL,Hopkins,Slater,Windy",PASS,pinned v1.0.0 test fires
+calfire_s2_25fires,test_chips_count,432,432,PASS,test split chips
+calfire_s2_25fires,human_reviewed_test_chips,233,233,PASS,analyst_review/hand_masks PNGs
+calfire_s2_25fires,analyst_nonempty_masks,55,55,PASS,non-empty analyst hand masks
+calfire_s2_25fires,nan_inf_count,0,0,PASS,zero non-finite scaled values
