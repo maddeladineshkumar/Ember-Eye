@@ -1,0 +1,137 @@
+# Protocol Decision Log
+
+Use this log to close decisions required by [PRD.md](PRD.md) before model scoring. The implementation plan is not authorized to assume an unrecorded choice. Preserve old entries; append a new decision when a locked choice changes, and record which runs must be repeated.
+
+## Decisions to close
+
+| ID | Decision to record | Required evidence | Status |
+|---|---|---|---|
+| D-01 | Select pinned dataset releases/source locations and define inventory, checksum, label, and no-data checks; reconcile actual files/counts during Phase 1 | Phase 0 locks source/release and manifest fields; Phase 1 records checksum/observed values and reconciles them against the pinned release | Accepted |
+| D-02 | Exact tile-to-cluster mapping, fold assignment algorithm, random seed, balancing objective, and macro-regional holdout definition | Versioned split manifest; zero-overlap and locked-pair audit | Accepted |
+| D-03 | Negative sampling: total 20:1 interpretation, background/hard-clutter strata allocation, sampling seed, and fold isolation | Versioned sampling config and sampled-row provenance | Accepted |
+| D-04 | Metric contract: micro and scene aggregation, PR-AUC aggregation, zero-positive handling, connected-component connectivity, object size attribution, threshold ties, and label-supported units | Metric contract version and hand-checkable examples before model scoring | Accepted |
+| D-05 | Confirm the pinned CalFire v1.0.0 test incidents (Slater, Hopkins, Windy, CALDWELL; 432 chips), input mapping and Fusioka normalization profile, mask interpretation, review schema and denominators | Lock the intended evaluation design before scoring; verify it against the local archive manifest before evaluation; no CalFire fitting/tuning | Accepted |
+| D-06 | Hardware and storage profile, free disk/RAM/VRAM, phase runtime plan, and required dependency installation | Successful Phase 0 preflight record and storage budget; isolated `.venv/` (Python 3.11.18) provisioned with `tifffile` and CUDA `torch`; `8/8` `pytest` passing | Accepted |
+
+## Decision record template
+
+Append one entry per decision using these fields:
+
+- **ID and title:**
+- **Status:** proposed / accepted / superseded
+- **Decision and exact value:**
+- **Evidence and rationale:**
+- **Owner and date:**
+- **Affected documents/configs:**
+- **Affected runs and required reruns:**
+
+All Phase 0 protocol decisions (`D-01`–`D-06`) were accepted on `2026-12-08` per project owner directive to close Phase 0 and authorize Phase 1 execution. Do not infer acceptance of future changes from a value appearing only in a config or older document.
+
+---
+
+## Accepted Decision Entries (Phase 0 Closed)
+
+### D-01 — Dataset Source & Release Pins, Manifest Fields, and Checksum Method
+- **ID and title:** D-01 — Dataset Source & Release Pins, Manifest Fields, and Checksum Method
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Track A (`fusioka_s2`, primary 5-fold CV):** Fusioka et al. (*IEEE J-STARS* 2024, DOI `10.1109/jstars.2024.3436811`, GitHub `https://github.com/Minoro/transfer-learning-landsat8-sentinel2`), local path `data/raw/fusioka_s2/`. Expected & verified counts: 26 MGRS tiles (22 fire + 4 zero-fire `T19FDA`, `T43TGH`, `T21WXU`, `T30PYB`), 12,584 `256×256` L1C `uint16` patches (`6`-band `20m_stack` ordered `[B05, B06, B07, B8A, B11, B12]` with core `(B12, B11, B8A)` at 0-based channel indices `[5, 4, 3]`, read via `tifffile`), **11,983** patches with `max(B12, B11, B8A) > 0` (`601` all-zero patches) and **11,978** jointly valid patches having `>= 1` pixel where `all((B12, B11, B8A) > 0)` (5 zero-fire edge patches have `B11 == 0` everywhere), 387 fire patches, 19,274 `mask1` (`annotations/*_maskf_*.tif`, `uint8`) fire pixels, plus `methods/{KatoNakamura,Liu,Murphy}/` binary `{0, 1}` (`uint16`) masks.
+  - **Track B (`calfire_s2_25fires`, held-out external zero-shot evaluation only):** Mitra et al. (*Elsevier Data in Brief* 2026, DOI `10.1016/j.dib.2026.113357`, pinned Zenodo release **v1.0.0** DOI `10.5281/zenodo.22713948`), local path `data/raw/calfire_s2_25fires/`. Expected: 25 fires (`18 train / 3 val / 4 test`), 2,148 `512×512` `uint8` L2A stretched PNG chips (`1,470 / 246 / 432`), test incidents `Slater`, `Hopkins`, `Windy`, `CALDWELL` (`432` chips), mask values `{0, 1, 255}`, and `233` analyst masks under `analyst_review/hand_masks/` (`{0, 1}`).
+  - **Track C (`fusioka_seamlines`, OOD false-alarm stress test only):** Fusioka et al. (*IEEE GRSL* 2024, DOI `10.1109/lgrs.2024.3443775`, GitHub `https://github.com/Minoro/l8tos2-transf-seamlines`), local path `data/raw/fusioka_seamlines/`. Folder names are `gdal_patches_441` and `gdal_algorithms_441` (3-band `uint16` `[B12, B11, B8A]`, read via `tifffile`), reconciled to **1,278** seamline patches (`+ 1,278 × 3` rule masks) matching Fusioka et al. *IEEE GRSL* 2024 Sec. II-C (`1278 image patches`) and the local extracted files (`503.4 MB` uncompressed patches -> `~403–422 MB` zipped). Reconciled in `configs/base.yaml`, `configs/m4_hybrid.yaml`, `configs/m5_uq_xai.yaml`, `tests/test_environment.py`, and active docs.
+  - **Original `.zip` absence policy:** Datasets are pre-extracted under `data/raw/` and `data/downloads/` contains no `.zip` archives; record `archive_source_state = preextracted_original_zips_absent` rather than fabricating archive checksums.
+  - **Checksum method:** Full-file streaming **SHA-256** (64-character lowercase hex, 1 MiB read chunks) for every non-hidden file under `data/raw/`, plus a deterministic aggregate SHA-256 over the sorted `(dataset, relative_path, size_bytes, sha256)` inventory rows.
+  - **Manifest fields:** Dataset-level summary (`outputs/tables/dataset_manifest.csv` + `outputs/tables/ingestion_audit.csv`) storing `dataset_id`, `source_pin`, `archive_source_state`, `expected_unit_count`, `observed_unit_count`, `expected_valid_count`, `observed_valid_count`, `expected_jointly_valid_count`, `observed_jointly_valid_count`, `expected_fire_units`, `observed_fire_units`, `expected_fire_pixels`, `observed_fire_pixels`, `radiometry_dtype`, `label_dtype`, `band_order`, `valid_pixel_count`, `nodata_pixel_count`, `sat_swir_pixel_count`, `nan_inf_count`, `aggregate_sha256`, `verified_at`; and per-file inventory (`data/file_inventory_sha256.csv`, git-ignored) storing `dataset_id`, `relative_path`, `role`, `size_bytes`, `sha256`.
+  - **Radiometric & label checks:** Compute `valid_mask` (`all(dn != 0)` across core `(B12, B11, B8A)`), `sat_swir` (`(dn_B11 == 65535) | (dn_B12 == 65535) | ((R_B11 >= 1.0) & (R_B12 >= 1.0))` on L1C; `(u8_B11 == 255) | (u8_B12 == 255)` on CalFire L2A) from raw DN before scaling; unclipped `R = max(float32(dn) / 10000.0, 0.0)` on L1C; strict domain checks (`{0, 1}` for Fusioka `mask1` and rules; `{0, 1, 255}` for CalFire `masks`; `{0, 1}` for CalFire `hand_masks`), and zero `NaN`/`Inf`.
+- **Evidence and rationale:** Pre-Phase-1 full-corpus scan of `data/raw/` confirmed 26 Fusioka S2 tiles, 12,584 6-band `uint16` patches (`11,983` `max(core) > 0`; `11,978` `any(all(core > 0))` due to 5 `B11==0` zero-fire edge patches; `387` fire patches; `19,274` `mask1` fire pixels; Murphy unambiguous fire pixels matching indices `[5, 4, 3]` = `(B12, B11, B8A)`), 2,148 CalFire chips (`1,470 / 246 / 432`, `233` analyst masks), 1,278 Seamlines 3-band `uint16` patches matching *IEEE GRSL* 2024 Sec. II-C, `tifffile` necessity because Pillow raises `UnidentifiedImageError` on multi-band `uint16` TIFFs, and absence of `.zip` files in `data/downloads/`.
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `configs/base.yaml`, `configs/m4_hybrid.yaml`, `configs/m5_uq_xai.yaml`, `docs/DATABASE_AND_DATA_SPEC.md`, `docs/exact_implementation.md`, `docs/CLEANUP_AND_MAINTENANCE.md`, `docs/ENVIRONMENT_AND_EXECUTION_GUIDE.md`, `tests/test_environment.py`, `src/data/ingest.py`
+- **Affected runs and required reruns:** All Phase 1–6 runs (locked prior to Phase 1 execution).
+
+### D-02 — 24-Cluster 5-Fold Assignment, Seed, Balancing Objective, and Macro-Regional Holdout
+- **ID and title:** D-02 — 24-Cluster 5-Fold Assignment, Seed, Balancing Objective, and Macro-Regional Holdout
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Cluster definition (`24` clusters across `26` tiles):** Lock `{T52WES, T52VFQ}` (`223.1 km`) as `C_SIBERIA_52` (`1,401` fire px, `14` fire patches, `968` patches) and `{T39TWN, T39UXT}` (`509.8 km`, shared swath `20200823T072619`) as `C_CASPIAN_39` (`3,346` fire px, `12` fire patches, `968` patches). Treat each of the remaining 22 MGRS tiles as a singleton cluster `C_<TILE_ID>`.
+  - **Outer fold indexing:** `0, 1, 2, 3, 4` (`5` folds).
+  - **Algorithm & seed (`seed = 42`):** Deterministic constrained optimization over the 24 clusters:
+    1. Sort clusters deterministically by `(-fire_pixels, -fire_patches, cluster_id)` and initialize by constrained Longest Processing Time (LPT) greedy assignment across folds `0..4`, enforcing hard constraints: each fold receives `4` or `5` clusters (`n_clusters_f in {4, 5}`) and at most `1` zero-fire tile (`zero_fire_tiles_f <= 1`).
+    2. Refine deterministically via exhaustive single-cluster move and two-cluster swap local search (iterated until convergence, tie-broken deterministically using `numpy.random.default_rng(42)` ordering) minimizing the normalized multi-objective imbalance score:
+       `J = 1.0 * sum_f ((px_f - mean_px) / mean_px)^2 + 0.5 * sum_f ((fp_f - mean_fp) / mean_fp)^2 + 0.25 * sum_f (zf_f - 0.8)^2 + 0.25 * sum_f (nc_f - 4.8)^2`,
+       where `px_f`, `fp_f`, `zf_f`, and `nc_f` are fold `f` totals of `mask1` fire pixels, fire patches, zero-fire tiles, and clusters, respectively.
+  - **Inner 4-fold cluster splitting (`inner_cluster_4fold`):** Within each outer fold's `outer_train` (19–20 clusters), apply the exact same constrained greedy + swap optimizer over `outer_train` clusters only to partition them into 4 cluster-disjoint inner folds for M2 OOF, GBDT tuning, and M5a cross-conformal calibration.
+  - **Macro-regional (`>= 1,000 km`) holdout sensitivity check:** Hold out **South America** (`{T19FDA, T20JQR, T21LVK, T22MEA}` — 4 tiles, `4,354` fire px [`22.6%`], `55` fire patches, `1` zero-fire tile `T19FDA`) as the held-out test region, training on the remaining `22` tiles (`14,920` fire px, `332` fire patches, `3` zero-fire tiles). Minimum haversine center-to-center separation between any holdout tile and any training tile is `5,873.5 km` (`>= 1,000 km` satisfied, with shared swath `20200827T141049` kept entirely inside holdout).
+  - **Split manifest versioning:** `split_manifest_id = fusioka_24c_5f_seed42_v1`, persisted with cluster/tile map, fold assignments, per-fold fire/valid/zero-fire summary, macro-regional assignment, and an automated zero-overlap & locked-pair audit report.
+- **Evidence and rationale:** GeoTIFF header coordinates across all 26 `scenes/stack_20m/*.tif` files confirm `T52WES–T52VFQ = 223.1 km`, `T39TWN–T39UXT = 509.8 km` (`20200823T072619`), extreme 4-tile fire-pixel skew (`67.87%` in top 4 clusters), and South America separation of `5,873.5 km` (`~22.6%` fire-pixel holdout fraction).
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `configs/base.yaml`, `docs/DATABASE_AND_DATA_SPEC.md`, `docs/exact_implementation.md`, `src/data/ingest.py`, `src/data/registry.py`
+- **Affected runs and required reruns:** All Phase 1 `B_RULES` and Phase 2–6 CV/sensitivity runs.
+
+### D-03 — 20:1 Negative Sampling Allocation, Strata, Seed, and Fold Isolation
+- **ID and title:** D-03 — 20:1 Negative Sampling Allocation, Strata, Seed, and Fold Isolation
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Positive retention:** Retain **100%** of valid `mask1 == 1` active-fire pixels inside each `outer_train` fold (`N_pos` pixels).
+  - **`20:1` ratio interpretation:** Sample **`20 × N_pos`** total valid non-fire (`mask1 == 0`) pixels per `outer_train` fold (`background_ratio_per_pos = 20`).
+  - **Strata definitions (over valid `mask1 == 0` pixels in `outer_train`):**
+    1. `hard_swir_clutter`: `valid_mask & (mask1 == 0) & (R_B12 >= 0.25) & (R_B12 / (R_B8A + 1e-8) < 2.0)` (per `DATABASE_AND_DATA_SPEC.md` Section 3).
+    2. `ordinary_background`: `valid_mask & (mask1 == 0) & ~hard_swir_clutter`.
+  - **Strata allocation:** `50% / 50%` split of the `20×` negative budget: **`10 × N_pos`** sampled uniformly without replacement from `hard_swir_clutter` and **`10 × N_pos`** sampled uniformly without replacement from `ordinary_background`. If either stratum has fewer than `10 × N_pos` pixels in an `outer_train` fold, take 100% of that stratum and fill the remainder up to `20 × N_pos` uniformly from the complementary stratum.
+  - **Seed & fold isolation:** Perform sampling independently per `outer_train` fold using deterministic `numpy.random.default_rng(seed + outer_fold)` (`seed = 42` from `configs/base.yaml`), streaming fold-train patches only (never touching `outer_test`, `Seamlines`, or `CalFire`). Record per-fold `N_pos`, `N_hard_clutter`, `N_ordinary_bg`, and `sampling_seed` in the Parquet metadata / registry.
+- **Evidence and rationale:** Aligns `PRD.md` Section 7, `DATABASE_AND_DATA_SPEC.md` Section 3 Tier B, and `configs/m1_tabular.yaml` / `m4_hybrid.yaml`, yielding balanced representation of bright roof/soil/cloud SWIR false-alarm candidates while keeping per-fold training tables around `300k–380k` rows (`< 2 GB` total Parquet).
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `configs/m1_tabular.yaml`, `configs/m4_hybrid.yaml`, `docs/DATABASE_AND_DATA_SPEC.md`, `src/features/build_parquet.py`
+- **Affected runs and required reruns:** All Phase 3–6 `M1`, `M4`, `M5a`, `M5b` runs.
+
+### D-04 — Metric Contract v1
+- **ID and title:** D-04 — Metric Contract v1 (`metric_contract_version = "v1.0"`)
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Contract identifier:** `metric_contract_version = "v1.0"`.
+  - **Valid-pixel mask:** Include only pixels satisfying `valid_mask` (`all(dn != 0)` across `(B12, B11, B8A)` on Fusioka S2 and Seamlines; `mask != 255` on CalFire rule-mask evaluation). Apply the exact same valid-pixel mask across `B_RULES`, `M1`, `M2`, `M4`, and `B_DAFDM`.
+  - **Probabilities, binary predictions, and `B_RULES`:**
+    - Continuous models (`M1`, `M2`, `M4`, optional `B_DAFDM`) output `p_hat` in `[0, 1]` on every valid native `20 m` pixel; binary mask is `p_hat >= tau*`.
+    - `tau*` is tuned strictly inside `outer_train` (`inner_cluster_4fold_oof`) over the 181-point grid `linspace(0.05, 0.95, 181)` (step `0.005`) maximizing `scene_macro_f1`.
+    - `B_RULES` deterministic binary masks: `Kato = (KatoNakamura > 0)`, `Liu = (Liu > 0)`, `Murphy = (Murphy > 0)`, `Voting = ((Kato + Liu + Murphy) >= 2)`, `Intersection = ((Kato + Liu + Murphy) == 3)`, with `threshold = NULL` and `threshold_selection_method = 'deterministic_rule'`.
+  - **Threshold tie handling:** If multiple thresholds on the 181-point grid achieve the maximum `scene_macro_f1` (within `1e-12`), select the threshold closest to `0.50`; if still tied symmetrically around `0.50`, select the lower threshold (favoring active-fire recall).
+  - **Micro aggregation:** Sum valid-pixel `TP`, `FP`, `FN`, `TN` across the entire evaluation split (`outer_test`): `micro_precision = TP / (TP + FP)` (`0.0` if `TP + FP == 0`), `micro_recall = TP / (TP + FN)` (`0.0` if `TP + FN == 0`), `micro_f1 = 2*TP / (2*TP + FP + FN)` (`1.0` if `TP == FP == FN == 0`, else `0.0` if `TP == 0`), `micro_iou = TP / (TP + FP + FN)` (`1.0` if `TP == FP == FN == 0`, else `0.0` if `TP == 0`).
+  - **Scene-macro aggregation & zero-positive handling:** Group by MGRS `tile_id` on Fusioka S2. Compute `scene_macro_f1` and `scene_macro_iou` as the unweighted arithmetic mean of per-tile `F1` and `IoU` over **fire-bearing scenes only** (`GT_fire_pixels > 0` in that fold, i.e., `scene_macro_fire_f1`), with `F1 = 0.0` / `IoU = 0.0` when `TP == 0` on a positive tile. Handle zero-positive tiles (`T19FDA`, `T43TGH`, `T21WXU`, `T30PYB`) separately via `zero_fire_tile_fp_rate = FP_zero_tiles / valid_px_zero_tiles` and `zero_fire_tile_fp_pixels` so a 1-pixel FP does not cause a `1.0 -> 0.0` discontinuity inside the fire-segmentation macro mean. On zero-fire Seamlines, report `seamline_fp_rate = FP / valid_px` and `seamline_fp_pixels` (with F1/IoU/PR-AUC left `NULL`).
+  - **PR-AUC aggregation:** Pooled micro `sklearn.metrics.average_precision_score(y_valid, p_valid)` over all valid `20 m` pixels in the evaluation split (`outer_test`). Set to `NULL` when the split has zero positives (`Seamlines`) or when a model produces only binary rule masks without continuous scores (`B_RULES`).
+  - **Connected-component connectivity, size bins, and FP attribution:**
+    - Use **8-connectivity** (`3×3` all-ones structuring element) per `256×256` valid patch (or `512×512` chip), masked to `valid_mask`.
+    - Size bins: `tiny_1_2px` (`1 <= area <= 2`), `small_3_10px` (`3 <= area <= 10`), `large_gt_10px` (`area > 10`).
+    - **Size-stratified `IoU_b`:** For each patch, assign every `TP` pixel in GT component `G_j` to `bin(G_j)` and every `FN` pixel in `G_j` to `bin(G_j)`. For each predicted component `P_k`: (a) if `P_k` overlaps one or more GT components, assign all `FP` pixels of `P_k` to the bin of the GT component with the largest overlap area (tie-broken by largest GT component area, then smallest bin); (b) if `P_k` overlaps zero GT components, assign all `FP` pixels of `P_k` to `bin(P_k)` (predicted component's own size bin). Accumulate `(TP_b, FP_b, FN_b)` across the evaluation fold so `sum_b TP_b == micro_TP`, `sum_b FP_b == micro_FP`, `sum_b FN_b == micro_FN`, and compute `IoU_b = TP_b / (TP_b + FP_b + FN_b)` (plus companion `Recall_b = TP_b / (TP_b + FN_b)`).
+  - **CalFire units (cross-referenced with D-05):** Evaluate distributed SWIR-rule masks (`0/1` over `mask != 255` across `432` test chips) as `calfire_rule_mask_f1` and `calfire_rule_mask_iou` (labeled rule-mask agreement). Evaluate the separate `233`-chip `analyst_review/hand_masks` subset only at chip presence (`calfire_review_chip_agreement`) and 8-connected object-overlap F1 (`calfire_review_component_agreement`).
+- **Evidence and rationale:** Resolves every open metric definition required by `IMPLEMENTATION_PLAN.md` Section 4 and `PRD.md` Section 7 before Phase 1 `B_RULES` evaluation, eliminates 0-positive scene F1 discontinuity, and ensures exact pixel conservation across size-stratified IoU bins.
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `configs/m1_tabular.yaml`, `configs/m2_unet.yaml`, `configs/m4_hybrid.yaml`, `docs/PIPELINE_AND_EXPERIMENTS.md`, `src/eval/metrics.py`, `src/data/ingest.py`
+- **Affected runs and required reruns:** All Phase 1–6 model evaluations (`B_RULES`, `B_DAFDM`, `M1`, `M2`, `M4`).
+
+### D-05 — CalFire S2-25Fires v1.0.0 Test Incidents, Input Mapping, Normalization Profile, and Review Schema
+- **ID and title:** D-05 — CalFire S2-25Fires v1.0.0 Test Incidents, Input Mapping, Normalization Profile, and Review Schema
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Release pin & held-out test incidents:** Pinned Zenodo release **v1.0.0** (`10.5281/zenodo.22713948`, companion *Elsevier Data in Brief* 2026 DOI `10.1016/j.dib.2026.113357`). Published `partitions.csv` divides `25` fires (`2,148` chips) into `18` train (`1,470` chips), `3` val (`246` chips), and **`4` test incidents (`432` chips, `156` rule-fire chips, `71,451` rule-fire pixels)**: `CALDWELL` (`126` chips / `26` fire / `6,954` px), `Hopkins` (`72` / `35` / `19,599`), `Slater` (`108` / `63` / `26,769`), and `Windy` (`126` / `32` / `18,129`). Evaluate **strictly zero-shot on the 4 test incidents (`432` chips)**; never use any CalFire `train`, `val`, or `test` chip for training, normalization, threshold selection, or model selection.
+  - **Input mapping & Fusioka normalization profile:** `images/*.png` are `(512, 512, 3) uint8` ordered `(R=B12, G=B11, B=B8A)`. Before normalization, compute `sat_swir = (u8_B11 == 255) | (u8_B12 == 255)` and map to reflectance via `R = float32(u8) / 255.0 * [0.60, 0.50, 0.45]`. Apply only the matching Fusioka `outer_train` normalization statistics (`mean`, `std` with `min_std_floor = 1e-6`, `computed_from_split = 'outer_train'`) when running fold-level zero-shot inference.
+  - **Mask interpretation & dual evaluation units:**
+    1. **Distributed SWIR-rule masks (`masks/*.png`, `{0, 1, 255}`):** Exclude `mask == 255` (`ignore`) from loss/metrics; report pixel-level `calfire_rule_mask_f1` and `calfire_rule_mask_iou` across valid pixels of the `432` test chips (`rule_mask_agreement` denominator = valid test pixels), explicitly labeled as SWIR-rule agreement and never independent human ground truth.
+    2. **Analyst review masks (`analyst_review/hand_masks/*.png`, `233` chips = `54%` of test split: `caldwell: 76`, `hopkins: 22`, `slater: 58`, `windy: 77`, values `{0, 1}`, `55` non-empty masks):** Evaluate strictly at **chip presence** (`calfire_review_chip_agreement`, `N = 233` reviewed test chips) and **8-connected component overlap F1** (`calfire_review_component_agreement`, >= 1 px overlap matching across the `233` reviewed chips), never pixel IoU per `analyst_review/README.md`.
+- **Evidence and rationale:** Verified directly against `data/raw/calfire_s2_25fires/{README.md,DATASHEET.md,partitions.csv,summary.csv,analyst_review/README.md}` and pixel-level scan of all `2,148` image-mask pairs and `233` analyst PNGs.
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `configs/base.yaml`, `configs/m4_hybrid.yaml`, `configs/m5_uq_xai.yaml`, `docs/DATABASE_AND_DATA_SPEC.md`, `src/data/datasets.py`, `src/eval/metrics.py`
+- **Affected runs and required reruns:** All Phase 4–6 CalFire zero-shot evaluations (`M1`, `M2`, `M4`, `M5a`, `M5b`).
+
+### D-06 — Hardware Profile, Storage Budget, Runtime Plan, and Provisioned Dependencies
+- **ID and title:** D-06 — Hardware Profile, Storage Budget, Runtime Plan, and Provisioned Dependencies
+- **Status:** accepted
+- **Decision and exact value:**
+  - **Isolated Python environment:** `.venv/` provisioned on **CPython `3.11.18`** via `uv sync --locked` from `uv.lock`, `pyproject.toml`, and `requirements.txt`. Verifies all `23` required runtime packages including **`tifffile==2026.3.3`** (needed for 6-band and 3-band `uint16` Fusioka GeoTIFFs; `osgeo`, `gdal`, `rasterio`, and `ee` remain absent).
+  - **Measured host hardware (`outputs/logs/phase0_preflight.json`):** `Linux 7.0.0-44-generic`, `16` logical CPUs, RAM `14.85 GB` total / `9.16 GB` available, Free disk `87.0 GB` (satisfies `min_disk_free_ingestion_gb = 25.0` and `min_disk_free_steady_gb = 10.0`), GPU **`NVIDIA GeForce RTX 4060 Laptop GPU`**, VRAM `7.67 GB` total / `7.57 GB` free, CUDA `true` (`torch 2.15.0+cu132`, `torchvision 0.29.2+cu132`), resolved `hardware_profile = "gpu_small_crop_fp16"` (`4.0 <= 7.57 < 12.0`).
+  - **Phase runtime & storage plan:** Local CPU handles Phase 1 ingestion/splits/`B_RULES`, Phase 3 Parquet + `M1`/`M4` GBDTs, Phase 4 Seamlines/CalFire zero-shot scoring, Phase 5 `M5a` Conformal Triage, and Phase 6 `M5b` `TreeSHAP` + reporting (`max_host_ram_gb = 10.0`). Stage-1 DL (`M2`, optional `B_DAFDM`) runs either locally under `gpu_small_crop_fp16` (`batch_size_small_gpu = 8`, `fp16` AMP on `256×256` patches) or on Google Colab T4 (`gpu_t4_fp16`, `batch_size_t4 = 16`), streaming full-resolution maps through feature extraction without persisting full scene arrays and enforcing `< 200 MB` combined retained checkpoints + `outputs/`, `< 5 MB` `outputs/logs/`, and `< 2 GB` `data/features/*.parquet`.
+- **Evidence and rationale:** Verified via `.venv/bin/python -m src.utils.preflight` (exit `0`), `uv lock --check`, and `.venv/bin/pytest -v` (`8 passed` in `6.91s`).
+- **Owner and date:** Student project lead · accepted 2026-12-08
+- **Affected documents/configs:** `pyproject.toml`, `requirements.txt`, `uv.lock`, `src/utils/preflight.py`, `tests/test_environment.py`, `configs/base.yaml`, `docs/ENVIRONMENT_AND_EXECUTION_GUIDE.md`
+- **Affected runs and required reruns:** Baseline runtime environment for all Phases 1–6.
+
+---
+
+**Docs Navigation (03/13 · Track 1: Plan & Scope):** ← [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [Docs Hub](README.md) · **Next:** [PHASE_ROADMAP.md](PHASE_ROADMAP.md) →

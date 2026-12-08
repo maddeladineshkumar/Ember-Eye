@@ -1,6 +1,6 @@
 # Selected 13 Curated Research Papers (`13` Local PDFs)
 
-This folder (`Selected_13_Research_Papers/`) preserves the **`13` local PDFs** untouched per read-only corpus rules (`01–10` plus `#11–#13` after retiring `SEN2FIRE` to [../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf](../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf)).
+This folder (`Selected_13_Research_Papers/`) preserves the **`13` local PDFs** untouched per read-only corpus rules. The current set is `01–10` plus `#11–#13`; the retired `SEN2FIRE` PDF is no longer in this folder. Its legacy-archive PDF is not present in this checkout; use its [IEEE DOI](https://doi.org/10.1109/igarss53475.2024.10641441) for reference.
 
 > **Implementation-Aligned Companion Set:** For the rebuilt `02–10` IEEE/Elsevier papers mapped 1-to-1 to every `ConformalFire-MLDL` module (`Hu 2021`, `Kato 2021`, `Pereira 2021`, `Rashkovetsky 2021`, `Mitra 2026`, `Song 2026`, `Schweden 2026`, `Xu 2025`, `Kakogeorgiou 2021`), see [../output/pdf/ConformalFire_13_Paper_Guide.pdf](../output/pdf/ConformalFire_13_Paper_Guide.pdf) and the `Fourth-Sem-OS-Documents` repository.
 
@@ -28,4 +28,4 @@ This folder (`Selected_13_Research_Papers/`) preserves the **`13` local PDFs** u
 
 ## Retired Entry (Moved to `archive/sen2fire_legacy/`)
 
-- `11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf` (Xu et al., 2024, [`10.1109/igarss53475.2024.10641441`](https://doi.org/10.1109/igarss53475.2024.10641441)) — moved to [../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf](../archive/sen2fire_legacy/11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf) as `Sen2Fire` (`1 km MOD14A1` labels) is replaced by **Fusioka S2**, **Seamlines**, and **CalFire `S2-25Fires`**.
+- `11_DATASET_PAPER_Xu_2024_SEN2FIRE_Wildfire_IEEE_IGARSS.pdf` (Xu et al., 2024, [`10.1109/igarss53475.2024.10641441`](https://doi.org/10.1109/igarss53475.2024.10641441)) — retired to the legacy archive because `Sen2Fire` (`1 km MOD14A1` labels) is replaced by **Fusioka S2**, **Seamlines**, and **CalFire `S2-25Fires`**. The archived PDF is not present in this checkout.

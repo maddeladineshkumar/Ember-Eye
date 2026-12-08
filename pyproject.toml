@@ -10,6 +10,7 @@ dependencies = [
     "pandas",
     "pyarrow",
     "pillow",
+    "tifffile>=2025.5.10",
     "pyyaml",
     "tqdm",
     "psutil",
@@ -26,6 +27,7 @@ dependencies = [
     "shap",
     "matplotlib",
     "pytest",
+    "tifffile>=2025.5.10",
 ]
 
 [tool.pytest.ini_options]

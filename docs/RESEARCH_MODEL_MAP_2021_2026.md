@@ -2,6 +2,8 @@
 
 This document maps peer-reviewed **2021–2026** journal papers, conference proceedings, and relevant preprints across **optical active-fire segmentation**, **hybrid `DL + ML` satellite fire modeling**, and **conformal uncertainty / XAI** directly against the model stack configured in `configs/*.yaml` ([novelty.md](novelty.md), [IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md](IEEE_ELSEVIER_BASE_PAPER_AND_NOVELTY.md), and [PIPELINE_AND_EXPERIMENTS.md](PIPELINE_AND_EXPERIMENTS.md)).
 
+> **Evidence status:** This is a research-positioning map, not a systematic review or proof that no competing method exists. Its citations and gap claims were not exhaustively revalidated in the current documentation pass; recheck primary sources before publication claims.
+
 ---
 
 ## 1. Optical Active-Fire & Hotspot Segmentation (`2021–2026`)
@@ -14,7 +16,7 @@ This document maps peer-reviewed **2021–2026** journal papers, conference proc
 | **2022** | **Rostami et al.** (*Remote Sensing*, [`10.3390/rs14040992`](https://doi.org/10.3390/rs14040992)) | Landsat-8 active fire | `MultiScale-Net` (parallel `3×3/5×5/7×7` + dilated CNN + custom `AFI` index) | Pure CNN on Landsat-8; no Sentinel-2 GBDT stage or conformal triage |
 | **2023** | **SAFD-LightGBM** (*MDPI Land*, [`10.3390/land12061246`](https://doi.org/10.3390/land12061246)) | Landsat-8 cropland active fire | Multi-criteria rules + **`LightGBM`** (`ReliefF` spectral + texture features) | Pure tabular ML + rules; **no** spatial DL (`U-Net`) context |
 | **2024** | **Fusioka et al.** (*IEEE J-STARS*, [`10.1109/jstars.2024.3436811`](https://doi.org/10.1109/jstars.2024.3436811)) | Sentinel-2 (`20 m`) active fire (`12,584` patches) | **`U-Net`** (`L8 → S2` transfer) vs. `Kato`, `Liu`, `Murphy` heuristics | Pure DL; single-scene fine-tuning & upstream tile-mixed folds |
-| **2024** | **Fusioka et al.** (*IEEE GRSL*, [`10.1109/lgrs.2024.3443775`](https://doi.org/10.1109/lgrs.2024.3443775)) | Sentinel-2 + **Seamlines (`441`)** | **`U-Net`**, **`DeepLabV3+ (ResNet-50)`**, **`SegFormer`** | Pure CNN/Transformer; `KFold(shuffle=True)` leakage; no GBDT/UQ |
+| **2024** | **Fusioka et al.** (*IEEE GRSL*, [`10.1109/lgrs.2024.3443775`](https://doi.org/10.1109/lgrs.2024.3443775)) | Sentinel-2 + **Seamlines (`1,278`)** | **`U-Net`**, **`DeepLabV3+ (ResNet-50)`**, **`SegFormer`** | Pure CNN/Transformer; `KFold(shuffle=True)` leakage; no GBDT/UQ |
 | **2024** | **Xu et al. (`SEN2FIRE`)** (*IEEE IGARSS*, [`10.1109/igarss53475.2024.10641441`](https://doi.org/10.1109/igarss53475.2024.10641441)) | `S2 + S5P` (`1 km MOD14A1` labels) | **`U-Net`** band/index benchmarks | Coarse `1 km` labels (retired in our pipeline); pure DL only |
 | **2024** | **IGARSS 2024** ([`10.1109/igarss53475.2024.10641631`](https://doi.org/10.1109/igarss53475.2024.10641631)) | Multi-temporal `THRawS` / Europe | Self-Supervised Learning (`SSL`) temporal hotspot model | Multi-date temporal anomaly SSL; no single-date `20 m` S2 stacking |
 | **2025** | **Gao et al. (`DAFDM`)** (*IEEE J-STARS*, [`10.1109/jstars.2025.3545114`](https://doi.org/10.1109/jstars.2025.3545114)) | Landsat-8 active fire | **`VGG16` (`features[:5]`) + `EFPM_ECA`** (`BCE` loss) | Pure DL (`Table VI` proves early index concat hurts IoU); our `B_DAFDM` baseline |
@@ -70,7 +72,7 @@ This document maps peer-reviewed **2021–2026** journal papers, conference proc
 
 ## 4. Models We Are Using (`ConformalFire-MLDL`)
 
-All stages share exact `3`-band **`(B12, B11, B8A)` inputs at native `20 m` pixels**, strict `24`-cluster `5`-fold tile-disjoint CV on `Fusioka S2` (`12,584` patches / `11,983` valid), and zero-shot OOD audits on `Fusioka Seamlines` (`441` patches) and `CalFire S2-25Fires` (`233` analyst-reviewed test chips).
+All stages share exact `3`-band **`(B12, B11, B8A)` inputs at native `20 m` pixels**, strict `24`-cluster `5`-fold tile-disjoint CV on `Fusioka S2` (`12,584` patches / `11,983` `max > 0` / `11,978` jointly valid), and zero-shot OOD audits on `Fusioka Seamlines` (`1,278` patches in `gdal_patches_441/`) and `CalFire S2-25Fires` (`233` analyst-reviewed test chips).
 
 | Stage | Model(s) We Use | Exact Inputs / Features | Key Configuration & Role | Config File |
 |---|---|---|---|---|
@@ -80,4 +82,8 @@ All stages share exact `3`-band **`(B12, B11, B8A)` inputs at native `20 m` pixe
 | **`M2`** | **`ResNet18-UNet`** (`smp_unet_standard`, ImageNet initialization as the primary setting) | 3-band `(B12, B11, B8A)` patches | Stage-1 spatial DL (`Focal-Tversky` vs. `bce_plus_dice`, `D4` only), with inner-fold OOF train features and four-model mean for outer-test/OOD inference | [configs/m2_unet.yaml](../configs/m2_unet.yaml) |
 | **`M4`** *(Core Hybrid)* | **`LightGBM` & `XGBoost`** at native `20 m` pixels | **`18` features (3 groups):** `5` `dl_spatial` + `8` `swir_physics` + `5` `local_contrast_texture` | Fuses M2 spatial context with unclipped SWIR physics on Fusioka CV, held-out CalFire zero-shot transfer, and Seamlines OOD; CalFire rule-mask scores and analyst-review agreement are reported separately | [configs/m4_hybrid.yaml](../configs/m4_hybrid.yaml) |
 | **`M5a`** *(UQ)* | **Non-Empty 3-Way Class-Mondrian Conformal Triage** (vectorized NumPy, no MAPIE) | `M4` calibrated probabilities via `inner_cluster_cross_conformal` | Outputs `{0}` Safe / `{0, 1}` Review / `{1}` Fire (`α ∈ {0.05, 0.10}`, maps `∅` boundary points to `{0, 1}` so `empty_fraction == 0.0`) | [configs/m5_uq_xai.yaml](../configs/m5_uq_xai.yaml) |
-| **`M5b`** *(XAI)* | **`M1 vs. M4` 3-Group `TreeSHAP`** (`tree_path_dependent`) + **Drop-Group `ΔPR-AUC`** | Both `LightGBM` & `XGBoost` across `M1` (`13` feats) & `M4` (`18` feats) | Verifies `additivity_atol = 1e-4` across `TP/FP/FN/TN` & fire sizes (`1–2 px`, `3–10 px`, `>10 px`) | [configs/m5_uq_xai.yaml](../configs/m5_uq_xai.yaml) |
+| **`M5b`** *(XAI)* | **`M1 vs. M4` grouped `TreeSHAP`** (`tree_path_dependent`) + **Drop-Group `ΔPR-AUC`** | Both `LightGBM` & `XGBoost` across `M1` (`13` feats; 2 applicable groups) & `M4` (`18` feats; 3 groups) | Verifies `additivity_atol = 1e-4` across `TP/FP/FN/TN` & fire sizes (`1–2 px`, `3–10 px`, `>10 px`); `dl_spatial` is not applicable to M1 | [configs/m5_uq_xai.yaml](../configs/m5_uq_xai.yaml) |
+
+---
+
+**Docs Navigation (08/13 · Track 2: Research & Novelty):** ← [READING_GUIDE.md](READING_GUIDE.md) · [Docs Hub](README.md) · **Next:** [exact_implementation.md](exact_implementation.md) →

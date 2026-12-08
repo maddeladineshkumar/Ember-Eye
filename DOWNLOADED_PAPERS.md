@@ -1,6 +1,6 @@
-# Downloaded Research Papers (Verified PDFs)
+# Downloaded-Paper Inventory (Historical Manifest)
 
-Total verified PDFs stored locally: **250** (`32` project-required PDFs in `papers/` + `218` supplementary EO PDFs in `EXTRA_RESEARCH/`) (`2,270.37 MiB` / `2.22 GiB` / `2.38 GB`).
+> **Current checkout status:** This file is a historical inventory of 250 verified PDFs (`32` project-required + `218` supplementary; listed total `2,270.37 MiB`). The `papers/` and `EXTRA_RESEARCH/` directories are absent from this checkout, so the listed local PDF links do not resolve here. Do not treat this manifest as proof that those files are currently available. The selected 13-paper set is present separately.
 
 ## 01. Surveys & Comprehensive Reviews (2016–2026) (22 PDFs)
 

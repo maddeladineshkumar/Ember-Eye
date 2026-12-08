@@ -39,13 +39,15 @@ sampling:
   keep_all_valid_positives: true
   background_ratio_per_pos: 20
   include_hard_swir_clutter: true
+  hard_clutter_fraction: 0.50
+  ordinary_background_fraction: 0.50
 
 evaluation_tracks:
   track_a_fusioka_cv: "5-fold tile-cluster-disjoint CV (24 clusters across 26 tiles)"
-  track_b_calfire_zero_shot: "Fusioka-trained M2+M4 zero-shot on held-out CalFire test incidents; [0..0.60, 0..0.50, 0..0.45] stretch alignment; no CalFire training or tuning"
+  track_b_calfire_zero_shot: "Fusioka-trained M2+M4 zero-shot on held-out CalFire test incidents; map uint8 by channel maxima [0.60, 0.50, 0.45], then apply Fusioka outer-train normalization; no CalFire fitting or tuning"
   calfire_pixel_mask_metrics: "Score against distributed SWIR-rule masks; label as rule-mask agreement, not independent ground truth"
   calfire_analyst_review: "Report the separate 233-chip/component agreement protocol and metrics only at the annotation-supported units"
-  track_c_seamlines_ood: "Zero-fine-tuning OOD commission audit on 441 Fusioka Seamlines patches"
+  track_c_seamlines_ood: "Zero-fine-tuning OOD commission audit on 1278 Fusioka Seamlines patches"
 
 cv_for_trees_and_threshold:
   strategy: "inner_cluster_4fold_oof"

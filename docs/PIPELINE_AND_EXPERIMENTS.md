@@ -37,9 +37,13 @@ Probe CUDA availability, **`vram_free_gb`**, host RAM, and free disk via `src.ut
 
 ### 3.2 Non-Empty 3-Way Class-Mondrian Conformal Triage (`M5a`)
 - Calibrate strictly inside `outer_train` using cluster-held-out predictions (`α ∈ {0.05, 0.10}`, `quantile_method = 'higher'`, vectorized NumPy Boolean masks). Because pixels within patches/scenes are spatially dependent, treat all coverage figures as empirical diagnostics; do not claim standard finite-sample coverage guarantees, including for pooled in-region pixels. Report cluster/scene-macro summaries alongside pooled pixel and patch summaries.
-- Compute `q_0` (`y=0`) and `q_1` (`y=1`); let `raw_0 = (p̂ <= q_0)` and `raw_1 = (p̂ >= 1 - q_1)`. Map empty boundary pixels `neither = (~raw_0) & (~raw_1)` to `{0, 1}` (`Review`), so **`empty_fraction == 0.0` by construction** (log `raw_empty_rate`). This is an output-set property, not a coverage guarantee.
+- Evaluate both configured modes. **Marginal:** pool nonconformity scores `1 - p̂(y_i|x_i)` over all inner-held-out calibration pixels and use one `q` for both labels (`q_0=q_1=q`). **Class-Mondrian:** compute separate higher quantiles `q_0` and `q_1` from calibration pixels whose true class is 0 and 1, respectively. For either mode, `raw_0 = (p̂ <= q_0)` and `raw_1 = (p̂ >= 1 - q_1)`; in marginal mode substitute the shared `q`. Route empty boundary pixels `neither = (~raw_0) & (~raw_1)` to `{0, 1}` (`Review`), so **`empty_fraction == 0.0` by construction** (log `raw_empty_rate`). This is an output-set property, not a coverage guarantee.
 - Report empirical pixel, patch, and cluster/scene diagnostics, plus shift/commission diagnostics on Seamlines and CalFire. Treat OOD coverage and abstention as descriptive under distribution shift.
 
 ### 3.3 Stage-Disentangled 3-Group `TreeSHAP` (`M5b`)
-- Compute `tree_path_dependent` log-odds `TreeSHAP` (`additivity_atol = 1e-4`) on `N >= 10,000` stratified pixels for both `LightGBM` and `XGBoost`, comparing **`M1` (intrinsic physics)** vs. **`M4` (DL-conditioned residual physics)** across `dl_spatial`, `swir_physics`, and `local_contrast_texture`.
-- Verify group importance directly via **Leave-One-Group-Out `ΔPR-AUC`**, and inspect `TP/FP/FN/TN`, `1–2 px` tiny fires, `sat_swir == 1` megafire cores, and `Seamline` FPs.
+- Compute `tree_path_dependent` log-odds `TreeSHAP` (`additivity_atol = 1e-4`) on `N >= 10,000` stratified pixels for both `LightGBM` and `XGBoost`, comparing **`M1` (intrinsic physics)** vs. **`M4` (DL-conditioned residual physics)** using the shared groups `swir_physics` and `local_contrast_texture`, plus `dl_spatial` for M4. `M1` has no `dl_spatial` inputs; report that group as not applicable for M1, not as a zero-valued learned attribution.
+- Verify group impact directly via **Leave-One-Group-Out `ΔPR-AUC`** for groups present in each model (two groups for M1, three for M4), and inspect `TP/FP/FN/TN`, `1–2 px` tiny fires, `sat_swir == 1` megafire cores, and `Seamline` FPs.
+
+---
+
+**Docs Navigation (11/13 · Track 3: Engineering & Data):** ← [DATABASE_AND_DATA_SPEC.md](DATABASE_AND_DATA_SPEC.md) · [Docs Hub](README.md) · **Next:** [ENVIRONMENT_AND_EXECUTION_GUIDE.md](ENVIRONMENT_AND_EXECUTION_GUIDE.md) →

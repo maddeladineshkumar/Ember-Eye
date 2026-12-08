@@ -25,6 +25,7 @@ def test_python_version_and_required_imports() -> None:
         "pandas",
         "pyarrow",
         "pillow",
+        "tifffile",
         "pyyaml",
         "tqdm",
         "psutil",
@@ -70,7 +71,9 @@ def test_configs_and_directory_contract() -> None:
     ds = base["datasets"]
     assert ds["fusioka_s2"]["expected_tiles"] == 26
     assert ds["fusioka_s2"]["expected_patches"] == 12584
-    assert ds["fusioka_seamlines"]["expected_patches"] == 441
+    assert ds["fusioka_s2"]["expected_valid_patches"] == 11983
+    assert ds["fusioka_s2"]["expected_jointly_valid_patches"] == 11978
+    assert ds["fusioka_seamlines"]["expected_patches"] == 1278
     assert ds["calfire_s2_25fires"]["expected_fires"] == 25
     assert ds["calfire_s2_25fires"]["human_reviewed_test_chips"] == 233
 
@@ -381,3 +384,14 @@ def test_tabular_shap_conformal_parquet_sqlite_smoke(tmp_path: Path) -> None:
     fig.savefig(fig_path, dpi=100)
     plt.close(fig)
     assert fig_path.stat().st_size > 0
+
+    # Multi-band uint16 GeoTIFF read/write smoke via tifffile (no GDAL/rasterio)
+    import tifffile
+
+    tif_path = tmp_path / "smoke_6band_u16.tif"
+    arr_u16 = np.full((16, 16, 6), 12000, dtype=np.uint16)
+    tifffile.imwrite(tif_path, arr_u16)
+    loaded_u16 = tifffile.imread(tif_path)
+    assert loaded_u16.shape == (16, 16, 6)
+    assert loaded_u16.dtype == np.uint16
+    assert int(loaded_u16[0, 0, 0]) == 12000

@@ -20,6 +20,7 @@ REQUIRED_MODULES: tuple[tuple[str, str], ...] = (
     ("pandas", "pandas"),
     ("pyarrow", "pyarrow"),
     ("PIL", "pillow"),
+    ("tifffile", "tifffile"),
     ("yaml", "pyyaml"),
     ("tqdm", "tqdm"),
     ("psutil", "psutil"),
@@ -98,7 +99,7 @@ def inspect_hardware(repo_root: Path = REPO_ROOT) -> HardwareReport:
 
     cfg = load_config()
     runtime_cfg = cfg.get("runtime", {})
-    min_ingest_gb = float(runtime_cfg.get("min_disk_free_ingestion_gb", 20.0))
+    min_ingest_gb = float(runtime_cfg.get("min_disk_free_ingestion_gb", 25.0))
     min_steady_gb = float(runtime_cfg.get("min_disk_free_steady_gb", 10.0))
 
     vm = psutil.virtual_memory()

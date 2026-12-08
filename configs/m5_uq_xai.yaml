@@ -32,7 +32,7 @@ conformal:
   claim_finite_sample_coverage: false
   claim_out_of_region_guarantee: false
   ood_diagnostics:
-    - "fusioka_seamlines_441"
+    - "fusioka_seamlines_1278"
     - "calfire_233_analyst_review"
     - "small_fire_vs_megafire"
 

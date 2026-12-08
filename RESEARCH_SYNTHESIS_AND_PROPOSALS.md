@@ -1,6 +1,10 @@
 # Earth Observation ML + DL Literature Synthesis & Solo B.Tech Project Proposals (2016–2026)
 
-> **Scope & Verification**: Independently verified across all **350 curated papers** in this workspace (**250** downloaded full-text PDFs totaling **5,064 pages** / **2,270.37 MiB** / **2.22 GiB** / **2.38 GB**, each with `>= 14,106` extracted characters; plus **100** read-only entries in [UNAVAILABLE_OR_READ_ONLY_PAPERS.md](UNAVAILABLE_OR_READ_ONLY_PAPERS.md), of which **80** contain abstracts in [papers_catalog.json](metadata/papers_catalog.json) and **20** have bibliographic metadata only). All dataset archive sizes and benchmark numbers below were verified directly from PDFs and live Zenodo/HuggingFace/Figshare endpoints.
+> **Scope & provenance:** This synthesis records a prior review of a 350-item literature catalog and source checks. Those review totals and paper-specific claims have not been revalidated during this documentation audit; the referenced `papers/` and `EXTRA_RESEARCH/` folders are absent from this checkout. Treat the figures below as historical review notes and verify primary sources before using them in final claims.
+
+> **Active-project status:** This is a broad literature synthesis and contains multiple alternative project proposals, including retired tracks. It is not the current product requirements or implementation plan. For the active ConformalFire-MLDL scope, use [docs/PRD.md](docs/PRD.md), [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md), and [docs/DECISIONS.md](docs/DECISIONS.md).
+
+> **Local corpus availability:** The `papers/` and `EXTRA_RESEARCH/` directories referenced by this synthesis are not present in the current checkout, so links into those directories do not resolve here. The curated [Selected_13_Research_Papers](Selected_13_Research_Papers/00_PAPER_INDEX_AND_ROLES.md) set is present; use linked DOI/publisher sources for papers outside it until the ignored corpus directories are restored.
 
 ---
 

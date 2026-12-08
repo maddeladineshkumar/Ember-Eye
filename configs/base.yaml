@@ -2,6 +2,8 @@ project:
   name: "conformal_active_fire_mldl"
   seed: 42
   stage_order: ["B_RULES", "B_DAFDM", "M1", "M2", "M4", "M5"]
+  manifest_schema_version: "v1.0"
+  metric_contract_version: "v1.0"
 
 paths:
   downloads_dir: "data/downloads"
@@ -27,6 +29,7 @@ datasets:
     expected_zero_fire_tiles: 4
     expected_patches: 12584
     expected_valid_patches: 11983
+    expected_jointly_valid_patches: 11978
     expected_fire_patches: 387
     expected_mask1_fire_pixels: 19274
     patch_height: 256
@@ -37,7 +40,7 @@ datasets:
     citation: "Fusioka et al., IEEE GRSL 2024"
     doi: "10.1109/lgrs.2024.3443775"
     radiometric_level: "S2_L1C_uint16"
-    expected_patches: 441
+    expected_patches: 1278  # Folder gdal_patches_441/ contains 1,278 patches matching Fusioka IEEE GRSL 2024 Sec. II-C
     patch_height: 256
     patch_width: 256
     native_resolution_m: 20
@@ -64,18 +67,24 @@ datasets:
 
 splits:
   cv_strategy: "tile_cluster_disjoint_5fold"
+  split_manifest_id: "fusioka_24c_5f_seed42_v1"
   num_folds: 5
+  inner_num_folds: 4
   num_clusters: 24
   locked_close_pairs:
     - ["T52WES", "T52VFQ"]  # 223.1 km apart
     - ["T39TWN", "T39UXT"]  # 509.8 km apart + shared swath 20200823T072619
   zero_fire_tiles: ["T19FDA", "T43TGH", "T21WXU", "T30PYB"]
   macro_regional_holdout_km: 1000
+  macro_regional_holdout_region: "South_America"
+  macro_regional_holdout_tiles: ["T19FDA", "T20JQR", "T21LVK", "T22MEA"]
   never_use_upstream_mixed_folds: true
 
 bands:
   core_bands: ["B12", "B11", "B8A"]
   core_count: 3
+  fusioka_6band_order: ["B05", "B06", "B07", "B8A", "B11", "B12"]
+  fusioka_core_indices: [5, 4, 3]
   l1c_reflectance_scale: 10000.0
   reflectance_floor: 0.0  # Floor R >= 0.0 only; never clip R > 1.0 on active fires
   l1c_saturation_dn: 65535
@@ -97,3 +106,11 @@ runtime:
   prediction_compressed: true
   prediction_persistence: "sampled_features_only"
   stream_full_resolution_maps: true
+
+metrics:
+  contract_version: "v1.0"
+  connectivity: 8
+  size_bins:
+    tiny_1_2px: [1, 2]
+    small_3_10px: [3, 10]
+    large_gt_10px: [11, null]

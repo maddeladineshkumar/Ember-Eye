@@ -19,6 +19,8 @@ sampling:
   keep_all_valid_positives: true
   background_ratio_per_pos: 20
   include_hard_swir_clutter: true
+  hard_clutter_fraction: 0.50
+  ordinary_background_fraction: 0.50
 
 cv_for_trees_and_threshold:
   strategy: "inner_cluster_4fold_oof"

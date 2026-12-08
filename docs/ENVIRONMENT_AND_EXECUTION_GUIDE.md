@@ -1,6 +1,6 @@
 # Environment, Repository Contract & Execution Runbook
 
-This guide specifies the software dependency stack, modular `src/` / `configs/` / `tests/` / `outputs/` layout, YAML contract, automated `pytest` checks, and Phases `1–6` execution gates.
+This guide specifies the software dependency stack, modular `src/` / `configs/` / `tests/` / `outputs/` layout, YAML contract, automated verification expectations, and execution environment. Phase 0 and Phase 1 are implemented and passed in this checkout; later phase modules remain pending. For current phase status and evidence, use [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). A test or config alone is not evidence that a phase has passed.
 
 *(Constraint: Keep all operational documentation code-free; implement all Python code inside `src/` and `tests/`.)*
 
@@ -8,11 +8,11 @@ This guide specifies the software dependency stack, modular `src/` / `configs/` 
 
 ## 1. Software Stack & Environment Setup
 
-Use **Python 3.10 or 3.11** locally (tested on `3.11.18`; `preflight.py` accepts `3.10–3.12` with a warning on `3.12`). On **Google Colab T4**, keep Colab's preinstalled CUDA `torch` / `torchvision` wheels and install only missing lightweight wheels (`segmentation-models-pytorch==0.6.0`, `pyyaml`, `pyarrow`, `tqdm`). Heavy compiled GIS wheels (`GDAL`, `rasterio`, `earthengine-api`) are omitted (`tifffile` or `pillow` reads GeoTIFF/PNG inputs cleanly without GDAL build dependencies).
+Use **Python 3.10 or 3.11** locally (provisioned in `.venv/` on `3.11.18` via `uv.lock`; `preflight.py` accepts `3.10–3.12` with a warning on `3.12`). On **Google Colab T4**, keep Colab's preinstalled CUDA `torch` / `torchvision` wheels and install only missing lightweight wheels (`segmentation-models-pytorch==0.6.0`, `tifffile`, `pyyaml`, `pyarrow`, `tqdm`). Heavy compiled GIS wheels (`GDAL`, `rasterio`, `earthengine-api`) are omitted (`tifffile` reads 6-band and 3-band `uint16` Fusioka GeoTIFFs cleanly without GDAL build dependencies, while `pillow` reads PNG/uint8 masks).
 
 | Layer | Packages | Role in Pipeline |
 |---|---|---|
-| **Core Array & I/O** | `numpy`, `scipy`, `pandas`, `pyarrow`, `pillow`, `pyyaml`, `tqdm`, `psutil`, `requests` *(+ `tifffile` if Fusioka GeoTIFFs exceed 4 bands)* | Raster loading, fold-only `float64` stats, `ε`-safe `20 m` features, Parquet cache, streamed inference, sampled `float16` feature transfers |
+| **Core Array & I/O** | `numpy`, `scipy`, `pandas`, `pyarrow`, `pillow`, `tifffile`, `pyyaml`, `tqdm`, `psutil`, `requests` | Raster loading (including multi-band `uint16` GeoTIFFs via `tifffile`), fold-only `float64` stats, `ε`-safe `20 m` features, Parquet cache, streamed inference, sampled `float16` feature transfers |
 | **Database & Logging** | `sqlite3` (stdlib) | `data/active_fire_registry.db` (`patches`, `normalization_stats`, `experiment_runs`, `conformal_audit`) |
 | **Stage-1 DL (`B_DAFDM`, `M2`)** | `torch`, `torchvision`, `timm`, `segmentation-models-pytorch` (`0.6.0`), `einops` | `ResNet18-UNet` (`M2`) and `VGG16 + EFPM_ECA` (`B_DAFDM`) under `fp16` AMP |
 | **Stage-2 Tabular ML (`M1`, `M4`)** | `lightgbm`, `xgboost`, `scikit-learn` | Pure-physics `M1` (`13` feats), hybrid `M4` (`18` feats) at native `20 m` pixels, `PR-AUC` |
@@ -34,13 +34,17 @@ Use **Python 3.10 or 3.11** locally (tested on `3.11.18`; `preflight.py` accepts
 
 ## 3. Phases `1–6` Execution Gates
 
-Every phase follows **Execute → `pytest` → Log to `active_fire_registry.db` → Cleanup Gate ([CLEANUP_AND_MAINTENANCE.md](CLEANUP_AND_MAINTENANCE.md))**:
+Each phase follows the relevant validation gates in [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Run the required verification suite at the milestone gates specified by [AGENTS.md](../AGENTS.md), record completed runs in `active_fire_registry.db`, and apply the cleanup policy in [CLEANUP_AND_MAINTENANCE.md](CLEANUP_AND_MAINTENANCE.md). Do not mark a phase passed solely because its config or tests exist.
 
 | Phase | Compute Tier | Exit Gate |
 |---:|---|---|
-| **1** | Local CPU | Ingest `Fusioka S2`, `Seamlines`, & `CalFire S2-25Fires`; delete `.zip` files; verify counts (`12,584` / `441` / `2,148`) and build leakage-free 24-cluster 5-fold splits. |
+| **1** | Local CPU | Ingest `Fusioka S2`, `Seamlines`, & `CalFire S2-25Fires`; verify counts (`12,584` / `1,278` / `2,148`) and checksums, and build leakage-free 24-cluster 5-fold splits. |
 | **2** | Colab T4 | Train M2 inner-fold models across the five clean outer folds; stream full-resolution maps into feature extraction and export sampled OOF features plus metadata within the `< 200 MB` retained-artifact cap. B_DAFDM remains an optional secondary baseline. |
 | **3** | Local CPU | Compute `20 m` feature Parquet (`13` / `18` cols, zero `NaN`/`Inf`); train `M1` and `M4` (`LightGBM`/`XGBoost`); score micro, scene-macro, `PR-AUC`, and size-stratified IoU. |
 | **4** | Local CPU | Run zero-fine-tuning Seamlines evaluation and CalFire zero-shot transfer. Report rule-mask pixel metrics separately from the 233-chip analyst-review agreement at supported units; do not train or tune on CalFire. |
 | **5** | Local CPU | Calibrate `M5a` non-empty 3-way Class-Mondrian Conformal Triage (`empty_fraction == 0.0`) inside `outer_train`; evaluate Folds, `Seamlines`, and `CalFire`. |
 | **6** | Local CPU | Run `M5b` `M1 vs M4` 3-Group `TreeSHAP` (`atol=1e-4`) + Leave-One-Group-Out `ΔPR-AUC`; generate CSVs/figures, pass full `pytest`, verify `< 200 MB` budget. |
+
+---
+
+**Docs Navigation (12/13 · Track 4: Environment & Hygiene):** ← [PIPELINE_AND_EXPERIMENTS.md](PIPELINE_AND_EXPERIMENTS.md) · [Docs Hub](README.md) · **Next:** [CLEANUP_AND_MAINTENANCE.md](CLEANUP_AND_MAINTENANCE.md) →

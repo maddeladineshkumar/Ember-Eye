@@ -31,7 +31,7 @@ This file defines the mandatory operating contract for any AI coding or research
 1. **Strict Tile-Cluster-Disjoint Splits & Zero Upstream Mixed CSVs (`Song, ISPRS JPRS 2026`):**
    - **Never** load Fusioka's upstream `hybrid/sentinel_extracted_folds.csv` (mixes `26/26` tiles across train/val/test) or `seamlines/generate_folds.py` (`KFold(shuffle=True)`).
    - Build **`5` tile-cluster-disjoint outer folds** across `24` clusters (`{T52WES, T52VFQ}` locked together at `223.1 km`; `{T39TWN, T39UXT}` locked together at `509.8 km` + shared swath `20200823T072619`), plus a `>= 1,000 km` macro-regional holdout sensitivity check.
-   - **Never** mix `Fusioka S2` (`uint16` L1C) and `CalFire S2-25Fires` (`uint8` stretched L2A) batches during training. Keep `Fusioka Seamlines` (`441`) and `CalFire` (`25` fires; `233` analyst-reviewed test chips) strictly as held-out evaluation tests (applying `[0..0.60, 0..0.50, 0..0.45]` stretch matching on the Fusioka→CalFire zero-shot transfer track, and reporting distributed SWIR rule-mask pixel agreement separately from the `233`-chip analyst review).
+   - **Never** mix `Fusioka S2` (`uint16` L1C) and `CalFire S2-25Fires` (`uint8` stretched L2A) batches during training. Keep `Fusioka Seamlines` (`1,278` patches in `gdal_patches_441/` per *IEEE GRSL* 2024 Sec. II-C) and `CalFire` (`25` fires; `233` analyst-reviewed test chips) strictly as held-out evaluation tests (applying `[0..0.60, 0..0.50, 0..0.45]` stretch matching on the Fusioka→CalFire zero-shot transfer track, and reporting distributed SWIR rule-mask pixel agreement separately from the `233`-chip analyst review).
    - **Never** feed in-sample `M2` training predictions into `M4` GBDTs or leak `outer_test` into `M5a` calibration: always generate Stage-1 `M2` `dl_spatial` features via **`inner_cluster_4fold` OOF** strictly inside `outer_train`, tune GBDT `n_estimators` and `τ*` strictly inside `outer_train`, and calibrate `M5a` strictly via **`inner_cluster_cross_conformal`** inside `outer_train`.
 2. **Core `3`-Band Alignment `(B12, B11, B8A)` & Native `20 m` Pixel Resolution:**
    - Keep the primary `DL + ML` pipeline on **`(B12, B11, B8A)` at native `20 m` pixel resolution** (zero `160 m` block coarsening!) so tiny `1–2 px` active fires (`T36LWL`) remain sharp and models transfer cleanly across `Fusioka S2`, `Seamlines`, and `CalFire S2-25Fires`.
@@ -63,7 +63,7 @@ This file defines the mandatory operating contract for any AI coding or research
 
 ## 5. Mandatory Verification Gate Before Completing Any Milestone
 
-1. Exact verified dataset counts (`Fusioka S2`: `12,584` patches / `11,983` valid across `26` tiles; `Seamlines`: `441` patches; `CalFire`: `2,148` chips / `233` analyst test chips) and zero tile/cluster leakage across folds.
+1. Exact verified dataset counts (`Fusioka S2`: `12,584` patches / `11,983` `max > 0` [`11,978` jointly valid across all 3 core bands] across `26` tiles; `Seamlines`: `1,278` patches; `CalFire`: `2,148` chips / `233` analyst test chips) and zero tile/cluster leakage across folds.
 2. Zero `NaN`/`Inf` values in normalized tensors and `20 m` Parquet feature tables (`13` `M1` features / `18` `M4` features).
 3. `M5a` outputs `empty_fraction == 0.0`; `M5b` passes log-odds additivity (`atol = 1e-4`).
 4. Experiment row logged to `experiment_runs` in `data/active_fire_registry.db` with `status = 'completed'`, seed, `config_hash`, `hardware_profile`, and all micro/macro/size-stratified/OOD metrics.
