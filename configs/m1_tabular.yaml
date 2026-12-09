@@ -29,6 +29,9 @@ cv_for_trees_and_threshold:
   grid_max: 0.95
   grid_steps: 181
   objective: "scene_macro_fire_f1"
+  min_early_stopping_warmup_rounds: 100
+  oof_tree_count_refit: true
+  oof_stratum_weighting: "horvitz_thompson_outer_train"
 
 models:
   lightgbm:

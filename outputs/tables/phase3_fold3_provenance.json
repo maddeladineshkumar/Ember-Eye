@@ -1,0 +1,317 @@
+{
+  "elapsed_sec": 424.88,
+  "m2_feature_distinction": "M4 training rows use single held-out M2 inner-fold OOF features from outputs/predictions/m2_oof_dl_spatial_fold*.parquet; outer_test inference uses the 4-model M2 ensemble logits from data/features/m2_handoff/outer_test_fold*_zdl_f16.parquet.",
+  "models": {
+    "M1_lightgbm": {
+      "checkpoint_bytes": 1327081,
+      "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold3_20261209T102109Z.txt",
+      "gbdt_lib": "lightgbm",
+      "inner_details": {
+        "0": {
+          "inner_fold": 0,
+          "n_train_rows": 247525,
+          "n_val_pos": 4118,
+          "n_val_rows": 94460,
+          "raw_unguarded_best_iter": 225,
+          "val_ap_at_raw_iter": 0.9999558658657134,
+          "val_ap_at_warmup_best_iter": 0.9999558658657134,
+          "val_logloss_at_raw_iter": 0.0005700513385647871,
+          "val_logloss_at_warmup_best_iter": 0.0005700513385647871,
+          "warmup_best_iter": 225
+        },
+        "1": {
+          "inner_fold": 1,
+          "n_train_rows": 266277,
+          "n_val_pos": 4915,
+          "n_val_rows": 75708,
+          "raw_unguarded_best_iter": 130,
+          "val_ap_at_raw_iter": 0.9999914592689353,
+          "val_ap_at_warmup_best_iter": 0.9999914592689353,
+          "val_logloss_at_raw_iter": 0.0024769846554901324,
+          "val_logloss_at_warmup_best_iter": 0.0024769846554901324,
+          "warmup_best_iter": 130
+        },
+        "2": {
+          "inner_fold": 2,
+          "n_train_rows": 267456,
+          "n_val_pos": 4289,
+          "n_val_rows": 74529,
+          "raw_unguarded_best_iter": 150,
+          "val_ap_at_raw_iter": 0.9994658343580141,
+          "val_ap_at_warmup_best_iter": 0.9994658343580141,
+          "val_logloss_at_raw_iter": 0.0025233620283153448,
+          "val_logloss_at_warmup_best_iter": 0.0025233620283153448,
+          "warmup_best_iter": 150
+        },
+        "3": {
+          "inner_fold": 3,
+          "n_train_rows": 244697,
+          "n_val_pos": 2963,
+          "n_val_rows": 97288,
+          "raw_unguarded_best_iter": 1000,
+          "val_ap_at_raw_iter": 0.9998481732532871,
+          "val_ap_at_warmup_best_iter": 0.9998481732532871,
+          "val_logloss_at_raw_iter": 0.001249974881196077,
+          "val_logloss_at_warmup_best_iter": 0.001249974881196077,
+          "warmup_best_iter": 1000
+        }
+      },
+      "inner_raw_best_iters": [
+        225,
+        130,
+        150,
+        1000
+      ],
+      "inner_warmup_best_iters": [
+        225,
+        130,
+        150,
+        1000
+      ],
+      "model_name": "pure_physics_20m_lightgbm",
+      "model_stage": "M1",
+      "oof_ht_scene_macro_f1": 0.734785950131515,
+      "oof_unweighted_scene_macro_f1": 0.9820186840021852,
+      "run_id": "m1_lightgbm_fold3_254305e7_20261209T102109Z",
+      "tau_star": 0.805,
+      "tau_unweighted_diagnostic": 0.44,
+      "tuned_n_trees": 376
+    },
+    "M1_xgboost": {
+      "checkpoint_bytes": 285080,
+      "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/phase3_gbdt/m1_xgboost_fold3_20261209T102109Z.ubj",
+      "gbdt_lib": "xgboost",
+      "inner_details": {
+        "0": {
+          "inner_fold": 0,
+          "n_train_rows": 247525,
+          "n_val_pos": 4118,
+          "n_val_rows": 94460,
+          "raw_unguarded_best_iter": 311,
+          "val_ap_at_raw_iter": 0.9999569197309154,
+          "val_ap_at_warmup_best_iter": 0.9999569197309154,
+          "val_logloss_at_raw_iter": 0.00049968567400355,
+          "val_logloss_at_warmup_best_iter": 0.00049968567400355,
+          "warmup_best_iter": 311
+        },
+        "1": {
+          "inner_fold": 1,
+          "n_train_rows": 266277,
+          "n_val_pos": 4915,
+          "n_val_rows": 75708,
+          "raw_unguarded_best_iter": 94,
+          "val_ap_at_raw_iter": 0.9999909121285425,
+          "val_ap_at_warmup_best_iter": 0.9999908525465508,
+          "val_logloss_at_raw_iter": 0.00651132973981256,
+          "val_logloss_at_warmup_best_iter": 0.00184455722162569,
+          "warmup_best_iter": 142
+        },
+        "2": {
+          "inner_fold": 2,
+          "n_train_rows": 267456,
+          "n_val_pos": 4289,
+          "n_val_rows": 74529,
+          "raw_unguarded_best_iter": 7,
+          "val_ap_at_raw_iter": 0.9979536934136031,
+          "val_ap_at_warmup_best_iter": 0.9994671535435221,
+          "val_logloss_at_raw_iter": 0.11673854151657571,
+          "val_logloss_at_warmup_best_iter": 0.0033070725134073,
+          "warmup_best_iter": 144
+        },
+        "3": {
+          "inner_fold": 3,
+          "n_train_rows": 244697,
+          "n_val_pos": 2963,
+          "n_val_rows": 97288,
+          "raw_unguarded_best_iter": 179,
+          "val_ap_at_raw_iter": 0.9997852192883158,
+          "val_ap_at_warmup_best_iter": 0.9997852192883158,
+          "val_logloss_at_raw_iter": 0.00156661440307352,
+          "val_logloss_at_warmup_best_iter": 0.00156661440307352,
+          "warmup_best_iter": 179
+        }
+      },
+      "inner_raw_best_iters": [
+        311,
+        94,
+        7,
+        179
+      ],
+      "inner_warmup_best_iters": [
+        311,
+        142,
+        144,
+        179
+      ],
+      "model_name": "pure_physics_20m_xgboost",
+      "model_stage": "M1",
+      "oof_ht_scene_macro_f1": 0.7674655509156163,
+      "oof_unweighted_scene_macro_f1": 0.9788008619367616,
+      "run_id": "m1_xgboost_fold3_254305e7_20261209T102109Z",
+      "tau_star": 0.93,
+      "tau_unweighted_diagnostic": 0.76,
+      "tuned_n_trees": 194
+    },
+    "M4_lightgbm": {
+      "checkpoint_bytes": 589476,
+      "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold3_20261209T102109Z.txt",
+      "gbdt_lib": "lightgbm",
+      "inner_details": {
+        "0": {
+          "inner_fold": 0,
+          "n_train_rows": 247525,
+          "n_val_pos": 4118,
+          "n_val_rows": 94460,
+          "raw_unguarded_best_iter": 235,
+          "val_ap_at_raw_iter": 0.9999580566059391,
+          "val_ap_at_warmup_best_iter": 0.9999580566059391,
+          "val_logloss_at_raw_iter": 0.0006483689546660626,
+          "val_logloss_at_warmup_best_iter": 0.0006483689546660626,
+          "warmup_best_iter": 235
+        },
+        "1": {
+          "inner_fold": 1,
+          "n_train_rows": 266277,
+          "n_val_pos": 4915,
+          "n_val_rows": 75708,
+          "raw_unguarded_best_iter": 9,
+          "val_ap_at_raw_iter": 0.9995869465282169,
+          "val_ap_at_warmup_best_iter": 0.9999864408467886,
+          "val_logloss_at_raw_iter": 0.1110085856009048,
+          "val_logloss_at_warmup_best_iter": 0.004934323567552843,
+          "warmup_best_iter": 103
+        },
+        "2": {
+          "inner_fold": 2,
+          "n_train_rows": 267456,
+          "n_val_pos": 4289,
+          "n_val_rows": 74529,
+          "raw_unguarded_best_iter": 392,
+          "val_ap_at_raw_iter": 0.9998319216569986,
+          "val_ap_at_warmup_best_iter": 0.9998319216569986,
+          "val_logloss_at_raw_iter": 0.001992965774246155,
+          "val_logloss_at_warmup_best_iter": 0.001992965774246155,
+          "warmup_best_iter": 392
+        },
+        "3": {
+          "inner_fold": 3,
+          "n_train_rows": 244697,
+          "n_val_pos": 2963,
+          "n_val_rows": 97288,
+          "raw_unguarded_best_iter": 31,
+          "val_ap_at_raw_iter": 0.9995939036957444,
+          "val_ap_at_warmup_best_iter": 0.9998133688238724,
+          "val_logloss_at_raw_iter": 0.03562258236742616,
+          "val_logloss_at_warmup_best_iter": 0.002762272615254409,
+          "warmup_best_iter": 124
+        }
+      },
+      "inner_raw_best_iters": [
+        235,
+        9,
+        392,
+        31
+      ],
+      "inner_warmup_best_iters": [
+        235,
+        103,
+        392,
+        124
+      ],
+      "model_name": "hybrid_unet_20m_lightgbm",
+      "model_stage": "M4",
+      "oof_ht_scene_macro_f1": 0.7680993774601264,
+      "oof_unweighted_scene_macro_f1": 0.9799808636561784,
+      "run_id": "m4_lightgbm_fold3_3d5cb5ac_20261209T102109Z",
+      "tau_star": 0.945,
+      "tau_unweighted_diagnostic": 0.635,
+      "tuned_n_trees": 214
+    },
+    "M4_xgboost": {
+      "checkpoint_bytes": 194948,
+      "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/phase3_gbdt/m4_xgboost_fold3_20261209T102109Z.ubj",
+      "gbdt_lib": "xgboost",
+      "inner_details": {
+        "0": {
+          "inner_fold": 0,
+          "n_train_rows": 247525,
+          "n_val_pos": 4118,
+          "n_val_rows": 94460,
+          "raw_unguarded_best_iter": 138,
+          "val_ap_at_raw_iter": 0.9999093736925723,
+          "val_ap_at_warmup_best_iter": 0.9999093736925723,
+          "val_logloss_at_raw_iter": 0.00242915920422195,
+          "val_logloss_at_warmup_best_iter": 0.00242915920422195,
+          "warmup_best_iter": 138
+        },
+        "1": {
+          "inner_fold": 1,
+          "n_train_rows": 266277,
+          "n_val_pos": 4915,
+          "n_val_rows": 75708,
+          "raw_unguarded_best_iter": 67,
+          "val_ap_at_raw_iter": 0.9999904449981223,
+          "val_ap_at_warmup_best_iter": 0.9999908381248043,
+          "val_logloss_at_raw_iter": 0.01422314581677462,
+          "val_logloss_at_warmup_best_iter": 0.00157216679019695,
+          "warmup_best_iter": 149
+        },
+        "2": {
+          "inner_fold": 2,
+          "n_train_rows": 267456,
+          "n_val_pos": 4289,
+          "n_val_rows": 74529,
+          "raw_unguarded_best_iter": 66,
+          "val_ap_at_raw_iter": 0.9989979038915625,
+          "val_ap_at_warmup_best_iter": 0.9995889400371017,
+          "val_logloss_at_raw_iter": 0.01514297046392263,
+          "val_logloss_at_warmup_best_iter": 0.00396400802045442,
+          "warmup_best_iter": 124
+        },
+        "3": {
+          "inner_fold": 3,
+          "n_train_rows": 244697,
+          "n_val_pos": 2963,
+          "n_val_rows": 97288,
+          "raw_unguarded_best_iter": 179,
+          "val_ap_at_raw_iter": 0.9997936496188649,
+          "val_ap_at_warmup_best_iter": 0.9997936496188649,
+          "val_logloss_at_raw_iter": 0.00133899143492372,
+          "val_logloss_at_warmup_best_iter": 0.00133899143492372,
+          "warmup_best_iter": 179
+        }
+      },
+      "inner_raw_best_iters": [
+        138,
+        67,
+        66,
+        179
+      ],
+      "inner_warmup_best_iters": [
+        138,
+        149,
+        124,
+        179
+      ],
+      "model_name": "hybrid_unet_20m_xgboost",
+      "model_stage": "M4",
+      "oof_ht_scene_macro_f1": 0.7573334918628617,
+      "oof_unweighted_scene_macro_f1": 0.9771831184785599,
+      "run_id": "m4_xgboost_fold3_3d5cb5ac_20261209T102109Z",
+      "tau_star": 0.92,
+      "tau_unweighted_diagnostic": 0.175,
+      "tuned_n_trees": 148
+    }
+  },
+  "outer_fold": 3,
+  "outer_train_ht_weights": {
+    "n_hard_avail": 130758122,
+    "n_hard_sampled": 162850,
+    "n_ordinary_avail": 461130382,
+    "n_ordinary_sampled": 162850,
+    "w_hard_clutter": 802.9359656125268,
+    "w_ordinary_bg": 2831.6265397605157,
+    "w_pos": 1.0
+  },
+  "stage2_oof_probs_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/stage2_oof_probs_fold3.parquet"
+}
