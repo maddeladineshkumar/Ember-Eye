@@ -434,6 +434,8 @@ def select_threshold_oof(
         raise ValueError("Mismatched sequence lengths passed to select_threshold_oof")
     if grid_steps < 1:
         raise ValueError(f"grid_steps must be >= 1, got {grid_steps}")
+    if grid_min > grid_max:
+        raise ValueError(f"grid_min ({grid_min}) must be <= grid_max ({grid_max})")
 
     taus = np.linspace(grid_min, grid_max, grid_steps)
     # Pre-flatten valid pixels grouped by tile_id for fast vectorized sweep.
@@ -482,3 +484,108 @@ def select_threshold_oof(
     closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
     best_tau = min(closest)
     return float(best_tau), float(max_score)
+
+
+class StreamingThresholdSweep:
+    """Constant-RAM streaming equivalent to `select_threshold_oof` for large full-scene OOF folds.
+
+    Uses exact threshold bin histograms (`O(num_tiles * grid_steps)` bytes) matching
+    `select_threshold_oof`'s native-dtype comparison semantics without concatenating pixel arrays.
+    """
+
+    def __init__(
+        self,
+        *,
+        grid_min: float = 0.05,
+        grid_max: float = 0.95,
+        grid_steps: int = 181,
+    ) -> None:
+        if grid_steps < 1:
+            raise ValueError(f"grid_steps must be >= 1, got {grid_steps}")
+        if grid_min > grid_max:
+            raise ValueError(f"grid_min ({grid_min}) must be <= grid_max ({grid_max})")
+        raw_taus = np.linspace(grid_min, grid_max, grid_steps)
+        self.taus = np.array([float(round(float(t), 10)) for t in raw_taus], dtype=np.float64)
+        self._taus_by_dtype: dict[np.dtype, np.ndarray] = {
+            np.dtype(np.float64): self.taus,
+            np.dtype(np.float32): self.taus.astype(np.float32),
+            np.dtype(np.float16): self.taus.astype(np.float16),
+        }
+        self.grid_steps = int(grid_steps)
+        self._pos_hist: dict[str, np.ndarray] = {}
+        self._neg_hist: dict[str, np.ndarray] = {}
+
+    def add_patch(
+        self,
+        tile_id: str,
+        gt_mask: np.ndarray,
+        prob_map: np.ndarray,
+        valid_mask: np.ndarray,
+    ) -> None:
+        v = np.asarray(valid_mask, dtype=bool)
+        gt_arr = np.asarray(gt_mask)
+        prob_arr = np.asarray(prob_map)
+        if v.ndim != 2 or gt_arr.shape != v.shape or prob_arr.shape != v.shape:
+            raise ValueError(
+                f"Expected matching 2D shapes in StreamingThresholdSweep for {tile_id}, "
+                f"got {gt_arr.shape}, {prob_arr.shape}, {v.shape}"
+            )
+        if not v.any():
+            return
+        self.add_pixels(tile_id, gt_arr[v] > 0, prob_arr[v])
+
+    def add_pixels(self, tile_id: str, y_bool: np.ndarray, p_valid: np.ndarray) -> None:
+        y_vec = np.asarray(y_bool, dtype=bool).ravel()
+        p_arr = np.asarray(p_valid).ravel()
+        if y_vec.shape != p_arr.shape:
+            raise ValueError(f"Shape mismatch in add_pixels for {tile_id}: {y_vec.shape} vs {p_arr.shape}")
+        if p_arr.size == 0:
+            return
+        if not np.isfinite(p_arr).all():
+            raise ValueError(f"Non-finite probability values detected on valid pixels for tile {tile_id}")
+
+        # Match select_threshold_oof (`p_vec >= tau` under NumPy 2.x NEP 50 weak scalar rules):
+        # compare float16/float32 against cast taus, and float64/other against float64 taus.
+        if p_arr.dtype in self._taus_by_dtype:
+            taus_cmp = self._taus_by_dtype[p_arr.dtype]
+            p_cmp = p_arr
+        else:
+            taus_cmp = self.taus
+            p_cmp = p_arr.astype(np.float64, copy=False)
+
+        bins = np.searchsorted(taus_cmp, p_cmp, side="right")
+        n_bins = self.grid_steps + 1
+        if tile_id not in self._pos_hist:
+            self._pos_hist[tile_id] = np.zeros(n_bins, dtype=np.int64)
+            self._neg_hist[tile_id] = np.zeros(n_bins, dtype=np.int64)
+
+        if y_vec.any():
+            self._pos_hist[tile_id] += np.bincount(bins[y_vec], minlength=n_bins)
+        neg_mask = ~y_vec
+        if neg_mask.any():
+            self._neg_hist[tile_id] += np.bincount(bins[neg_mask], minlength=n_bins)
+
+    def finalize(self) -> tuple[float, float]:
+        pos_tiles = [tid for tid in sorted(self._pos_hist) if int(self._pos_hist[tid].sum()) > 0]
+        if not pos_tiles:
+            raise ValueError("Cannot tune threshold on a split with zero positive-fire scenes")
+
+        macro_sum = np.zeros(self.grid_steps, dtype=np.float64)
+        for tid in pos_tiles:
+            ph = self._pos_hist[tid]
+            nh = self._neg_hist[tid]
+            total_pos = int(ph.sum())
+            tp = np.cumsum(ph[::-1])[::-1][1:]
+            fp = np.cumsum(nh[::-1])[::-1][1:]
+            fn = total_pos - tp
+            denom = 2 * tp + fp + fn
+            f1_vec = np.where(denom > 0, (2.0 * tp) / np.maximum(denom, 1), 1.0)
+            macro_sum += f1_vec
+
+        macro_f1 = macro_sum / float(len(pos_tiles))
+        max_score = float(macro_f1.max())
+        tied = [float(self.taus[i]) for i in range(self.grid_steps) if macro_f1[i] >= max_score - 1e-12]
+        min_dist = min(abs(t - 0.50) for t in tied)
+        closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
+        best_tau = min(closest)
+        return float(best_tau), float(max_score)

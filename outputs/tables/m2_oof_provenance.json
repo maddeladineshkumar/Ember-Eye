@@ -1,0 +1,1330 @@
+{
+  "config_hash": "834683611a2a081d",
+  "features_total_mb": 997.818,
+  "folds": {
+    "0": {
+      "handoff_export": {
+        "calfire_test_bytes": 72438897,
+        "calfire_test_count": 432,
+        "calfire_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold0_zdl_index.json",
+        "calfire_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold0_zdl_f16.parquet",
+        "outer_test_bytes": 89637236,
+        "outer_test_count": 2333,
+        "outer_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold0_zdl_index.json",
+        "outer_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold0_zdl_f16.parquet",
+        "outer_test_verify_f1_diff": 5.713371574833648e-05,
+        "outer_test_verify_pr_auc_diff": 4.502384570714835e-05,
+        "seamlines_bytes": 45390329,
+        "seamlines_count": 1278,
+        "seamlines_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold0_zdl_index.json",
+        "seamlines_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold0_zdl_f16.parquet"
+      },
+      "inner_models": {
+        "0": {
+          "best_epoch": 12,
+          "best_val_f1_05": 0.8660510592069527,
+          "best_val_loss": 0.38335498456771555,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold0_inner0_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 285.52,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.166734,
+              "val_f1_05": 0.825909,
+              "val_loss": 0.3792
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.17955,
+              "val_f1_05": 0.838453,
+              "val_loss": 0.377991
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.186047,
+              "val_f1_05": 0.819653,
+              "val_loss": 0.379529
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.192745,
+              "val_f1_05": 0.844935,
+              "val_loss": 0.37743
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.178624,
+              "val_f1_05": 0.824919,
+              "val_loss": 0.380287
+            }
+          ],
+          "inner_fold": 0,
+          "n_train_epoch_patches": 804,
+          "n_train_valid_patches": 7592,
+          "n_val_valid_patches": 2053,
+          "outer_fold": 0,
+          "seed": 42
+        },
+        "1": {
+          "best_epoch": 28,
+          "best_val_f1_05": 0.8434814408484184,
+          "best_val_loss": 0.40769827811929743,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold0_inner1_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 296.63,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.17312,
+              "val_f1_05": 0.830239,
+              "val_loss": 0.400549
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.178402,
+              "val_f1_05": 0.814047,
+              "val_loss": 0.401624
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.182249,
+              "val_f1_05": 0.8193,
+              "val_loss": 0.400724
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.174366,
+              "val_f1_05": 0.833067,
+              "val_loss": 0.401585
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.202105,
+              "val_f1_05": 0.81472,
+              "val_loss": 0.400646
+            }
+          ],
+          "inner_fold": 1,
+          "n_train_epoch_patches": 836,
+          "n_train_valid_patches": 7240,
+          "n_val_valid_patches": 2405,
+          "outer_fold": 0,
+          "seed": 43
+        },
+        "2": {
+          "best_epoch": 36,
+          "best_val_f1_05": 0.5645504899872177,
+          "best_val_loss": 0.4348570729295413,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold0_inner2_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 285.93,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.182235,
+              "val_f1_05": 0.56455,
+              "val_loss": 0.434857
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.16433,
+              "val_f1_05": 0.534779,
+              "val_loss": 0.441003
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.161226,
+              "val_f1_05": 0.543663,
+              "val_loss": 0.439618
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.167918,
+              "val_f1_05": 0.527483,
+              "val_loss": 0.443648
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.165986,
+              "val_f1_05": 0.546224,
+              "val_loss": 0.43901
+            }
+          ],
+          "inner_fold": 2,
+          "n_train_epoch_patches": 768,
+          "n_train_valid_patches": 7250,
+          "n_val_valid_patches": 2395,
+          "outer_fold": 0,
+          "seed": 44
+        },
+        "3": {
+          "best_epoch": 36,
+          "best_val_f1_05": 0.8037759207675642,
+          "best_val_loss": 0.3529143166643652,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold0_inner3_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 312.79,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.200706,
+              "val_f1_05": 0.803776,
+              "val_loss": 0.352914
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.171441,
+              "val_f1_05": 0.802164,
+              "val_loss": 0.358094
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.166444,
+              "val_f1_05": 0.794868,
+              "val_loss": 0.351608
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.184369,
+              "val_f1_05": 0.785755,
+              "val_loss": 0.351123
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.191561,
+              "val_f1_05": 0.800474,
+              "val_loss": 0.351486
+            }
+          ],
+          "inner_fold": 3,
+          "n_train_epoch_patches": 796,
+          "n_train_valid_patches": 6853,
+          "n_val_valid_patches": 2792,
+          "outer_fold": 0,
+          "seed": 45
+        }
+      },
+      "normalization_computed_from_split": "outer_train",
+      "oof_export": {
+        "inner_oof_counts": {
+          "0": {
+            "oof_patches": 2053,
+            "oof_sampled_rows": 69828
+          },
+          "1": {
+            "oof_patches": 2405,
+            "oof_sampled_rows": 70827
+          },
+          "2": {
+            "oof_patches": 2395,
+            "oof_sampled_rows": 98188
+          },
+          "3": {
+            "oof_patches": 2792,
+            "oof_sampled_rows": 79433
+          }
+        },
+        "n_hard_clutter": 151560,
+        "n_ordinary_bg": 151560,
+        "n_pos": 15156,
+        "n_total_sampled_rows": 318276,
+        "oof_parquet_bytes": 4100802,
+        "oof_parquet_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/m2_oof_dl_spatial_fold0.parquet",
+        "oof_scene_macro_f1": 0.6861555192447696,
+        "sampling_seed": 42,
+        "tau_star": 0.74
+      },
+      "oof_protocol": "single_held_out_inner_model_for_outer_train_vs_4model_prob_mean_for_outer_test_and_ood",
+      "outer_fold": 0,
+      "stat_profile": "fusioka_3band",
+      "zero_in_sample_predictions": true,
+      "zero_outer_test_in_oof": true
+    },
+    "1": {
+      "handoff_export": {
+        "calfire_test_bytes": 59501609,
+        "calfire_test_count": 432,
+        "calfire_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold1_zdl_index.json",
+        "calfire_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold1_zdl_f16.parquet",
+        "outer_test_bytes": 73819240,
+        "outer_test_count": 2162,
+        "outer_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold1_zdl_index.json",
+        "outer_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold1_zdl_f16.parquet",
+        "outer_test_verify_f1_diff": 0.0,
+        "outer_test_verify_pr_auc_diff": 6.965173871342767e-05,
+        "seamlines_bytes": 39121038,
+        "seamlines_count": 1278,
+        "seamlines_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold1_zdl_index.json",
+        "seamlines_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold1_zdl_f16.parquet"
+      },
+      "inner_models": {
+        "0": {
+          "best_epoch": 12,
+          "best_val_f1_05": 0.7452132701421801,
+          "best_val_loss": 0.40041060061895684,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold1_inner0_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 304.42,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.199976,
+              "val_f1_05": 0.709856,
+              "val_loss": 0.392807
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.17918,
+              "val_f1_05": 0.728772,
+              "val_loss": 0.391617
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.189464,
+              "val_f1_05": 0.707345,
+              "val_loss": 0.394188
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.174913,
+              "val_f1_05": 0.72784,
+              "val_loss": 0.392712
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.182728,
+              "val_f1_05": 0.725631,
+              "val_loss": 0.392302
+            }
+          ],
+          "inner_fold": 0,
+          "n_train_epoch_patches": 816,
+          "n_train_valid_patches": 7483,
+          "n_val_valid_patches": 2333,
+          "outer_fold": 1,
+          "seed": 142
+        },
+        "1": {
+          "best_epoch": 24,
+          "best_val_f1_05": 0.87248322147651,
+          "best_val_loss": 0.4121489813061137,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold1_inner1_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 370.1,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.175035,
+              "val_f1_05": 0.858856,
+              "val_loss": 0.410276
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.163435,
+              "val_f1_05": 0.864517,
+              "val_loss": 0.409307
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.17258,
+              "val_f1_05": 0.869393,
+              "val_loss": 0.408742
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.173428,
+              "val_f1_05": 0.862836,
+              "val_loss": 0.408842
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.179112,
+              "val_f1_05": 0.870626,
+              "val_loss": 0.410222
+            }
+          ],
+          "inner_fold": 1,
+          "n_train_epoch_patches": 1096,
+          "n_train_valid_patches": 7411,
+          "n_val_valid_patches": 2405,
+          "outer_fold": 1,
+          "seed": 143
+        },
+        "2": {
+          "best_epoch": 37,
+          "best_val_f1_05": 0.6894366197183098,
+          "best_val_loss": 0.4019477348039417,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold1_inner2_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 348.38,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.183367,
+              "val_f1_05": 0.688744,
+              "val_loss": 0.403383
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.189653,
+              "val_f1_05": 0.689437,
+              "val_loss": 0.401948
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.166476,
+              "val_f1_05": 0.686562,
+              "val_loss": 0.402777
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.160779,
+              "val_f1_05": 0.680328,
+              "val_loss": 0.406728
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.178609,
+              "val_f1_05": 0.683221,
+              "val_loss": 0.404618
+            }
+          ],
+          "inner_fold": 2,
+          "n_train_epoch_patches": 976,
+          "n_train_valid_patches": 7412,
+          "n_val_valid_patches": 2404,
+          "outer_fold": 1,
+          "seed": 144
+        },
+        "3": {
+          "best_epoch": 38,
+          "best_val_f1_05": 0.7570066454781855,
+          "best_val_loss": 0.35951916225964115,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold1_inner3_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 360.46,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.156123,
+              "val_f1_05": 0.740055,
+              "val_loss": 0.358924
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.14873,
+              "val_f1_05": 0.750989,
+              "val_loss": 0.359333
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.177957,
+              "val_f1_05": 0.757007,
+              "val_loss": 0.359519
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.179966,
+              "val_f1_05": 0.74245,
+              "val_loss": 0.363537
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.173743,
+              "val_f1_05": 0.7363,
+              "val_loss": 0.359645
+            }
+          ],
+          "inner_fold": 3,
+          "n_train_epoch_patches": 1000,
+          "n_train_valid_patches": 7142,
+          "n_val_valid_patches": 2674,
+          "outer_fold": 1,
+          "seed": 145
+        }
+      },
+      "normalization_computed_from_split": "outer_train",
+      "oof_export": {
+        "inner_oof_counts": {
+          "0": {
+            "oof_patches": 2333,
+            "oof_sampled_rows": 77364
+          },
+          "1": {
+            "oof_patches": 2405,
+            "oof_sampled_rows": 74355
+          },
+          "2": {
+            "oof_patches": 2404,
+            "oof_sampled_rows": 81492
+          },
+          "3": {
+            "oof_patches": 2674,
+            "oof_sampled_rows": 81474
+          }
+        },
+        "n_hard_clutter": 149850,
+        "n_ordinary_bg": 149850,
+        "n_pos": 14985,
+        "n_total_sampled_rows": 314685,
+        "oof_parquet_bytes": 3968502,
+        "oof_parquet_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/m2_oof_dl_spatial_fold1.parquet",
+        "oof_scene_macro_f1": 0.69042550821878,
+        "sampling_seed": 43,
+        "tau_star": 0.95
+      },
+      "oof_protocol": "single_held_out_inner_model_for_outer_train_vs_4model_prob_mean_for_outer_test_and_ood",
+      "outer_fold": 1,
+      "stat_profile": "fusioka_3band",
+      "zero_in_sample_predictions": true,
+      "zero_outer_test_in_oof": true
+    },
+    "2": {
+      "handoff_export": {
+        "calfire_test_bytes": 76232073,
+        "calfire_test_count": 432,
+        "calfire_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold2_zdl_index.json",
+        "calfire_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold2_zdl_f16.parquet",
+        "outer_test_bytes": 89235572,
+        "outer_test_count": 2405,
+        "outer_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold2_zdl_index.json",
+        "outer_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold2_zdl_f16.parquet",
+        "outer_test_verify_f1_diff": 0.0,
+        "outer_test_verify_pr_auc_diff": 8.337449131257113e-05,
+        "seamlines_bytes": 50627583,
+        "seamlines_count": 1278,
+        "seamlines_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold2_zdl_index.json",
+        "seamlines_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold2_zdl_f16.parquet"
+      },
+      "inner_models": {
+        "0": {
+          "best_epoch": 37,
+          "best_val_f1_05": 0.7978507704785077,
+          "best_val_loss": 0.3905477650871832,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold2_inner0_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 310.52,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.205341,
+              "val_f1_05": 0.796682,
+              "val_loss": 0.390779
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.191561,
+              "val_f1_05": 0.797851,
+              "val_loss": 0.390548
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.17953,
+              "val_f1_05": 0.77609,
+              "val_loss": 0.391471
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.185371,
+              "val_f1_05": 0.760878,
+              "val_loss": 0.392295
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.180036,
+              "val_f1_05": 0.777166,
+              "val_loss": 0.39221
+            }
+          ],
+          "inner_fold": 0,
+          "n_train_epoch_patches": 868,
+          "n_train_valid_patches": 7240,
+          "n_val_valid_patches": 2333,
+          "outer_fold": 2,
+          "seed": 242
+        },
+        "1": {
+          "best_epoch": 28,
+          "best_val_f1_05": 0.8437360677663843,
+          "best_val_loss": 0.3850131413766316,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold2_inner1_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 367.27,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.158975,
+              "val_f1_05": 0.834937,
+              "val_loss": 0.383644
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.18799,
+              "val_f1_05": 0.832366,
+              "val_loss": 0.383382
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.170443,
+              "val_f1_05": 0.842513,
+              "val_loss": 0.383695
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.195355,
+              "val_f1_05": 0.824684,
+              "val_loss": 0.384672
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.172231,
+              "val_f1_05": 0.831399,
+              "val_loss": 0.383828
+            }
+          ],
+          "inner_fold": 1,
+          "n_train_epoch_patches": 1120,
+          "n_train_valid_patches": 7359,
+          "n_val_valid_patches": 2214,
+          "outer_fold": 2,
+          "seed": 243
+        },
+        "2": {
+          "best_epoch": 32,
+          "best_val_f1_05": 0.6809238665526091,
+          "best_val_loss": 0.39964650345868186,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold2_inner2_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 354.59,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.160768,
+              "val_f1_05": 0.665302,
+              "val_loss": 0.404713
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.178021,
+              "val_f1_05": 0.669495,
+              "val_loss": 0.403378
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.169874,
+              "val_f1_05": 0.662298,
+              "val_loss": 0.407703
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.171532,
+              "val_f1_05": 0.677858,
+              "val_loss": 0.400698
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.165977,
+              "val_f1_05": 0.665413,
+              "val_loss": 0.404829
+            }
+          ],
+          "inner_fold": 2,
+          "n_train_epoch_patches": 1024,
+          "n_train_valid_patches": 7169,
+          "n_val_valid_patches": 2404,
+          "outer_fold": 2,
+          "seed": 244
+        },
+        "3": {
+          "best_epoch": 40,
+          "best_val_f1_05": 0.7920048091373609,
+          "best_val_loss": 0.354217741638422,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold2_inner3_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 370.46,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.179704,
+              "val_f1_05": 0.775316,
+              "val_loss": 0.353223
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.183654,
+              "val_f1_05": 0.772571,
+              "val_loss": 0.354762
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.175514,
+              "val_f1_05": 0.776609,
+              "val_loss": 0.352729
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.179978,
+              "val_f1_05": 0.791345,
+              "val_loss": 0.354594
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.174825,
+              "val_f1_05": 0.792005,
+              "val_loss": 0.354218
+            }
+          ],
+          "inner_fold": 3,
+          "n_train_epoch_patches": 1032,
+          "n_train_valid_patches": 6951,
+          "n_val_valid_patches": 2622,
+          "outer_fold": 2,
+          "seed": 245
+        }
+      },
+      "normalization_computed_from_split": "outer_train",
+      "oof_export": {
+        "inner_oof_counts": {
+          "0": {
+            "oof_patches": 2333,
+            "oof_sampled_rows": 79564
+          },
+          "1": {
+            "oof_patches": 2214,
+            "oof_sampled_rows": 71642
+          },
+          "2": {
+            "oof_patches": 2404,
+            "oof_sampled_rows": 83264
+          },
+          "3": {
+            "oof_patches": 2622,
+            "oof_sampled_rows": 67069
+          }
+        },
+        "n_hard_clutter": 143590,
+        "n_ordinary_bg": 143590,
+        "n_pos": 14359,
+        "n_total_sampled_rows": 301539,
+        "oof_parquet_bytes": 3810156,
+        "oof_parquet_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/m2_oof_dl_spatial_fold2.parquet",
+        "oof_scene_macro_f1": 0.698814051003651,
+        "sampling_seed": 44,
+        "tau_star": 0.945
+      },
+      "oof_protocol": "single_held_out_inner_model_for_outer_train_vs_4model_prob_mean_for_outer_test_and_ood",
+      "outer_fold": 2,
+      "stat_profile": "fusioka_3band",
+      "zero_in_sample_predictions": true,
+      "zero_outer_test_in_oof": true
+    },
+    "3": {
+      "handoff_export": {
+        "calfire_test_bytes": 77534901,
+        "calfire_test_count": 432,
+        "calfire_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold3_zdl_index.json",
+        "calfire_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold3_zdl_f16.parquet",
+        "outer_test_bytes": 86904302,
+        "outer_test_count": 2404,
+        "outer_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold3_zdl_index.json",
+        "outer_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold3_zdl_f16.parquet",
+        "outer_test_verify_f1_diff": 0.0,
+        "outer_test_verify_pr_auc_diff": 0.00019311139556255075,
+        "seamlines_bytes": 50865291,
+        "seamlines_count": 1278,
+        "seamlines_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold3_zdl_index.json",
+        "seamlines_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold3_zdl_f16.parquet"
+      },
+      "inner_models": {
+        "0": {
+          "best_epoch": 40,
+          "best_val_f1_05": 0.7858737568500102,
+          "best_val_loss": 0.39446764597541667,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold3_inner0_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 288.72,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.182793,
+              "val_f1_05": 0.782442,
+              "val_loss": 0.394218
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.181327,
+              "val_f1_05": 0.783511,
+              "val_loss": 0.392803
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.187131,
+              "val_f1_05": 0.782583,
+              "val_loss": 0.391731
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.184926,
+              "val_f1_05": 0.75683,
+              "val_loss": 0.393209
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.185346,
+              "val_f1_05": 0.785874,
+              "val_loss": 0.394468
+            }
+          ],
+          "inner_fold": 0,
+          "n_train_epoch_patches": 748,
+          "n_train_valid_patches": 7241,
+          "n_val_valid_patches": 2333,
+          "outer_fold": 3,
+          "seed": 342
+        },
+        "1": {
+          "best_epoch": 38,
+          "best_val_f1_05": 0.8680529300567108,
+          "best_val_loss": 0.4037547547208226,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold3_inner1_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 348.3,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.157884,
+              "val_f1_05": 0.826709,
+              "val_loss": 0.404004
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.169563,
+              "val_f1_05": 0.852576,
+              "val_loss": 0.401981
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.146022,
+              "val_f1_05": 0.868053,
+              "val_loss": 0.403755
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.187453,
+              "val_f1_05": 0.866259,
+              "val_loss": 0.402945
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.157673,
+              "val_f1_05": 0.849731,
+              "val_loss": 0.402319
+            }
+          ],
+          "inner_fold": 1,
+          "n_train_epoch_patches": 1028,
+          "n_train_valid_patches": 7366,
+          "n_val_valid_patches": 2208,
+          "outer_fold": 3,
+          "seed": 343
+        },
+        "2": {
+          "best_epoch": 37,
+          "best_val_f1_05": 0.8639313606863931,
+          "best_val_loss": 0.4015041492325631,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold3_inner2_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 339.77,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.159357,
+              "val_f1_05": 0.811979,
+              "val_loss": 0.397721
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.170968,
+              "val_f1_05": 0.863931,
+              "val_loss": 0.401504
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.171781,
+              "val_f1_05": 0.830584,
+              "val_loss": 0.397981
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.188924,
+              "val_f1_05": 0.848096,
+              "val_loss": 0.398604
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.171425,
+              "val_f1_05": 0.822635,
+              "val_loss": 0.397438
+            }
+          ],
+          "inner_fold": 2,
+          "n_train_epoch_patches": 976,
+          "n_train_valid_patches": 7215,
+          "n_val_valid_patches": 2359,
+          "outer_fold": 3,
+          "seed": 344
+        },
+        "3": {
+          "best_epoch": 24,
+          "best_val_f1_05": 0.7499191200258816,
+          "best_val_loss": 0.36779957238052574,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold3_inner3_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 334.92,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.161147,
+              "val_f1_05": 0.746269,
+              "val_loss": 0.367221
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.177425,
+              "val_f1_05": 0.741233,
+              "val_loss": 0.365026
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.179375,
+              "val_f1_05": 0.747093,
+              "val_loss": 0.366027
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.172876,
+              "val_f1_05": 0.744769,
+              "val_loss": 0.365315
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.158785,
+              "val_f1_05": 0.747699,
+              "val_loss": 0.366874
+            }
+          ],
+          "inner_fold": 3,
+          "n_train_epoch_patches": 932,
+          "n_train_valid_patches": 6900,
+          "n_val_valid_patches": 2674,
+          "outer_fold": 3,
+          "seed": 345
+        }
+      },
+      "normalization_computed_from_split": "outer_train",
+      "oof_export": {
+        "inner_oof_counts": {
+          "0": {
+            "oof_patches": 2333,
+            "oof_sampled_rows": 94460
+          },
+          "1": {
+            "oof_patches": 2208,
+            "oof_sampled_rows": 75708
+          },
+          "2": {
+            "oof_patches": 2359,
+            "oof_sampled_rows": 74529
+          },
+          "3": {
+            "oof_patches": 2674,
+            "oof_sampled_rows": 97288
+          }
+        },
+        "n_hard_clutter": 162850,
+        "n_ordinary_bg": 162850,
+        "n_pos": 16285,
+        "n_total_sampled_rows": 341985,
+        "oof_parquet_bytes": 4199517,
+        "oof_parquet_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/m2_oof_dl_spatial_fold3.parquet",
+        "oof_scene_macro_f1": 0.6660071035984074,
+        "sampling_seed": 45,
+        "tau_star": 0.905
+      },
+      "oof_protocol": "single_held_out_inner_model_for_outer_train_vs_4model_prob_mean_for_outer_test_and_ood",
+      "outer_fold": 3,
+      "stat_profile": "fusioka_3band",
+      "zero_in_sample_predictions": true,
+      "zero_outer_test_in_oof": true
+    },
+    "4": {
+      "handoff_export": {
+        "calfire_test_bytes": 79102581,
+        "calfire_test_count": 432,
+        "calfire_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold4_zdl_index.json",
+        "calfire_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/calfire_test_fold4_zdl_f16.parquet",
+        "outer_test_bytes": 108076851,
+        "outer_test_count": 2674,
+        "outer_test_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold4_zdl_index.json",
+        "outer_test_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/outer_test_fold4_zdl_f16.parquet",
+        "outer_test_verify_f1_diff": 0.0001257469152198265,
+        "outer_test_verify_pr_auc_diff": 0.0002785417087344255,
+        "seamlines_bytes": 44280447,
+        "seamlines_count": 1278,
+        "seamlines_index": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold4_zdl_index.json",
+        "seamlines_parquet": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/data/features/m2_handoff/seamlines_fold4_zdl_f16.parquet"
+      },
+      "inner_models": {
+        "0": {
+          "best_epoch": 12,
+          "best_val_f1_05": 0.7984981226533167,
+          "best_val_loss": 0.39547114033405095,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold4_inner0_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 293.29,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.193179,
+              "val_f1_05": 0.764047,
+              "val_loss": 0.391519
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.163145,
+              "val_f1_05": 0.764081,
+              "val_loss": 0.391724
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.197735,
+              "val_f1_05": 0.745473,
+              "val_loss": 0.393371
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.19743,
+              "val_f1_05": 0.737151,
+              "val_loss": 0.394287
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.176701,
+              "val_f1_05": 0.723385,
+              "val_loss": 0.395786
+            }
+          ],
+          "inner_fold": 0,
+          "n_train_epoch_patches": 772,
+          "n_train_valid_patches": 6971,
+          "n_val_valid_patches": 2333,
+          "outer_fold": 4,
+          "seed": 442
+        },
+        "1": {
+          "best_epoch": 38,
+          "best_val_f1_05": 0.8604959303426084,
+          "best_val_loss": 0.40754245178423065,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold4_inner1_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 349.19,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.178638,
+              "val_f1_05": 0.859795,
+              "val_loss": 0.407323
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.176543,
+              "val_f1_05": 0.857062,
+              "val_loss": 0.407765
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.181738,
+              "val_f1_05": 0.860496,
+              "val_loss": 0.407542
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.179478,
+              "val_f1_05": 0.856041,
+              "val_loss": 0.407686
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.166762,
+              "val_f1_05": 0.841808,
+              "val_loss": 0.406843
+            }
+          ],
+          "inner_fold": 1,
+          "n_train_epoch_patches": 1052,
+          "n_train_valid_patches": 7096,
+          "n_val_valid_patches": 2208,
+          "outer_fold": 4,
+          "seed": 443
+        },
+        "2": {
+          "best_epoch": 32,
+          "best_val_f1_05": 0.8386687797147385,
+          "best_val_loss": 0.4027695938491741,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold4_inner2_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 340.29,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.187982,
+              "val_f1_05": 0.820123,
+              "val_loss": 0.398342
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.162835,
+              "val_f1_05": 0.822642,
+              "val_loss": 0.400186
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.189043,
+              "val_f1_05": 0.834319,
+              "val_loss": 0.400388
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.182859,
+              "val_f1_05": 0.813874,
+              "val_loss": 0.402415
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.173324,
+              "val_f1_05": 0.824157,
+              "val_loss": 0.401489
+            }
+          ],
+          "inner_fold": 2,
+          "n_train_epoch_patches": 1000,
+          "n_train_valid_patches": 6945,
+          "n_val_valid_patches": 2359,
+          "outer_fold": 4,
+          "seed": 444
+        },
+        "3": {
+          "best_epoch": 12,
+          "best_val_f1_05": 0.6677927927927928,
+          "best_val_loss": 0.4113845140428135,
+          "checkpoint_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/checkpoints/m2_focal_tversky_fold4_inner3_best.pth",
+          "config_hash": "834683611a2a081d",
+          "elapsed_sec": 328.5,
+          "epochs": 40,
+          "history_tail": [
+            {
+              "epoch": 36,
+              "lr": 8.32e-06,
+              "train_loss": 0.157572,
+              "val_f1_05": 0.628594,
+              "val_loss": 0.427927
+            },
+            {
+              "epoch": 37,
+              "lr": 5.13e-06,
+              "train_loss": 0.192618,
+              "val_f1_05": 0.63197,
+              "val_loss": 0.425518
+            },
+            {
+              "epoch": 38,
+              "lr": 2.84e-06,
+              "train_loss": 0.17541,
+              "val_f1_05": 0.6318,
+              "val_loss": 0.427894
+            },
+            {
+              "epoch": 39,
+              "lr": 1.46e-06,
+              "train_loss": 0.157249,
+              "val_f1_05": 0.631259,
+              "val_loss": 0.426602
+            },
+            {
+              "epoch": 40,
+              "lr": 1e-06,
+              "train_loss": 0.156905,
+              "val_f1_05": 0.619142,
+              "val_loss": 0.432787
+            }
+          ],
+          "inner_fold": 3,
+          "n_train_epoch_patches": 932,
+          "n_train_valid_patches": 6900,
+          "n_val_valid_patches": 2404,
+          "outer_fold": 4,
+          "seed": 445
+        }
+      },
+      "normalization_computed_from_split": "outer_train",
+      "oof_export": {
+        "inner_oof_counts": {
+          "0": {
+            "oof_patches": 2333,
+            "oof_sampled_rows": 92845
+          },
+          "1": {
+            "oof_patches": 2208,
+            "oof_sampled_rows": 76068
+          },
+          "2": {
+            "oof_patches": 2359,
+            "oof_sampled_rows": 75179
+          },
+          "3": {
+            "oof_patches": 2404,
+            "oof_sampled_rows": 98439
+          }
+        },
+        "n_hard_clutter": 163110,
+        "n_ordinary_bg": 163110,
+        "n_pos": 16311,
+        "n_total_sampled_rows": 342531,
+        "oof_parquet_bytes": 4379399,
+        "oof_parquet_path": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/predictions/m2_oof_dl_spatial_fold4.parquet",
+        "oof_scene_macro_f1": 0.6597251349976472,
+        "sampling_seed": 46,
+        "tau_star": 0.82
+      },
+      "oof_protocol": "single_held_out_inner_model_for_outer_train_vs_4model_prob_mean_for_outer_test_and_ood",
+      "outer_fold": 4,
+      "stat_profile": "fusioka_3band",
+      "zero_in_sample_predictions": true,
+      "zero_outer_test_in_oof": true
+    }
+  },
+  "hardware_profile": "gpu_small_crop_fp16",
+  "logs_total_mb": 0.003,
+  "loss_name": "focal_tversky",
+  "metric_contract_version": "v1.0",
+  "model_name": "resnet18_unet_3band",
+  "model_stage": "M2",
+  "outputs_total_mb": 19.635,
+  "seed": 42,
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1"
+}

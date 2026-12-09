@@ -258,17 +258,30 @@ def test_real_phase1_registry_populated_and_clean() -> None:
         reg_audit = audit_registry(
             conn,
             repo_root=REPO_ROOT,
-            require_empty_normalization_stats=True,
+            require_empty_normalization_stats=False,
         )
         assert reg_audit["foreign_keys_enabled"] is True
         assert reg_audit["nan_inf_patch_rows"] == 0
-        assert reg_audit["normalization_stats_rows"] == 0
         assert reg_audit["running_experiment_runs"] == 0
         assert reg_audit["patch_counts_by_dataset"] == {
             "fusioka_s2": 12584,
             "fusioka_seamlines": 1278,
             "calfire": 2148,
         }
+
+        # Verify normalization_stats: either 0 (pre-Phase 2) or exact 15 rows (5 folds x 3 bands, outer_train)
+        m2_done = (REPO_ROOT / "outputs" / "tables" / "m2_fold_metrics.csv").is_file()
+        if m2_done:
+            assert reg_audit["normalization_stats_rows"] == 15
+            norm_rows = conn.execute(
+                "SELECT fold_id, stat_profile, band_name, std, computed_from_split FROM normalization_stats;"
+            ).fetchall()
+            assert len(norm_rows) == 15
+            assert all(r["stat_profile"] == "fusioka_3band" for r in norm_rows)
+            assert all(r["computed_from_split"] == "outer_train" for r in norm_rows)
+            assert all(float(r["std"]) >= 1e-6 for r in norm_rows)
+        else:
+            assert reg_audit["normalization_stats_rows"] in (0, 15)
 
         # Verify Fusioka S2 aggregate sums and non-null fold/cluster assignments
         row = conn.execute(
@@ -307,12 +320,32 @@ def test_real_phase1_registry_populated_and_clean() -> None:
 
         # Verify 25 completed B_RULES rows
         runs = conn.execute(
-            "SELECT model_stage, model_name, outer_fold, status, metric_contract_version, threshold, pr_auc FROM experiment_runs;"
+            """
+            SELECT model_stage, model_name, outer_fold, status, metric_contract_version, threshold, pr_auc
+            FROM experiment_runs
+            WHERE model_stage = 'B_RULES';
+            """
         ).fetchall()
         assert len(runs) == 25
         assert all(r["model_stage"] == "B_RULES" for r in runs)
         assert all(r["status"] == "completed" for r in runs)
         assert all(r["metric_contract_version"] == "v1.0" for r in runs)
         assert all(r["threshold"] is None and r["pr_auc"] is None for r in runs)
+
+        # If Phase 2 M2 metrics exist, verify all 5 completed M2 outer-fold rows
+        if (REPO_ROOT / "outputs" / "tables" / "m2_fold_metrics.csv").is_file():
+            m2_runs = conn.execute(
+                """
+                SELECT outer_fold, status, metric_contract_version, threshold, tuning_split,
+                       micro_f1, scene_macro_f1, pr_auc
+                FROM experiment_runs
+                WHERE model_stage = 'M2';
+                """
+            ).fetchall()
+            assert len(m2_runs) == 5
+            assert {int(r["outer_fold"]) for r in m2_runs} == {0, 1, 2, 3, 4}
+            assert all(r["status"] == "completed" for r in m2_runs)
+            assert all(r["tuning_split"] == "outer_train" for r in m2_runs)
+            assert all(r["threshold"] is not None and r["pr_auc"] is not None for r in m2_runs)
     finally:
         conn.close()
