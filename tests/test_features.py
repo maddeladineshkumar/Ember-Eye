@@ -296,6 +296,45 @@ def test_build_fold_feature_parquets_end_to_end_and_leakage_guards(tmp_path: Pat
     )
     assert m1_audit["rows"] == m4_audit["rows"] == len(oof_df)
 
+    # A verified input signature reuses both tables; a changed Phase 2 OOF input invalidates M4 only.
+    warm_cache = build_fold_feature_parquets(
+        folds=[0],
+        cfg_m4=cfg_tmp,
+        cfg_m1=cfg_m1_tmp,
+        repo_root=tmp_path,
+        num_workers=1,
+        rebuild=False,
+    )
+    assert warm_cache["cache_decisions"]["0"] == {"m1": "reused", "m4": "reused"}
+
+    oof_path = preds_dir / "m2_oof_dl_spatial_fold0.parquet"
+    changed_oof = pd.read_parquet(oof_path)
+    changed_oof.loc[0, "p_dl"] = float(changed_oof.loc[0, "p_dl"]) - 0.01
+    changed_oof.to_parquet(oof_path, index=False)
+    changed_input = build_fold_feature_parquets(
+        folds=[0],
+        cfg_m4=cfg_tmp,
+        cfg_m1=cfg_m1_tmp,
+        repo_root=tmp_path,
+        num_workers=1,
+        rebuild=False,
+    )
+    assert changed_input["cache_decisions"]["0"] == {"m1": "reused", "m4": "rebuilt"}
+
+    feature_manifest_path = feat_dir / "feature_store_manifest.json"
+    feature_manifest = json.loads(feature_manifest_path.read_text(encoding="utf-8"))
+    del feature_manifest["folds"]["0"]["cache_signatures"]["m1"]
+    feature_manifest_path.write_text(json.dumps(feature_manifest), encoding="utf-8")
+    missing_signature = build_fold_feature_parquets(
+        folds=[0],
+        cfg_m4=cfg_tmp,
+        cfg_m1=cfg_m1_tmp,
+        repo_root=tmp_path,
+        num_workers=1,
+        rebuild=False,
+    )
+    assert missing_signature["cache_decisions"]["0"] == {"m1": "rebuilt", "m4": "reused"}
+
     # Corrupt outer_test leakage in m1_train_fold0 -> validator must fail
     bad_df = pd.read_parquet(feat_dir / "m1_train_fold0.parquet")
     test_tile = next(t for t, f in manifest["tile_to_fold"].items() if int(f) == 0)

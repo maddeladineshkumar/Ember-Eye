@@ -9,6 +9,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 import pytest
 import tifffile
 
@@ -27,11 +29,155 @@ from src.models.m2_unet import (
 from src.models.tabular_gbdt import (
     _tune_and_refit_single_fold_model,
     early_stop_after_warmup,
+    OOF_PROVENANCE_METADATA_KEY,
+    OOF_PROVENANCE_SCHEMA_VERSION,
+    read_stage2_oof_provenance,
     raw_early_stop_iter,
     run_phase3_tabular_pipeline,
+    reuse_compatible_oof_prediction_columns,
     select_threshold_oof_weighted,
+    write_stage2_oof_probabilities_atomic,
 )
 from src.utils.config import load_config
+
+
+def test_oof_prediction_reuse_requires_matching_per_column_provenance(tmp_path: Path) -> None:
+    base = pd.DataFrame(
+        {
+            "patch_id": ["p0", "p1"],
+            "tile_id": ["T00AAA", "T00AAA"],
+            "cluster_id": ["c0", "c0"],
+            "outer_fold": np.array([0, 0], dtype=np.int8),
+            "inner_fold": np.array([1, 1], dtype=np.int8),
+            "row": np.array([2, 3], dtype=np.int16),
+            "col": np.array([4, 5], dtype=np.int16),
+            "label": np.array([1, 0], dtype=np.uint8),
+            "stratum": ["fire_pos", "ordinary_background"],
+        }
+    )
+    feature_identity = {
+        "path": "data/features/m1_train_fold0.parquet",
+        "size_bytes": 123,
+        "sha256": "feature-table-digest",
+        "feature_cache_signature": "feature-cache-signature",
+    }
+
+    def provenance(config_hash: str) -> dict[str, object]:
+        return {
+            "model_stage": "M1",
+            "library": "lightgbm",
+            "effective_config_hash": config_hash,
+            "outer_fold": 0,
+            "split_manifest_id": "split-v1",
+            "seed": 42,
+            "training_feature_table_identity": feature_identity,
+        }
+
+    matching = provenance("cfg-current")
+    mismatched = provenance("cfg-old")
+    previous = base.copy()
+    previous["p_m1_lightgbm"] = np.array([0.9, 0.1], dtype=np.float32)
+    previous["p_m1_xgboost"] = np.array([0.8, 0.2], dtype=np.float32)
+    previous_provenance = {
+        "schema_version": OOF_PROVENANCE_SCHEMA_VERSION,
+        "outer_fold": 0,
+        "split_manifest_id": "split-v1",
+        "seed": 42,
+        "columns": {
+            "p_m1_lightgbm": matching,
+            "p_m1_xgboost": mismatched,
+        },
+    }
+    expected = {
+        "p_m1_lightgbm": matching,
+        "p_m1_xgboost": provenance("cfg-current"),
+    }
+
+    merged, status = reuse_compatible_oof_prediction_columns(
+        base,
+        previous,
+        previous_provenance,
+        expected,
+    )
+    assert status["reused"] == ["p_m1_lightgbm"]
+    assert status["rejected"] == {"p_m1_xgboost": "missing_or_mismatched_provenance"}
+    assert "p_m1_lightgbm" in merged
+    assert "p_m1_xgboost" not in merged
+
+    saved_provenance = {
+        **previous_provenance,
+        "columns": {"p_m1_lightgbm": matching},
+    }
+    output_path = tmp_path / "stage2_oof_probs_fold0.parquet"
+    write_stage2_oof_probabilities_atomic(
+        merged,
+        output_path,
+        provenance_payload=saved_provenance,
+    )
+    read_prov, error = read_stage2_oof_provenance(output_path)
+    assert error is None
+    assert read_prov is not None
+    assert read_prov["columns"]["p_m1_lightgbm"] == matching
+    assert pd.read_parquet(output_path)["p_m1_lightgbm"].tolist() == pytest.approx([0.9, 0.1])
+
+
+def test_oof_prediction_with_missing_provenance_is_not_reused() -> None:
+    base = pd.DataFrame(
+        {
+            "patch_id": ["p0"],
+            "tile_id": ["T00AAA"],
+            "cluster_id": ["c0"],
+            "outer_fold": [0],
+            "inner_fold": [1],
+            "row": [2],
+            "col": [4],
+            "label": [1],
+            "stratum": ["fire_pos"],
+        }
+    )
+    previous = base.assign(p_m4_xgboost=np.array([0.95], dtype=np.float32))
+    merged, status = reuse_compatible_oof_prediction_columns(
+        base,
+        previous,
+        None,
+        {"p_m4_xgboost": {"effective_config_hash": "cfg"}},
+    )
+    assert "p_m4_xgboost" not in merged
+    assert status["rejected"] == {"p_m4_xgboost": "missing_or_mismatched_provenance"}
+
+
+def test_unreadable_oof_provenance_is_not_reused(tmp_path: Path) -> None:
+    rows = pd.DataFrame(
+        {
+            "patch_id": ["p0"],
+            "tile_id": ["T00AAA"],
+            "cluster_id": ["c0"],
+            "outer_fold": [0],
+            "inner_fold": [1],
+            "row": [2],
+            "col": [4],
+            "label": [1],
+            "stratum": ["fire_pos"],
+            "p_m4_xgboost": np.array([0.95], dtype=np.float32),
+        }
+    )
+    path = tmp_path / "unreadable_provenance.parquet"
+    table = pa.Table.from_pandas(rows, preserve_index=False)
+    table = table.replace_schema_metadata({OOF_PROVENANCE_METADATA_KEY: b"not-json"})
+    pq.write_table(table, path)
+
+    provenance, error = read_stage2_oof_provenance(path)
+    assert provenance is None
+    assert error is not None
+    base = rows.drop(columns=["p_m4_xgboost"])
+    merged, status = reuse_compatible_oof_prediction_columns(
+        base,
+        rows,
+        provenance,
+        {"p_m4_xgboost": {"effective_config_hash": "cfg-current"}},
+    )
+    assert "p_m4_xgboost" not in merged
+    assert status["rejected"] == {"p_m4_xgboost": "missing_or_mismatched_provenance"}
 
 
 def test_early_stop_after_warmup_prevents_premature_collapse() -> None:

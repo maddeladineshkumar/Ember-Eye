@@ -36,7 +36,13 @@ from src.eval.metrics import (
     TileMetricsAccumulator,
     compute_binary_metrics_from_counts,
 )
-from src.features.build_parquet import validate_feature_parquet
+from src.features.build_parquet import (
+    compute_expected_feature_cache_signatures,
+    compute_feature_source_identities,
+    feature_cache_signature_matches,
+    file_identity,
+    validate_feature_parquet,
+)
 from src.features.swir_physics import (
     M1_FEATURE_NAMES,
     M4_FEATURE_NAMES,
@@ -58,6 +64,184 @@ STAGE_VARIANT_NAMES: dict[tuple[str, str], str] = {
     ("M4", "lightgbm"): "hybrid_unet_20m_lightgbm",
     ("M4", "xgboost"): "hybrid_unet_20m_xgboost",
 }
+
+OOF_PROVENANCE_METADATA_KEY = b"conformalfire.phase3_oof_prediction_provenance"
+OOF_PROVENANCE_SCHEMA_VERSION = "phase3_oof_prediction_columns_v1"
+OOF_ROW_IDENTITY_COLUMNS = (
+    "patch_id",
+    "tile_id",
+    "cluster_id",
+    "outer_fold",
+    "inner_fold",
+    "row",
+    "col",
+    "label",
+    "stratum",
+)
+OOF_PROVENANCE_REQUIRED_FIELDS = (
+    "model_stage",
+    "library",
+    "effective_config_hash",
+    "outer_fold",
+    "split_manifest_id",
+    "seed",
+    "training_feature_table_identity",
+)
+
+
+def prediction_column_provenance_matches(stored: Any, expected: dict[str, Any]) -> bool:
+    """Return true only when all required producer and input identity fields match exactly."""
+    if not isinstance(stored, dict):
+        return False
+    return all(
+        field in stored
+        and field in expected
+        and stored[field] == expected[field]
+        for field in OOF_PROVENANCE_REQUIRED_FIELDS
+    )
+
+
+def read_stage2_oof_provenance(parquet_path: Path) -> tuple[dict[str, Any] | None, str | None]:
+    """Read per-column provenance embedded in the Stage-2 OOF Parquet schema metadata."""
+    try:
+        metadata = pq.read_schema(parquet_path).metadata or {}
+        raw = metadata.get(OOF_PROVENANCE_METADATA_KEY)
+        if raw is None:
+            return None, "Parquet schema has no Phase 3 OOF column provenance metadata"
+        payload = json.loads(raw.decode("utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("columns"), dict):
+            return None, "Phase 3 OOF column provenance metadata has an invalid structure"
+        return payload, None
+    except Exception as exc:
+        return None, f"Cannot read Phase 3 OOF column provenance: {type(exc).__name__}: {exc}"
+
+
+def reuse_compatible_oof_prediction_columns(
+    base_oof_df: pd.DataFrame,
+    previous_oof_df: pd.DataFrame | None,
+    previous_provenance: dict[str, Any] | None,
+    expected_provenance: dict[str, dict[str, Any]],
+    *,
+    recomputed_columns: set[str] | None = None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Carry forward only probability columns with exact provenance and identical row identity."""
+    out = base_oof_df.copy()
+    recomputed = recomputed_columns or set()
+    status: dict[str, Any] = {"reused": [], "rejected": {}}
+    if previous_oof_df is None:
+        return out, status
+
+    prior_probability_columns = [c for c in previous_oof_df.columns if str(c).startswith("p_")]
+    if not prior_probability_columns:
+        return out, status
+    if not set(OOF_ROW_IDENTITY_COLUMNS).issubset(previous_oof_df.columns) or not set(
+        OOF_ROW_IDENTITY_COLUMNS
+    ).issubset(base_oof_df.columns):
+        for column in prior_probability_columns:
+            status["rejected"][str(column)] = "missing_row_identity_columns"
+        return out, status
+
+    prior_rows = previous_oof_df[list(OOF_ROW_IDENTITY_COLUMNS)].reset_index(drop=True)
+    current_rows = base_oof_df[list(OOF_ROW_IDENTITY_COLUMNS)].reset_index(drop=True)
+    if not prior_rows.equals(current_rows):
+        for column in prior_probability_columns:
+            status["rejected"][str(column)] = "row_identity_mismatch"
+        return out, status
+
+    prior_columns_provenance = (
+        previous_provenance.get("columns", {}) if isinstance(previous_provenance, dict) else {}
+    )
+    for column in prior_probability_columns:
+        name = str(column)
+        if name in recomputed:
+            continue
+        expected = expected_provenance.get(name)
+        stored = prior_columns_provenance.get(name) if isinstance(prior_columns_provenance, dict) else None
+        if expected is None:
+            status["rejected"][name] = "current_training_feature_table_unavailable"
+            continue
+        if not prediction_column_provenance_matches(stored, expected):
+            status["rejected"][name] = "missing_or_mismatched_provenance"
+            continue
+        try:
+            values = pd.to_numeric(previous_oof_df[name], errors="raise").to_numpy(dtype=np.float32)
+        except Exception as exc:
+            status["rejected"][name] = f"unreadable_probability_column:{type(exc).__name__}"
+            continue
+        if values.shape != (len(base_oof_df),) or not np.isfinite(values).all() or (values < 0).any() or (values > 1).any():
+            status["rejected"][name] = "invalid_probability_values"
+            continue
+        out[name] = values
+        status["reused"].append(name)
+    return out, status
+
+
+def write_stage2_oof_probabilities_atomic(
+    oof_df: pd.DataFrame,
+    parquet_path: Path,
+    *,
+    provenance_payload: dict[str, Any],
+) -> None:
+    """Atomically save OOF probabilities and their per-column provenance in one Parquet artifact."""
+    probability_columns = {str(c) for c in oof_df.columns if str(c).startswith("p_")}
+    provenance_columns = set(provenance_payload.get("columns", {}))
+    if probability_columns != provenance_columns:
+        raise ValueError(
+            "OOF probability columns and provenance columns differ: "
+            f"data={sorted(probability_columns)} provenance={sorted(provenance_columns)}"
+        )
+    for column in probability_columns:
+        producer = provenance_payload["columns"][column]
+        if not prediction_column_provenance_matches(producer, producer):
+            raise ValueError(f"OOF column {column} lacks required provenance fields")
+        values = pd.to_numeric(oof_df[column], errors="raise").to_numpy(dtype=np.float64)
+        if not np.isfinite(values).all() or (values < 0).any() or (values > 1).any():
+            raise ValueError(f"OOF column {column} contains invalid probabilities")
+
+    parquet_path.parent.mkdir(parents=True, exist_ok=True)
+    temp_path = parquet_path.with_suffix(".parquet.tmp")
+    table = pa.Table.from_pandas(oof_df, preserve_index=False)
+    metadata = dict(table.schema.metadata or {})
+    metadata[OOF_PROVENANCE_METADATA_KEY] = json.dumps(
+        provenance_payload, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+    table = table.replace_schema_metadata(metadata)
+    pq.write_table(table, temp_path, compression="zstd", compression_level=6)
+    os.replace(temp_path, parquet_path)
+
+
+def _training_feature_table_identity(
+    features_dir: Path,
+    parquet_path: Path,
+    *,
+    outer_fold: int,
+    stage: str,
+    repo_root: Path,
+) -> dict[str, Any] | None:
+    if not parquet_path.is_file():
+        return None
+    try:
+        display_path = parquet_path.relative_to(repo_root).as_posix()
+    except ValueError:
+        display_path = parquet_path.name
+    identity = file_identity(parquet_path, display_path=display_path)
+    manifest_path = features_dir / "feature_store_manifest.json"
+    if manifest_path.is_file():
+        try:
+            store_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            signature_entry = (
+                store_manifest.get("folds", {})
+                .get(str(outer_fold), {})
+                .get("cache_signatures", {})
+                .get(stage.lower(), {})
+            )
+            if isinstance(signature_entry, dict):
+                identity["feature_cache_signature"] = signature_entry.get("signature")
+        except (OSError, json.JSONDecodeError, AttributeError, TypeError):
+            identity["feature_cache_signature"] = None
+    else:
+        identity["feature_cache_signature"] = None
+    return identity
 
 
 def early_stop_after_warmup(
@@ -666,6 +850,13 @@ def run_phase3_tabular_pipeline(
         lambda p: str(resolve_repo_path(p, repo_root=repo_root))
     )
     all_records = patch_df.to_dict(orient="records")
+    feature_source_identities = compute_feature_source_identities(
+        patch_index_path=features_dir / "fusioka_patch_index.csv",
+        records=all_records,
+        repo_root=repo_root,
+        tables_dir=tables_dir,
+        split_manifest_path=manifest_path,
+    )
 
     core_indices = (
         int(bands_cfg["fusioka_core_indices"][0]),
@@ -692,6 +883,111 @@ def run_phase3_tabular_pipeline(
         print(line, flush=True)
         log_lines.append(line)
         log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+
+    feature_table_identity_cache: dict[tuple[int, str], dict[str, Any] | None] = {}
+    feature_cache_signature_cache: dict[int, dict[str, dict[str, Any]]] = {}
+
+    def _current_feature_cache_signatures(fold_id: int) -> dict[str, dict[str, Any]]:
+        if fold_id not in feature_cache_signature_cache:
+            outer_train_records = [
+                record
+                for record in all_records
+                if int(record["outer_fold"]) != int(fold_id)
+                and int(record["valid_pixels"]) > 0
+            ]
+            sampling_plan = plan_d03_patch_samples(
+                outer_train_records,
+                seed=seed,
+                outer_fold=int(fold_id),
+                background_ratio_per_pos=bg_ratio,
+                hard_clutter_fraction=hard_frac,
+            )
+            feature_cache_signature_cache[fold_id] = compute_expected_feature_cache_signatures(
+                outer_fold=int(fold_id),
+                cfg_m1=cfg_m1,
+                cfg_m4=cfg_m4,
+                schema=schema,
+                manifest_id=manifest_id,
+                source_data_identity=feature_source_identities["source_data_identity"],
+                split_manifest_identity=feature_source_identities["split_manifest_identity"],
+                sampling_seed=int(sampling_plan["sampling_seed"]),
+                oof_parquet_path=preds_dir / f"m2_oof_dl_spatial_fold{fold_id}.parquet",
+                repo_root=repo_root,
+            )
+        return feature_cache_signature_cache[fold_id]
+
+    def _feature_table_identity_for_fold(fold_id: int, stage: str) -> dict[str, Any] | None:
+        key = (int(fold_id), str(stage))
+        if key not in feature_table_identity_cache:
+            table_path = features_dir / f"{stage.lower()}_train_fold{fold_id}.parquet"
+            identity = _training_feature_table_identity(
+                features_dir,
+                table_path,
+                outer_fold=fold_id,
+                stage=stage,
+                repo_root=repo_root,
+            )
+            if identity is not None:
+                feature_manifest_path = features_dir / "feature_store_manifest.json"
+                if feature_manifest_path.is_file():
+                    try:
+                        feature_manifest = json.loads(
+                            feature_manifest_path.read_text(encoding="utf-8")
+                        )
+                    except (OSError, json.JSONDecodeError) as exc:
+                        raise RuntimeError(
+                            f"Cannot verify the feature-store manifest {feature_manifest_path}; "
+                            "rebuild Phase 3 feature tables before training."
+                        ) from exc
+                    current_signature = _current_feature_cache_signatures(fold_id)[stage.lower()]
+                    saved_fold = feature_manifest.get("folds", {}).get(str(fold_id), {})
+                    signatures = saved_fold.get("cache_signatures", {}) if isinstance(saved_fold, dict) else {}
+                    saved_signature = signatures.get(stage.lower()) if isinstance(signatures, dict) else None
+                    saved_audit = saved_fold.get(stage.lower(), {}) if isinstance(saved_fold, dict) else {}
+                    if not feature_cache_signature_matches(saved_signature, current_signature):
+                        raise RuntimeError(
+                            f"{table_path} has no current {stage} feature-cache signature. "
+                            "Run src.features.build_parquet to rebuild or verify the feature table before Phase 3."
+                        )
+                    if (
+                        not isinstance(saved_audit, dict)
+                        or saved_audit.get("sha256") != identity["sha256"]
+                        or int(saved_audit.get("size_bytes", -1)) != int(identity["size_bytes"])
+                    ):
+                        raise RuntimeError(
+                            f"{table_path} does not match its recorded feature-table identity. "
+                            "Run src.features.build_parquet to rebuild or verify the feature table before Phase 3."
+                        )
+                    identity["feature_cache_signature"] = current_signature["signature"]
+                elif stage == "M4" or (features_dir / f"m4_train_fold{fold_id}.parquet").is_file():
+                    raise RuntimeError(
+                        f"{table_path} is missing a signed feature-store manifest. "
+                        "Run src.features.build_parquet to rebuild or verify the feature table before Phase 3."
+                    )
+                feature_table_identity_cache[key] = identity
+            else:
+                feature_table_identity_cache[key] = None
+        return feature_table_identity_cache[key]
+
+    def _expected_oof_prediction_provenance(fold_id: int) -> dict[str, dict[str, Any]]:
+        expected: dict[str, dict[str, Any]] = {}
+        for stage in ("M1", "M4"):
+            table_identity = _feature_table_identity_for_fold(fold_id, stage)
+            if table_identity is None:
+                continue
+            for lib in ("lightgbm", "xgboost"):
+                column = f"p_{stage.lower()}_{lib}"
+                expected[column] = {
+                    "prediction_column": column,
+                    "model_stage": stage,
+                    "library": lib,
+                    "effective_config_hash": hash_by_stage[stage],
+                    "outer_fold": int(fold_id),
+                    "split_manifest_id": manifest_id,
+                    "seed": seed,
+                    "training_feature_table_identity": table_identity,
+                }
+        return expected
 
     _log(
         f"Starting Phase 3 GBDT pipeline (run_tag={session_tag}, hw={hardware_profile}, "
@@ -865,6 +1161,58 @@ def run_phase3_tabular_pipeline(
 
             oof_pq_chk = preds_dir / f"stage2_oof_probs_fold{f_chk}.parquet"
             can_skip = oof_pq_chk.is_file()
+
+            if can_skip:
+                saved_prov, prov_error = read_stage2_oof_provenance(oof_pq_chk)
+                provenance_problem: str | None = prov_error
+                if saved_prov is not None:
+                    saved_column_names = {
+                        name
+                        for name in pq.read_schema(oof_pq_chk).names
+                        if str(name).startswith("p_")
+                    }
+                    saved_prov_columns = set(saved_prov["columns"])
+                    expected_columns = _expected_oof_prediction_provenance(f_chk)
+                    active_columns = {f"p_{stage.lower()}_{lib}" for stage, lib in active_stage_libs}
+                    if (
+                        saved_prov.get("schema_version") != OOF_PROVENANCE_SCHEMA_VERSION
+                        or saved_prov.get("outer_fold") != f_chk
+                        or saved_prov.get("split_manifest_id") != manifest_id
+                        or saved_prov.get("seed") != seed
+                    ):
+                        provenance_problem = "OOF provenance header does not match the current fold/split/seed"
+                    elif saved_column_names != saved_prov_columns:
+                        provenance_problem = "OOF Parquet columns and provenance entries differ"
+                    elif not active_columns.issubset(saved_column_names):
+                        provenance_problem = "one or more active OOF probability columns are absent"
+                    elif any(
+                        name not in expected_columns
+                        or not prediction_column_provenance_matches(
+                            saved_prov["columns"].get(name), expected_columns.get(name, {})
+                        )
+                        for name in saved_column_names
+                    ):
+                        provenance_problem = "one or more saved OOF columns have stale or incomplete provenance"
+                    else:
+                        row_source_stage = stages_norm[0]
+                        row_source_path = features_dir / f"{row_source_stage.lower()}_train_fold{f_chk}.parquet"
+                        if not row_source_path.is_file():
+                            provenance_problem = f"current training table is missing: {row_source_path}"
+                        else:
+                            saved_rows = pd.read_parquet(
+                                oof_pq_chk, columns=list(OOF_ROW_IDENTITY_COLUMNS)
+                            ).reset_index(drop=True)
+                            current_rows = pd.read_parquet(
+                                row_source_path, columns=list(OOF_ROW_IDENTITY_COLUMNS)
+                            ).reset_index(drop=True)
+                            if not saved_rows.equals(current_rows):
+                                provenance_problem = "OOF rows do not align with the current training feature table"
+                if provenance_problem is not None:
+                    _log(
+                        f"Fold {f_chk} cannot resume saved OOF predictions ({provenance_problem}); "
+                        "the fold will be recomputed and unverified columns will be omitted."
+                    )
+                    can_skip = False
 
             if can_skip:
                 for stage, lib in active_stage_libs:
@@ -1045,6 +1393,7 @@ def run_phase3_tabular_pipeline(
         try:
             # 1. Load & validate fold-isolated training Parquet tables
             train_df_by_stage: dict[str, pd.DataFrame] = {}
+            feature_table_identities: dict[str, dict[str, Any] | None] = {}
             for stage in stages_norm:
                 pq_path = features_dir / f"{stage.lower()}_train_fold{outer_fold}.parquet"
                 if not pq_path.is_file():
@@ -1059,6 +1408,19 @@ def run_phase3_tabular_pipeline(
                     require_source_model_id=(stage == "M4"),
                 )
                 train_df_by_stage[stage] = pd.read_parquet(pq_path)
+                feature_table_identities[stage] = _feature_table_identity_for_fold(outer_fold, stage)
+
+            # M1 and M4 use the same sampled rows and order; refuse a mixed/partial feature store.
+            reference_rows: pd.DataFrame | None = None
+            for stage in stages_norm:
+                rows = train_df_by_stage[stage][list(OOF_ROW_IDENTITY_COLUMNS)].reset_index(drop=True)
+                if reference_rows is None:
+                    reference_rows = rows
+                elif not rows.equals(reference_rows):
+                    raise RuntimeError(
+                        f"M1/M4 training row identities differ on fold {outer_fold}; "
+                        "rebuild the Phase 3 feature tables before training."
+                    )
 
             # 2. Train & inner-OOF-tune each (stage, lib) strictly inside outer_train
             trained_models: dict[tuple[str, str], dict[str, Any]] = {}
@@ -1068,19 +1430,7 @@ def run_phase3_tabular_pipeline(
             for stage in stages_norm:
                 df_tr = train_df_by_stage[stage]
                 if base_oof_df is None:
-                    base_oof_df = df_tr[
-                        [
-                            "patch_id",
-                            "tile_id",
-                            "cluster_id",
-                            "outer_fold",
-                            "inner_fold",
-                            "row",
-                            "col",
-                            "label",
-                            "stratum",
-                        ]
-                    ].copy()
+                    base_oof_df = df_tr[list(OOF_ROW_IDENTITY_COLUMNS)].copy()
                 X_tr = df_tr[cols_by_stage[stage]].to_numpy(dtype=np.float32)
                 y_tr = df_tr["label"].to_numpy(dtype=np.int32)
                 inf_tr = df_tr["inner_fold"].to_numpy(dtype=np.int32)
@@ -1121,27 +1471,116 @@ def run_phase3_tabular_pipeline(
             # Save compact Stage-2 inner-OOF probabilities for Phase 5 M5a calibration
             assert base_oof_df is not None
             oof_prob_pq = preds_dir / f"stage2_oof_probs_fold{outer_fold}.parquet"
+            for stage in ("M1", "M4"):
+                feature_table_identities.setdefault(
+                    stage, _feature_table_identity_for_fold(outer_fold, stage)
+                )
+            expected_prediction_provenance: dict[str, dict[str, Any]] = {}
+            for stage in ("M1", "M4"):
+                table_identity = feature_table_identities.get(stage)
+                if table_identity is None:
+                    continue
+                for lib in ("lightgbm", "xgboost"):
+                    column = f"p_{stage.lower()}_{lib}"
+                    expected_prediction_provenance[column] = {
+                        "prediction_column": column,
+                        "model_stage": stage,
+                        "library": lib,
+                        "effective_config_hash": hash_by_stage[stage],
+                        "outer_fold": int(outer_fold),
+                        "split_manifest_id": manifest_id,
+                        "seed": seed,
+                        "training_feature_table_identity": table_identity,
+                    }
+
+            previous_oof_df: pd.DataFrame | None = None
+            previous_oof_provenance: dict[str, Any] | None = None
+            previous_provenance_error: str | None = None
             if resume and oof_prob_pq.is_file():
+                previous_oof_provenance, previous_provenance_error = read_stage2_oof_provenance(
+                    oof_prob_pq
+                )
                 try:
-                    prev_oof_df = pd.read_parquet(oof_prob_pq)
-                    if len(prev_oof_df) == len(base_oof_df) and prev_oof_df["patch_id"].astype(str).equals(
-                        base_oof_df["patch_id"].astype(str)
-                    ):
-                        for prev_col in prev_oof_df.columns:
-                            if prev_col.startswith("p_") and prev_col not in oof_probs_cols:
-                                base_oof_df[prev_col] = prev_oof_df[prev_col].to_numpy(dtype=np.float32)
-                except Exception:
-                    pass
+                    previous_oof_df = pd.read_parquet(oof_prob_pq)
+                except Exception as exc:
+                    _log(
+                        f"Could not read prior OOF Parquet {oof_prob_pq}; its predictions are omitted "
+                        f"and recomputed active columns will be saved ({type(exc).__name__}: {exc})."
+                    )
+
+            if previous_oof_provenance is not None and (
+                previous_oof_provenance.get("schema_version") != OOF_PROVENANCE_SCHEMA_VERSION
+                or previous_oof_provenance.get("outer_fold") != outer_fold
+                or previous_oof_provenance.get("split_manifest_id") != manifest_id
+                or previous_oof_provenance.get("seed") != seed
+            ):
+                previous_provenance_error = "prior OOF provenance header does not match current fold/split/seed"
+                previous_oof_provenance = None
+            if previous_provenance_error is not None and previous_oof_df is not None:
+                _log(
+                    f"Prior OOF columns in {oof_prob_pq} are unverified ({previous_provenance_error}); "
+                    "they will not be reused."
+                )
+
+            base_oof_df, reuse_status = reuse_compatible_oof_prediction_columns(
+                base_oof_df,
+                previous_oof_df,
+                previous_oof_provenance,
+                expected_prediction_provenance,
+                recomputed_columns=set(oof_probs_cols),
+            )
+            if reuse_status["reused"] or reuse_status["rejected"]:
+                _log(
+                    f"Fold {outer_fold} Phase 3 OOF column reuse: reused={reuse_status['reused']}; "
+                    f"rejected={reuse_status['rejected']}; recomputed={sorted(oof_probs_cols)}."
+                )
             for cname, arr in oof_probs_cols.items():
                 base_oof_df[cname] = arr
-            tmp_oof_pq = oof_prob_pq.with_suffix(".parquet.tmp")
-            pq.write_table(
-                pa.Table.from_pandas(base_oof_df, preserve_index=False),
-                tmp_oof_pq,
-                compression="zstd",
-                compression_level=6,
+
+            column_provenance: dict[str, dict[str, Any]] = {}
+            reused_names = set(reuse_status["reused"])
+            prior_columns_provenance = (
+                previous_oof_provenance.get("columns", {})
+                if isinstance(previous_oof_provenance, dict)
+                else {}
             )
-            os.replace(tmp_oof_pq, oof_prob_pq)
+            for column in (c for c in base_oof_df.columns if str(c).startswith("p_")):
+                name = str(column)
+                if name in oof_probs_cols:
+                    expected = expected_prediction_provenance.get(name)
+                    if expected is None:
+                        raise RuntimeError(
+                            f"Cannot record provenance for {name}: training feature table identity is unavailable"
+                        )
+                    stage = str(expected["model_stage"])
+                    lib = str(expected["library"])
+                    column_provenance[name] = {
+                        **expected,
+                        "run_id": fold_run_ids[(stage, lib)],
+                        "generated_at": utc_now_iso(),
+                    }
+                elif name in reused_names:
+                    column_provenance[name] = dict(prior_columns_provenance[name])
+
+            oof_prediction_provenance = {
+                "schema_version": OOF_PROVENANCE_SCHEMA_VERSION,
+                "outer_fold": int(outer_fold),
+                "split_manifest_id": manifest_id,
+                "seed": seed,
+                "columns": column_provenance,
+                "written_at": utc_now_iso(),
+            }
+            write_stage2_oof_probabilities_atomic(
+                base_oof_df,
+                oof_prob_pq,
+                provenance_payload=oof_prediction_provenance,
+            )
+            oof_prediction_provenance["artifact_identity"] = file_identity(
+                oof_prob_pq,
+                display_path=oof_prob_pq.relative_to(repo_root).as_posix()
+                if oof_prob_pq.is_relative_to(repo_root)
+                else oof_prob_pq.name,
+            )
             del base_oof_df, oof_probs_cols
             gc.collect()
 
@@ -1457,6 +1896,7 @@ def run_phase3_tabular_pipeline(
                     "uses the 4-model M2 ensemble logits from data/features/m2_handoff/outer_test_fold*_zdl_f16.parquet."
                 ),
                 "stage2_oof_probs_parquet": str(oof_prob_pq),
+                "stage2_oof_prediction_provenance": oof_prediction_provenance,
                 "models": merged_fold_models,
             }
             _write_json_atomic(

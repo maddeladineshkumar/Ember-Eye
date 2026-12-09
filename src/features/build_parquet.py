@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import hashlib
 import json
 import os
+import warnings
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Any, Sequence
@@ -53,6 +56,208 @@ METADATA_COLS_M1: tuple[str, ...] = (
     "label",
     "stratum",
 )
+
+FEATURE_SCHEMA_VERSION = "native_20m_fusioka_dl_ml_v1"
+FEATURE_CACHE_SIGNATURE_VERSION = "phase3_feature_cache_v1"
+SOURCE_IDENTITY_METHOD = "patch_index_sha256_plus_raw_path_size_mtime_ns_inventory_v1"
+SOURCE_IDENTITY_LIMITATION = (
+    "Raw files are identified by a SHA-256 of the patch index plus a sorted inventory of each "
+    "referenced image/mask path, byte size, and nanosecond mtime. This is practical for the "
+    "12,584-patch source, but a content edit that preserves both size and mtime can evade the "
+    "stat inventory; rerun the Phase 1 full-content checksum audit after suspected source edits."
+)
+
+
+def sha256_file(path: Path) -> str:
+    """Return a streaming SHA-256 digest for a file."""
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def file_identity(path: Path, *, display_path: str | None = None) -> dict[str, Any]:
+    """Return an exact file identity suitable for provenance and cache integrity checks."""
+    stat = path.stat()
+    return {
+        "path": display_path or path.name,
+        "size_bytes": int(stat.st_size),
+        "sha256": sha256_file(path),
+    }
+
+
+def _canonical_sha256(payload: Any) -> str:
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def feature_cache_signature_matches(stored: Any, expected: dict[str, Any]) -> bool:
+    """Check the versioned input signature; table integrity and data audits are separate."""
+    return bool(
+        isinstance(stored, dict)
+        and stored.get("signature_version") == FEATURE_CACHE_SIGNATURE_VERSION
+        and stored.get("signature")
+        and stored.get("signature") == expected.get("signature")
+    )
+
+
+def _feature_cache_signature(inputs: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "signature_version": FEATURE_CACHE_SIGNATURE_VERSION,
+        "signature": _canonical_sha256(inputs),
+        "inputs": inputs,
+    }
+
+
+def _phase1_fusioka_aggregate_sha256(tables_dir: Path) -> str | None:
+    """Return the already-recorded Phase 1 full-content aggregate, when available."""
+    manifest_csv = tables_dir / "dataset_manifest.csv"
+    if not manifest_csv.is_file():
+        return None
+    with manifest_csv.open("r", encoding="utf-8", newline="") as handle:
+        for row in csv.DictReader(handle):
+            if row.get("dataset_id") == "fusioka_s2":
+                value = row.get("aggregate_sha256")
+                return str(value) if value else None
+    return None
+
+
+def _source_data_identity(
+    *,
+    patch_index_path: Path,
+    records: Sequence[dict[str, Any]],
+    repo_root: Path,
+    phase1_aggregate_sha256: str | None,
+) -> dict[str, Any]:
+    """Identify patch index and raw inputs without rereading multi-GB TIFF contents.
+
+    The Phase 1 aggregate SHA records a full-content audit. The per-file stat inventory detects
+    ordinary post-ingestion changes while keeping cache checks to metadata reads rather than a
+    second full read of the source corpus.
+    """
+    try:
+        patch_index_display = patch_index_path.relative_to(repo_root).as_posix()
+    except ValueError:
+        patch_index_display = patch_index_path.name
+    patch_index_identity = file_identity(patch_index_path, display_path=patch_index_display)
+
+    inventory: dict[str, tuple[int, int]] = {}
+    repo_resolved = repo_root.resolve()
+    for record in records:
+        for path_key in ("img_abs_path", "ann_abs_path"):
+            raw_path = Path(str(record[path_key])).resolve()
+            stat = raw_path.stat()
+            try:
+                display_path = raw_path.relative_to(repo_resolved).as_posix()
+            except ValueError:
+                display_path = raw_path.as_posix()
+            inventory[display_path] = (int(stat.st_size), int(stat.st_mtime_ns))
+    inventory_rows = [
+        {"path": name, "size_bytes": size, "mtime_ns": mtime_ns}
+        for name, (size, mtime_ns) in sorted(inventory.items())
+    ]
+    return {
+        "method": SOURCE_IDENTITY_METHOD,
+        "patch_index": patch_index_identity,
+        "phase1_aggregate_sha256": phase1_aggregate_sha256,
+        "raw_file_count": len(inventory_rows),
+        "raw_inventory_sha256": _canonical_sha256(inventory_rows),
+        "limitations": SOURCE_IDENTITY_LIMITATION,
+    }
+
+
+def compute_feature_source_identities(
+    *,
+    patch_index_path: Path,
+    records: Sequence[dict[str, Any]],
+    repo_root: Path,
+    tables_dir: Path,
+    split_manifest_path: Path,
+) -> dict[str, dict[str, Any]]:
+    """Compute the shared split-manifest and source-data identities used by Phase 3 caches."""
+    try:
+        split_path_display = split_manifest_path.relative_to(repo_root).as_posix()
+    except ValueError:
+        split_path_display = split_manifest_path.name
+    return {
+        "source_data_identity": _source_data_identity(
+            patch_index_path=patch_index_path,
+            records=records,
+            repo_root=repo_root,
+            phase1_aggregate_sha256=_phase1_fusioka_aggregate_sha256(tables_dir),
+        ),
+        "split_manifest_identity": file_identity(
+            split_manifest_path,
+            display_path=split_path_display,
+        ),
+    }
+
+
+def compute_expected_feature_cache_signatures(
+    *,
+    outer_fold: int,
+    cfg_m1: dict[str, Any],
+    cfg_m4: dict[str, Any],
+    schema: dict[str, Any],
+    manifest_id: str,
+    source_data_identity: dict[str, Any],
+    split_manifest_identity: dict[str, Any],
+    sampling_seed: int,
+    oof_parquet_path: Path,
+    repo_root: Path,
+) -> dict[str, dict[str, Any]]:
+    """Compute current M1/M4 signatures from the exact inputs used by the feature builder."""
+    feature_cfg = cfg_m4["features"]
+    bands_cfg = cfg_m4["bands"]
+    seed = int(cfg_m4["project"]["seed"])
+    oof_identity = file_identity(
+        oof_parquet_path,
+        display_path=oof_parquet_path.relative_to(repo_root).as_posix()
+        if oof_parquet_path.is_relative_to(repo_root)
+        else oof_parquet_path.name,
+    )
+    schema_identity = {
+        "version": FEATURE_SCHEMA_VERSION,
+        "M1": list(schema["M1"]),
+        "M4": list(schema["M4"]),
+        "groups": {
+            "dl_spatial": list(schema["dl_spatial"]),
+            "swir_physics": list(schema["swir_physics"]),
+            "local_contrast_texture": list(schema["local_contrast_texture"]),
+        },
+    }
+    common_inputs = {
+        "outer_fold": int(outer_fold),
+        "split_manifest_id": str(manifest_id),
+        "split_manifest_identity": split_manifest_identity,
+        "effective_feature_configuration": {
+            "bands": bands_cfg,
+            "m4_features": feature_cfg,
+            "m1_grid": cfg_m1.get("grid", {}),
+            "m1_feature_schema_source": cfg_m1.get("feature_schema_source"),
+        },
+        "effective_sampling_configuration": {
+            "m1": cfg_m1.get("sampling", {}),
+            "m4": cfg_m4["sampling"],
+            "seed": seed,
+            "fold_sampling_seed": int(sampling_seed),
+        },
+        "feature_schema": schema_identity,
+        "source_data_identity": source_data_identity,
+    }
+    return {
+        "m1": _feature_cache_signature(
+            {**common_inputs, "table_stage": "M1", "phase2_oof_input_identity": None}
+        ),
+        "m4": _feature_cache_signature(
+            {
+                **common_inputs,
+                "table_stage": "M4",
+                "phase2_oof_input_identity": oof_identity,
+            }
+        ),
+    }
 
 
 def _extract_worker_chunk(
@@ -219,6 +424,7 @@ def validate_feature_parquet(
         "path": str(parquet_path),
         "rows": int(len(df)),
         "size_bytes": int(parquet_path.stat().st_size),
+        "sha256": sha256_file(parquet_path),
         "n_pos": int((df["label"] == 1).sum()),
         "n_hard_clutter": int((df["stratum"] == "hard_swir_clutter").sum()),
         "n_ordinary_bg": int((df["stratum"] == "ordinary_background").sum()),
@@ -318,10 +524,31 @@ def build_fold_feature_parquets(
     if manifest_out_path.is_file() and not rebuild:
         try:
             existing_manifest = json.loads(manifest_out_path.read_text(encoding="utf-8"))
-            if existing_manifest.get("split_manifest_id") == manifest_id:
+            if (
+                isinstance(existing_manifest, dict)
+                and existing_manifest.get("split_manifest_id") == manifest_id
+                and isinstance(existing_manifest.get("folds"), dict)
+            ):
                 fold_summaries = dict(existing_manifest.get("folds", {}))
-        except Exception:
+        except (OSError, json.JSONDecodeError, TypeError, ValueError, AttributeError) as exc:
+            warnings.warn(
+                f"Cannot read existing feature-store manifest {manifest_out_path}: {exc}. "
+                "Existing Parquet tables will be treated as unverified and rebuilt.",
+                RuntimeWarning,
+                stacklevel=2,
+            )
             fold_summaries = {}
+
+    input_identities = compute_feature_source_identities(
+        patch_index_path=features_dir / "fusioka_patch_index.csv",
+        records=all_records,
+        repo_root=repo_root,
+        tables_dir=tables_dir,
+        split_manifest_path=manifest_path,
+    )
+    source_identity = input_identities["source_data_identity"]
+    split_manifest_identity = input_identities["split_manifest_identity"]
+    cache_decisions: dict[str, dict[str, str]] = {}
 
     for outer_fold in target_folds:
         m1_pq = features_dir / f"m1_train_fold{outer_fold}.parquet"
@@ -352,36 +579,126 @@ def build_fold_feature_parquets(
         ht_w_hard = float(n_hard_avail / n_hard_samp) if n_hard_samp > 0 else 1.0
         ht_w_ord = float(n_ord_avail / n_ord_samp) if n_ord_samp > 0 else 1.0
 
-        if not rebuild and m1_pq.is_file() and m4_pq.is_file() and str(outer_fold) in fold_summaries:
-            m1_audit = validate_feature_parquet(
-                m1_pq,
-                expected_features=m1_cols,
-                outer_fold=outer_fold,
-                manifest=manifest,
-                require_source_model_id=False,
-            )
-            m4_audit = validate_feature_parquet(
-                m4_pq,
-                expected_features=m4_cols,
-                outer_fold=outer_fold,
-                manifest=manifest,
-                require_source_model_id=True,
-            )
+        cache_signatures = compute_expected_feature_cache_signatures(
+            outer_fold=outer_fold,
+            cfg_m1=cfg_m1,
+            cfg_m4=cfg_m4,
+            schema=schema,
+            manifest_id=manifest_id,
+            source_data_identity=source_identity,
+            split_manifest_identity=split_manifest_identity,
+            sampling_seed=int(d03_plan["sampling_seed"]),
+            oof_parquet_path=oof_pq,
+            repo_root=repo_root,
+        )
+        old_fold_summary = fold_summaries.get(str(outer_fold), {})
+        if not isinstance(old_fold_summary, dict):
+            old_fold_summary = {}
+        cached_audits: dict[str, dict[str, Any] | None] = {"m1": None, "m4": None}
+        cache_ok = {"m1": False, "m4": False}
+
+        def _check_cached_table(
+            stage_key: str,
+            parquet_path: Path,
+            expected_features: Sequence[str],
+            *,
+            require_source_model_id: bool,
+            expected_rows: int,
+        ) -> None:
+            if rebuild:
+                return
+            if not parquet_path.is_file():
+                return
+            stored_signatures = old_fold_summary.get("cache_signatures", {})
+            stored_sig = stored_signatures.get(stage_key) if isinstance(stored_signatures, dict) else None
+            if not feature_cache_signature_matches(stored_sig, cache_signatures[stage_key]):
+                warnings.warn(
+                    f"Treating {parquet_path} as an unverified/stale cache: its {stage_key.upper()} "
+                    "input signature is absent or differs from current inputs; rebuilding it.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                return
+            try:
+                audit = validate_feature_parquet(
+                    parquet_path,
+                    expected_features=expected_features,
+                    outer_fold=outer_fold,
+                    manifest=manifest,
+                    require_source_model_id=require_source_model_id,
+                )
+            except Exception as exc:
+                warnings.warn(
+                    f"Cached table {parquet_path} failed its structural/data audit ({exc}); rebuilding it.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                return
+
+            stored_audit = old_fold_summary.get(stage_key, {})
+            stored_sha = stored_audit.get("sha256") if isinstance(stored_audit, dict) else None
             if (
-                m1_audit["rows"] == m4_audit["rows"]
-                and m1_audit["n_pos"] == n_pos_avail
-                and m1_audit["n_hard_clutter"] == n_hard_samp
-                and m1_audit["n_ordinary_bg"] == n_ord_samp
-                and m4_audit["n_pos"] == n_pos_avail
-                and m4_audit["n_hard_clutter"] == n_hard_samp
-                and m4_audit["n_ordinary_bg"] == n_ord_samp
+                not stored_sha
+                or str(stored_sha) != str(audit["sha256"])
+                or int(stored_audit.get("size_bytes", -1)) != int(audit["size_bytes"])
             ):
-                fold_summaries[str(outer_fold)] = {
-                    **fold_summaries[str(outer_fold)],
-                    "m1": m1_audit,
-                    "m4": m4_audit,
-                }
-                continue
+                warnings.warn(
+                    f"Cached table {parquet_path} does not match the recorded output identity; rebuilding it.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                return
+            if (
+                int(audit["rows"]) != int(expected_rows)
+                or int(audit["n_pos"]) != n_pos_avail
+                or int(audit["n_hard_clutter"]) != n_hard_samp
+                or int(audit["n_ordinary_bg"]) != n_ord_samp
+            ):
+                warnings.warn(
+                    f"Cached table {parquet_path} has row/stratum counts inconsistent with the current "
+                    "sampling plan; rebuilding it.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                return
+            cached_audits[stage_key] = audit
+            cache_ok[stage_key] = True
+
+        expected_rows = n_pos_avail + n_hard_samp + n_ord_samp
+        _check_cached_table(
+            "m1", m1_pq, m1_cols, require_source_model_id=False, expected_rows=expected_rows
+        )
+        _check_cached_table(
+            "m4", m4_pq, m4_cols, require_source_model_id=True, expected_rows=expected_rows
+        )
+
+        if cache_ok["m1"] and cache_ok["m4"]:
+            m1_ids = pd.read_parquet(m1_pq, columns=list(METADATA_COLS_M1))
+            m4_ids = pd.read_parquet(m4_pq, columns=list(METADATA_COLS_M1))
+            if not m1_ids.equals(m4_ids):
+                warnings.warn(
+                    f"M1/M4 cached row identities differ on fold {outer_fold}; rebuilding both tables.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                cache_ok = {"m1": False, "m4": False}
+                cached_audits = {"m1": None, "m4": None}
+
+        cache_decisions[str(outer_fold)] = {
+            "m1": "reused" if cache_ok["m1"] else "rebuilt",
+            "m4": "reused" if cache_ok["m4"] else "rebuilt",
+        }
+        if cache_ok["m1"] and cache_ok["m4"]:
+            fold_summaries[str(outer_fold)] = {
+                **old_fold_summary,
+                "outer_fold": outer_fold,
+                "sampling_seed": int(d03_plan["sampling_seed"]),
+                "cache_signatures": cache_signatures,
+                "m1": cached_audits["m1"],
+                "m4": cached_audits["m4"],
+                "verified_at": utc_now_iso(),
+            }
+            continue
 
         oof_df = pd.read_parquet(oof_pq).reset_index(drop=True)
         if not (oof_df["outer_fold"].astype(int) == outer_fold).all():
@@ -483,23 +800,65 @@ def build_fold_feature_parquets(
         m4_df = pd.DataFrame(m4_data, columns=list(METADATA_COLS_M4) + list(m4_cols))
         m1_df = m4_df[list(METADATA_COLS_M1) + list(m1_cols)].copy()
 
-        _write_parquet_atomic(m1_df, m1_pq)
-        _write_parquet_atomic(m4_df, m4_pq)
+        for stage_key, parquet_path, frame in (
+            ("m1", m1_pq, m1_df),
+            ("m4", m4_pq, m4_df),
+        ):
+            if not cache_ok[stage_key]:
+                continue
+            try:
+                cached_ids = pd.read_parquet(parquet_path, columns=list(METADATA_COLS_M1))
+                expected_ids = frame[list(METADATA_COLS_M1)].reset_index(drop=True)
+                if not cached_ids.reset_index(drop=True).equals(expected_ids):
+                    warnings.warn(
+                        f"Cached {stage_key.upper()} rows do not align with the current Phase 2/patch "
+                        f"index on fold {outer_fold}; rebuilding that table.",
+                        RuntimeWarning,
+                        stacklevel=2,
+                    )
+                    cache_ok[stage_key] = False
+                    cached_audits[stage_key] = None
+            except Exception as exc:
+                warnings.warn(
+                    f"Cannot verify cached {stage_key.upper()} row alignment on fold {outer_fold} "
+                    f"({exc}); rebuilding that table.",
+                    RuntimeWarning,
+                    stacklevel=2,
+                )
+                cache_ok[stage_key] = False
+                cached_audits[stage_key] = None
 
-        m1_audit = validate_feature_parquet(
+        if not cache_ok["m1"]:
+            _write_parquet_atomic(m1_df, m1_pq)
+        if not cache_ok["m4"]:
+            _write_parquet_atomic(m4_df, m4_pq)
+
+        m1_audit = cached_audits["m1"] or validate_feature_parquet(
             m1_pq,
             expected_features=m1_cols,
             outer_fold=outer_fold,
             manifest=manifest,
             require_source_model_id=False,
         )
-        m4_audit = validate_feature_parquet(
+        m4_audit = cached_audits["m4"] or validate_feature_parquet(
             m4_pq,
             expected_features=m4_cols,
             outer_fold=outer_fold,
             manifest=manifest,
             require_source_model_id=True,
         )
+        if m1_audit["rows"] != m4_audit["rows"]:
+            raise RuntimeError(f"M1/M4 row count mismatch after fold {outer_fold} feature build")
+        if int(m1_audit["rows"]) != expected_rows:
+            raise RuntimeError(
+                f"Fold {outer_fold} feature row count {m1_audit['rows']} does not match "
+                f"the current D-03 sample plan ({expected_rows})"
+            )
+
+        cache_decisions[str(outer_fold)] = {
+            "m1": "reused" if cache_ok["m1"] else "rebuilt",
+            "m4": "reused" if cache_ok["m4"] else "rebuilt",
+        }
 
         fold_summaries[str(outer_fold)] = {
             "outer_fold": outer_fold,
@@ -519,6 +878,7 @@ def build_fold_feature_parquets(
             },
             "m1": m1_audit,
             "m4": m4_audit,
+            "cache_signatures": cache_signatures,
             "verified_at": utc_now_iso(),
         }
 
@@ -532,6 +892,10 @@ def build_fold_feature_parquets(
         )
 
     payload = {
+        "cache_signature_version": FEATURE_CACHE_SIGNATURE_VERSION,
+        "feature_schema_version": FEATURE_SCHEMA_VERSION,
+        "source_identity_method": SOURCE_IDENTITY_METHOD,
+        "source_identity_limitations": SOURCE_IDENTITY_LIMITATION,
         "split_manifest_id": manifest_id,
         "seed": seed,
         "grid_mode": str(feat_cfg["grid_mode"]),
@@ -544,6 +908,7 @@ def build_fold_feature_parquets(
         },
         "total_features_dir_mb": total_features_mb,
         "folds": fold_summaries,
+        "cache_decisions": cache_decisions,
         "updated_at": utc_now_iso(),
     }
     tmp_manifest_out = manifest_out_path.with_suffix(".json.tmp")
