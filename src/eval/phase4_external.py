@@ -310,38 +310,133 @@ def _build_m1_m4_feature_matrix(
     return mat
 
 
-def _compute_exact_pr_auc(y_true_u8: np.ndarray, y_score_f32: np.ndarray) -> float | None:
-    n_pos = int(np.count_nonzero(y_true_u8))
-    if n_pos == 0 or n_pos == y_true_u8.size:
+def _ap_from_positive_scores_and_fp_hist(
+    pos_scores: np.ndarray,
+    fp_hist: np.ndarray,
+    u_pos: np.ndarray,
+    pos_counts: np.ndarray,
+    n_pos: int,
+) -> float:
+    """Compute exact scikit-learn-equivalent AP from ascending unique positive scores and fp histogram."""
+    del pos_scores, u_pos  # all needed statistics are in pos_counts & fp_hist
+    tps_desc = np.cumsum(pos_counts[::-1], dtype=np.float64)
+    fps_desc = np.cumsum(fp_hist[1:][::-1], dtype=np.float64)
+    recall = tps_desc / float(n_pos)
+    precision = tps_desc / (tps_desc + fps_desc)
+    recall_prev = np.r_[0.0, recall[:-1]]
+    return float(np.sum((recall - recall_prev) * precision))
+
+
+def _compute_exact_pr_auc(
+    y_true_u8: np.ndarray,
+    y_score_f32: np.ndarray,
+    *,
+    chunk_elems: int = 4_000_000,
+) -> float | None:
+    """Compute exact average precision using bounded-RAM chunked histogramming (0 VRAM)."""
+    y_arr = np.asarray(y_true_u8)
+    p_arr = np.asarray(y_score_f32)
+    if y_arr.shape != p_arr.shape:
+        y_arr = y_arr.ravel()
+        p_arr = p_arr.ravel()
+    if y_arr.size != p_arr.size:
+        raise ValueError(f"Label/score length mismatch: {y_arr.size} vs {p_arr.size}")
+    if p_arr.dtype == np.float16:
+        p_arr = p_arr.astype(np.float32)
+
+    n_total = int(y_arr.size)
+    if n_total == 0:
         return None
-    if torch.cuda.is_available() and y_score_f32.size >= 1_000_000:
-        dev = torch.device("cuda")
-        try:
-            with torch.no_grad():
-                p_t = torch.from_numpy(np.ascontiguousarray(y_score_f32, dtype=np.float32)).to(dev)
-                y_t = torch.from_numpy(np.ascontiguousarray(y_true_u8, dtype=np.uint8)).to(dev)
-                p_sorted, idx = torch.sort(p_t, descending=True, stable=False)
-                del p_t
-                y_sorted = y_t[idx].to(torch.int32)
-                del y_t, idx
-                tps = torch.cumsum(y_sorted, dim=0, dtype=torch.int64)
-                del y_sorted
-                distinct = torch.nonzero(p_sorted[1:] != p_sorted[:-1], as_tuple=False).squeeze(1)
-                last = torch.tensor([p_sorted.numel() - 1], device=dev, dtype=torch.int64)
-                ends = torch.cat([distinct, last])
-                del p_sorted, distinct, last
-                tps_end = tps[ends].cpu().numpy().astype(np.float64)
-                counts_end = (ends + 1).cpu().numpy().astype(np.float64)
-                del tps, ends
-            recall = tps_end / float(n_pos)
-            precision = tps_end / counts_end
-            recall_prev = np.r_[0.0, recall[:-1]]
-            return float(np.sum((recall - recall_prev) * precision))
-        except torch.cuda.OutOfMemoryError:
-            torch.cuda.empty_cache()
-        finally:
-            torch.cuda.empty_cache()
-    return float(average_precision_score(y_true_u8, y_score_f32))
+
+    pos_chunks: list[np.ndarray] = []
+    n_pos = 0
+    step = max(1, int(chunk_elems))
+    for start in range(0, n_total, step):
+        end = min(start + step, n_total)
+        pos_mask = y_arr[start:end] != 0
+        cnt = int(np.count_nonzero(pos_mask))
+        if cnt > 0:
+            n_pos += cnt
+            pos_chunks.append(np.array(p_arr[start:end][pos_mask], copy=False))
+
+    if n_pos == 0 or n_pos == n_total:
+        return None
+
+    pos_scores = np.concatenate(pos_chunks) if len(pos_chunks) > 1 else pos_chunks[0]
+    del pos_chunks
+    u_pos, pos_counts = np.unique(pos_scores, return_counts=True)
+    fp_hist = np.zeros(u_pos.size + 1, dtype=np.int64)
+    for start in range(0, n_total, step):
+        end = min(start + step, n_total)
+        neg_mask = y_arr[start:end] == 0
+        if np.any(neg_mask):
+            p_neg = p_arr[start:end][neg_mask]
+            bins = np.searchsorted(u_pos, p_neg, side="right")
+            fp_hist += np.bincount(bins, minlength=u_pos.size + 1)
+
+    return _ap_from_positive_scores_and_fp_hist(pos_scores, fp_hist, u_pos, pos_counts, n_pos)
+
+
+def compute_exact_pr_auc_from_files(
+    y_path: str | Path,
+    p_path: str | Path,
+    *,
+    y_dtype: Any = np.uint8,
+    p_dtype: Any = np.float32,
+    chunk_elems: int = 4_000_000,
+) -> float | None:
+    """Stream labels and scores from flat binary files to compute exact PR-AUC in <100 MB RAM."""
+    y_file = Path(y_path)
+    p_file = Path(p_path)
+    y_item = np.dtype(y_dtype).itemsize
+    p_item = np.dtype(p_dtype).itemsize
+    y_bytes = y_file.stat().st_size
+    p_bytes = p_file.stat().st_size
+    if y_bytes % y_item != 0 or p_bytes % p_item != 0:
+        raise ValueError(f"Unaligned binary sizes: y={y_bytes}, p={p_bytes}")
+    n_total = y_bytes // y_item
+    if p_bytes // p_item != n_total:
+        raise ValueError(f"Element count mismatch between {y_file} ({n_total}) and {p_file} ({p_bytes // p_item})")
+    if n_total == 0:
+        return None
+
+    step = max(1, int(chunk_elems))
+    pos_chunks: list[np.ndarray] = []
+    n_pos = 0
+    with y_file.open("rb") as fy, p_file.open("rb") as fp:
+        remaining = n_total
+        while remaining > 0:
+            take = min(step, remaining)
+            yc = np.fromfile(fy, dtype=y_dtype, count=take)
+            pc = np.fromfile(fp, dtype=p_dtype, count=take)
+            pos_mask = yc != 0
+            cnt = int(np.count_nonzero(pos_mask))
+            if cnt > 0:
+                n_pos += cnt
+                pos_chunks.append(np.array(pc[pos_mask], copy=True))
+            remaining -= take
+
+    if n_pos == 0 or n_pos == n_total:
+        return None
+
+    pos_scores = np.concatenate(pos_chunks) if len(pos_chunks) > 1 else pos_chunks[0]
+    del pos_chunks
+    u_pos, pos_counts = np.unique(pos_scores, return_counts=True)
+    fp_hist = np.zeros(u_pos.size + 1, dtype=np.int64)
+    with y_file.open("rb") as fy, p_file.open("rb") as fp:
+        remaining = n_total
+        while remaining > 0:
+            take = min(step, remaining)
+            yc = np.fromfile(fy, dtype=y_dtype, count=take)
+            pc = np.fromfile(fp, dtype=p_dtype, count=take)
+            neg_mask = yc == 0
+            if np.any(neg_mask):
+                p_neg = pc[neg_mask]
+                bins = np.searchsorted(u_pos, p_neg, side="right")
+                fp_hist += np.bincount(bins, minlength=u_pos.size + 1)
+            remaining -= take
+
+    return _ap_from_positive_scores_and_fp_hist(pos_scores, fp_hist, u_pos, pos_counts, n_pos)
 
 
 def verify_phase4_provenance(

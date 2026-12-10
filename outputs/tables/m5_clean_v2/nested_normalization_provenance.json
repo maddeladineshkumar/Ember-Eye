@@ -1,0 +1,2923 @@
+{
+  "folds": {
+    "0": {
+      "full_outer_train": {
+        "excluded_clusters": [],
+        "excluded_inner_folds": [],
+        "included_clusters": [
+          "C_SIBERIA_52",
+          "C_T12TUQ",
+          "C_T16SCD",
+          "C_T19FDA",
+          "C_T20JQR",
+          "C_T21LVK",
+          "C_T21WXU",
+          "C_T22MEA",
+          "C_T30PYB",
+          "C_T30SUG",
+          "C_T30UYC",
+          "C_T35ULR",
+          "C_T37MCM",
+          "C_T37TEN",
+          "C_T38SPA",
+          "C_T43VED",
+          "C_T47RPJ",
+          "C_T49WFM",
+          "C_T52LFL",
+          "C_T55HGV"
+        ],
+        "stats": {
+          "B11": {
+            "max_val": 2.2574000358581543,
+            "mean": 0.23879506768954192,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.14009337750291423,
+            "valid_pixel_count": 597665823
+          },
+          "B12": {
+            "max_val": 2.338900089263916,
+            "mean": 0.1597404746709281,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.11949714977448418,
+            "valid_pixel_count": 597665823
+          },
+          "B8A": {
+            "max_val": 2.799999952316284,
+            "mean": 0.3119642913313815,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.17052646669122165,
+            "valid_pixel_count": 597665823
+          }
+        },
+        "valid_pixel_count": 597665823
+      },
+      "leave_one_inner": {
+        "0": {
+          "excluded_clusters": [
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR"
+          ],
+          "excluded_inner_folds": [
+            0
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23006814248368054,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13752439081428797,
+              "valid_pixel_count": 470457200
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15631579978146873,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11979870165992866,
+              "valid_pixel_count": 470457200
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.29615183808412365,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1639375055397343,
+              "valid_pixel_count": 470457200
+            }
+          },
+          "valid_pixel_count": 470457200
+        },
+        "1": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.25651112457279046,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14001720265141682,
+              "valid_pixel_count": 448419031
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.17247494395355406,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11920414978806972,
+              "valid_pixel_count": 448419031
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3283326563950945,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17208660276441484,
+              "valid_pixel_count": 448419031
+            }
+          },
+          "valid_pixel_count": 448419031
+        },
+        "2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T38SPA",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.22389502013188353,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1396750967513603,
+              "valid_pixel_count": 449249817
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.1417796320276085,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11613291685553488,
+              "valid_pixel_count": 449249817
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3114381683402217,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1740579782608749,
+              "valid_pixel_count": 449249817
+            }
+          },
+          "valid_pixel_count": 449249817
+        },
+        "3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T22MEA",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED"
+          ],
+          "excluded_inner_folds": [
+            3
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T38SPA",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.24551538643463613,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1409490373017428,
+              "valid_pixel_count": 424871421
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.16908374808933044,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12041238112539146,
+              "valid_pixel_count": 424871421
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3127540755339044,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17061087359751922,
+              "valid_pixel_count": 424871421
+            }
+          },
+          "valid_pixel_count": 424871421
+        }
+      },
+      "leave_two_inner": {
+        "0_1": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            0,
+            1
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.2507454035695929,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1376905328689789,
+              "valid_pixel_count": 321210408
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.17250225110940837,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11986794448530057,
+              "valid_pixel_count": 321210408
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3116554717027494,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.16534176975144843,
+              "valid_pixel_count": 321210408
+            }
+          },
+          "valid_pixel_count": 321210408
+        },
+        "0_2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T38SPA",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            0,
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.20526057385230845,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13310684134186135,
+              "valid_pixel_count": 322041194
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.12968199640655267,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11332599740139414,
+              "valid_pixel_count": 322041194
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.28813056049092944,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.16539367923168186,
+              "valid_pixel_count": 322041194
+            }
+          },
+          "valid_pixel_count": 322041194
+        },
+        "0_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED"
+          ],
+          "excluded_inner_folds": [
+            0,
+            3
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T38SPA",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23459443049013662,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13787450499638962,
+              "valid_pixel_count": 297662798
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.16766396027446917,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12160339615159131,
+              "valid_pixel_count": 297662798
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.28809995292176094,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15957403106034912,
+              "valid_pixel_count": 297662798
+            }
+          },
+          "valid_pixel_count": 297662798
+        },
+        "1_2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T38SPA",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24296293707071862,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14213810046763162,
+              "valid_pixel_count": 300003025
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1518787976272958,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11684012632705691,
+              "valid_pixel_count": 300003025
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3356424717211508,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1775971772106854,
+              "valid_pixel_count": 300003025
+            }
+          },
+          "valid_pixel_count": 300003025
+        },
+        "1_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            3
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T38SPA",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9420000314712524,
+              "mean": 0.277976937882747,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13786643180764,
+              "valid_pixel_count": 275624629
+            },
+            "B12": {
+              "max_val": 1.763200044631958,
+              "mean": 0.19486095089688438,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11691536310905132,
+              "valid_pixel_count": 275624629
+            },
+            "B8A": {
+              "max_val": 2.302000045776367,
+              "mean": 0.33981174155809457,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.172205280013484,
+              "valid_pixel_count": 275624629
+            }
+          },
+          "valid_pixel_count": 275624629
+        },
+        "2_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2,
+            3
+          ],
+          "included_clusters": [
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2249101081065718,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14157316142479812,
+              "valid_pixel_count": 276455415
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.14491271151566842,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11733436775938097,
+              "valid_pixel_count": 276455415
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.31232310535175895,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17635849894033775,
+              "valid_pixel_count": 276455415
+            }
+          },
+          "valid_pixel_count": 276455415
+        }
+      }
+    },
+    "1": {
+      "full_outer_train": {
+        "excluded_clusters": [],
+        "excluded_inner_folds": [],
+        "included_clusters": [
+          "C_CASPIAN_39",
+          "C_SIBERIA_52",
+          "C_T12TUQ",
+          "C_T16SCD",
+          "C_T19FDA",
+          "C_T20JQR",
+          "C_T21WXU",
+          "C_T30SUG",
+          "C_T30UYC",
+          "C_T36LWL",
+          "C_T37MCM",
+          "C_T37TEN",
+          "C_T38SPA",
+          "C_T43TGH",
+          "C_T43VED",
+          "C_T49WFM",
+          "C_T50TLK",
+          "C_T52LFL",
+          "C_T55HGV"
+        ],
+        "stats": {
+          "B11": {
+            "max_val": 2.2574000358581543,
+            "mean": 0.2512130292493282,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.14996435773425348,
+            "valid_pixel_count": 607189016
+          },
+          "B12": {
+            "max_val": 2.338900089263916,
+            "mean": 0.17780440463999725,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.12887765035173365,
+            "valid_pixel_count": 607189016
+          },
+          "B8A": {
+            "max_val": 2.799999952316284,
+            "mean": 0.30441145729907715,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.18092583190165812,
+            "valid_pixel_count": 607189016
+          }
+        },
+        "valid_pixel_count": 607189016
+      },
+      "leave_one_inner": {
+        "0": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.24333350606781806,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14692923104373382,
+              "valid_pixel_count": 463482132
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17065904408016191,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12480144272356869,
+              "valid_pixel_count": 463482132
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.30377724607534345,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1831597037697839,
+              "valid_pixel_count": 463482132
+            }
+          },
+          "valid_pixel_count": 463482132
+        },
+        "1": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.26326623139849686,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14546849194522196,
+              "valid_pixel_count": 457942222
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.18740379767782164,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12684684259206133,
+              "valid_pixel_count": 457942222
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3101256080084609,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17214865846168412,
+              "valid_pixel_count": 457942222
+            }
+          },
+          "valid_pixel_count": 457942222
+        },
+        "2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.24154413059419919,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15122721893926505,
+              "valid_pixel_count": 457721098
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.16926066715670024,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13178655764639274,
+              "valid_pixel_count": 457721098
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.29483593202794334,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17322417697564843,
+              "valid_pixel_count": 457721098
+            }
+          },
+          "valid_pixel_count": 457721098
+        },
+        "3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED"
+          ],
+          "excluded_inner_folds": [
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2569948603373853,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15514203287087705,
+              "valid_pixel_count": 442421596
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.1841929455611937,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13107477618760466,
+              "valid_pixel_count": 442421596
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.30906790865016914,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.19432172459451316,
+              "valid_pixel_count": 442421596
+            }
+          },
+          "valid_pixel_count": 442421596
+        }
+      },
+      "leave_two_inner": {
+        "0_1": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            0,
+            1
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.25715651091813957,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13961565153424368,
+              "valid_pixel_count": 314235338
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1812547499713407,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12052028626576712,
+              "valid_pixel_count": 314235338
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3118033862825184,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1714965461347917,
+              "valid_pixel_count": 314235338
+            }
+          },
+          "valid_pixel_count": 314235338
+        },
+        "0_2": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            0,
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.22548910736282998,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14587633254068266,
+              "valid_pixel_count": 314014214
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15480418514018932,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1258618614401986,
+              "valid_pixel_count": 314014214
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.2895176553543519,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17283299910179964,
+              "valid_pixel_count": 314014214
+            }
+          },
+          "valid_pixel_count": 314014214
+        },
+        "0_3": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            3
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T37MCM",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2475506342564458,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15350348604316763,
+              "valid_pixel_count": 298714712
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17617971574381,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12644357062436368,
+              "valid_pixel_count": 298714712
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.31032401867413273,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.20356559612813419,
+              "valid_pixel_count": 298714712
+            }
+          },
+          "valid_pixel_count": 298714712
+        },
+        "1_2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21WXU",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T37MCM",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.25475955241622744,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14636840582648086,
+              "valid_pixel_count": 308474304
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.17937769119716274,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13117250982382306,
+              "valid_pixel_count": 308474304
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.29868595911193463,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15568600550076367,
+              "valid_pixel_count": 308474304
+            }
+          },
+          "valid_pixel_count": 308474304
+        },
+        "1_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.6592999696731567,
+              "mean": 0.27876545550520454,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14938804115248666,
+              "valid_pixel_count": 293174802
+            },
+            "B12": {
+              "max_val": 1.7281999588012695,
+              "mean": 0.20243952266101894,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12750998066203725,
+              "valid_pixel_count": 293174802
+            },
+            "B8A": {
+              "max_val": 2.4312000274658203,
+              "mean": 0.3203639384783586,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1879055455017298,
+              "valid_pixel_count": 293174802
+            }
+          },
+          "valid_pixel_count": 293174802
+        },
+        "2_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T21WXU",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.24483778254190935,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.16007889765623037,
+              "valid_pixel_count": 292953678
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17410340850022044,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13718128870218768,
+              "valid_pixel_count": 292953678
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.29648254062378065,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1902029880856433,
+              "valid_pixel_count": 292953678
+            }
+          },
+          "valid_pixel_count": 292953678
+        }
+      }
+    },
+    "2": {
+      "full_outer_train": {
+        "excluded_clusters": [],
+        "excluded_inner_folds": [],
+        "included_clusters": [
+          "C_CASPIAN_39",
+          "C_SIBERIA_52",
+          "C_T12TUQ",
+          "C_T19FDA",
+          "C_T20JQR",
+          "C_T21LVK",
+          "C_T22MEA",
+          "C_T30PYB",
+          "C_T30SUG",
+          "C_T35ULR",
+          "C_T36LWL",
+          "C_T37MCM",
+          "C_T37TEN",
+          "C_T38SPA",
+          "C_T43TGH",
+          "C_T43VED",
+          "C_T47RPJ",
+          "C_T50TLK",
+          "C_T52LFL"
+        ],
+        "stats": {
+          "B11": {
+            "max_val": 1.9981000423431396,
+            "mean": 0.2541683080569004,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.13959994758201436,
+            "valid_pixel_count": 592125913
+          },
+          "B12": {
+            "max_val": 2.0035998821258545,
+            "mean": 0.1725884882614073,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.12247031794104649,
+            "valid_pixel_count": 592125913
+          },
+          "B8A": {
+            "max_val": 2.745500087738037,
+            "mean": 0.3169506268366752,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.1610497568439177,
+            "valid_pixel_count": 592125913
+          }
+        },
+        "valid_pixel_count": 592125913
+      },
+      "leave_one_inner": {
+        "0": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24697119088344005,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1328633940493956,
+              "valid_pixel_count": 448419029
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.16353153533679596,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.115321555415038,
+              "valid_pixel_count": 448419029
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.32031359610103605,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1566988013703738,
+              "valid_pixel_count": 448419029
+            }
+          },
+          "valid_pixel_count": 448419029
+        },
+        "1": {
+          "excluded_clusters": [
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T38SPA",
+            "C_T47RPJ"
+          ],
+          "excluded_inner_folds": [
+            1
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.2521028120239109,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14339264683340017,
+              "valid_pixel_count": 455092570
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.17473605324425828,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12512767421781534,
+              "valid_pixel_count": 455092570
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.3070396633721182,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1717590932406389,
+              "valid_pixel_count": 455092570
+            }
+          },
+          "valid_pixel_count": 455092570
+        },
+        "2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T43VED"
+          ],
+          "excluded_inner_folds": [
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24805344512135663,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13960456193263718,
+              "valid_pixel_count": 442657996
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1652172023147055,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12278305587061593,
+              "valid_pixel_count": 442657996
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3047881319438249,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1515220988893055,
+              "valid_pixel_count": 442657996
+            }
+          },
+          "valid_pixel_count": 442657996
+        },
+        "3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T37TEN",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.27014687392375847,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1411109435568992,
+              "valid_pixel_count": 430208144
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.18734164419881627,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12502790678180295,
+              "valid_pixel_count": 430208144
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3364440096439733,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.16131986145113414,
+              "valid_pixel_count": 430208144
+            }
+          },
+          "valid_pixel_count": 430208144
+        }
+      },
+      "leave_two_inner": {
+        "0_1": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            1
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24078517459937757,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13533404367856158,
+              "valid_pixel_count": 311385686
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1626844711292091,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1163587309560088,
+              "valid_pixel_count": 311385686
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.30730860873125776,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17094453193344591,
+              "valid_pixel_count": 311385686
+            }
+          },
+          "valid_pixel_count": 311385686
+        },
+        "0_2": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T47RPJ",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.23431851647163007,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12835868530232009,
+              "valid_pixel_count": 298951112
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.14808860046281996,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11029944277447595,
+              "valid_pixel_count": 298951112
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3039859444924,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13971957743094174,
+              "valid_pixel_count": 298951112
+            }
+          },
+          "valid_pixel_count": 298951112
+        },
+        "0_3": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            0,
+            3
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.26689699508201314,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13249413421335418,
+              "valid_pixel_count": 286501260
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.1805661767288938,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11696334093115533,
+              "valid_pixel_count": 286501260
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.351485314223009,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15264199920194713,
+              "valid_pixel_count": 286501260
+            }
+          },
+          "valid_pixel_count": 286501260
+        },
+        "1_2": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ"
+          ],
+          "excluded_inner_folds": [
+            1,
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24223607407301276,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14493569745599666,
+              "valid_pixel_count": 305624653
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1651099757285118,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12696236069493388,
+              "valid_pixel_count": 305624653
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.28457682664493894,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1619980172315255,
+              "valid_pixel_count": 305624653
+            }
+          },
+          "valid_pixel_count": 305624653
+        },
+        "1_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T47RPJ",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            1,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.6592999696731567,
+              "mean": 0.27440919249561724,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14747276354986497,
+              "valid_pixel_count": 293174801
+            },
+            "B12": {
+              "max_val": 1.7281999588012695,
+              "mean": 0.19757108798102962,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12904110602535418,
+              "valid_pixel_count": 293174801
+            },
+            "B8A": {
+              "max_val": 2.4312000274658203,
+              "mean": 0.3301707473597479,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17925602702012444,
+              "valid_pixel_count": 293174801
+            }
+          },
+          "valid_pixel_count": 293174801
+        },
+        "2_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T20JQR",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T37TEN",
+            "C_T43VED",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T30PYB",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.2690123374894915,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14272354165863796,
+              "valid_pixel_count": 280740227
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.18357362281736567,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12801744022971953,
+              "valid_pixel_count": 280740227
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3276451626866439,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14857972768900277,
+              "valid_pixel_count": 280740227
+            }
+          },
+          "valid_pixel_count": 280740227
+        }
+      }
+    },
+    "3": {
+      "full_outer_train": {
+        "excluded_clusters": [],
+        "excluded_inner_folds": [],
+        "included_clusters": [
+          "C_CASPIAN_39",
+          "C_SIBERIA_52",
+          "C_T16SCD",
+          "C_T20JQR",
+          "C_T21LVK",
+          "C_T21WXU",
+          "C_T22MEA",
+          "C_T30PYB",
+          "C_T30UYC",
+          "C_T35ULR",
+          "C_T36LWL",
+          "C_T37TEN",
+          "C_T38SPA",
+          "C_T43TGH",
+          "C_T43VED",
+          "C_T47RPJ",
+          "C_T49WFM",
+          "C_T50TLK",
+          "C_T55HGV"
+        ],
+        "stats": {
+          "B11": {
+            "max_val": 2.2574000358581543,
+            "mean": 0.2373671674257999,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.14347717529256437,
+            "valid_pixel_count": 591904789
+          },
+          "B12": {
+            "max_val": 2.338900089263916,
+            "mean": 0.1585528362475082,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.1250130801964701,
+            "valid_pixel_count": 591904789
+          },
+          "B8A": {
+            "max_val": 2.799999952316284,
+            "mean": 0.30512964104228024,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.16255862332160784,
+            "valid_pixel_count": 591904789
+          }
+        },
+        "valid_pixel_count": 591904789
+      },
+      "leave_one_inner": {
+        "0": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2247795051468708,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13660948168475082,
+              "valid_pixel_count": 448197905
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.14499112660056396,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11708929840824994,
+              "valid_pixel_count": 448197905
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3047040754157758,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15888533559201348,
+              "valid_pixel_count": 448197905
+            }
+          },
+          "valid_pixel_count": 448197905
+        },
+        "1": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.24099360609759726,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13990376689612083,
+              "valid_pixel_count": 455212832
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.1631872097302418,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12653418183116946,
+              "valid_pixel_count": 455212832
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3048836290915972,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14844290910996014,
+              "valid_pixel_count": 455212832
+            }
+          },
+          "valid_pixel_count": 455212832
+        },
+        "2": {
+          "excluded_clusters": [
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T47RPJ"
+          ],
+          "excluded_inner_folds": [
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.24571079712634236,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14942700171727344,
+              "valid_pixel_count": 445166261
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.1682442857953318,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12851094658395254,
+              "valid_pixel_count": 445166261
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3009161085574262,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17149274307487058,
+              "valid_pixel_count": 445166261
+            }
+          },
+          "valid_pixel_count": 445166261
+        },
+        "3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED"
+          ],
+          "excluded_inner_folds": [
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23801487476194122,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14701615321363307,
+              "valid_pixel_count": 427137369
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15774372234270972,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12647055344650207,
+              "valid_pixel_count": 427137369
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3102297518707945,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17084392989062572,
+              "valid_pixel_count": 427137369
+            }
+          },
+          "valid_pixel_count": 427137369
+        }
+      },
+      "leave_two_inner": {
+        "0_1": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            0,
+            1
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.22455533359076701,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1281457618781529,
+              "valid_pixel_count": 311505948
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.14581245809473586,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11645147688800787,
+              "valid_pixel_count": 311505948
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3041578283980623,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1353165822603726,
+              "valid_pixel_count": 311505948
+            }
+          },
+          "valid_pixel_count": 311505948
+        },
+        "0_2": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            2
+          ],
+          "included_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23097339906972542,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14351597716235978,
+              "valid_pixel_count": 301459377
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15270122363336835,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12026450661381753,
+              "valid_pixel_count": 301459377
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.2982747866844947,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17045955012724268,
+              "valid_pixel_count": 301459377
+            }
+          },
+          "valid_pixel_count": 301459377
+        },
+        "0_3": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            3
+          ],
+          "included_clusters": [
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2184379973514441,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1377900803241936,
+              "valid_pixel_count": 283430485
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.13588790436307932,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11368901578160685,
+              "valid_pixel_count": 283430485
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3121426844651171,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1694442829720429,
+              "valid_pixel_count": 283430485
+            }
+          },
+          "valid_pixel_count": 283430485
+        },
+        "1_2": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T36LWL",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43TGH",
+            "C_T43VED",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.9981000423431396,
+              "mean": 0.25475955241622744,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14636840582648086,
+              "valid_pixel_count": 308474304
+            },
+            "B12": {
+              "max_val": 2.0035998821258545,
+              "mean": 0.17937769119716274,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13117250982382306,
+              "valid_pixel_count": 308474304
+            },
+            "B8A": {
+              "max_val": 2.500999927520752,
+              "mean": 0.29868595911193463,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15568600550076367,
+              "valid_pixel_count": 308474304
+            }
+          },
+          "valid_pixel_count": 308474304
+        },
+        "1_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T16SCD",
+            "C_T20JQR",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.24400339353118788,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14313515182104186,
+              "valid_pixel_count": 290445412
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.16462634755194547,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12947868067388257,
+              "valid_pixel_count": 290445412
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3122444379670936,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1536065974752084,
+              "valid_pixel_count": 290445412
+            }
+          },
+          "valid_pixel_count": 290445412
+        },
+        "2_3": {
+          "excluded_clusters": [
+            "C_SIBERIA_52",
+            "C_T20JQR",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T37TEN",
+            "C_T38SPA",
+            "C_T43VED",
+            "C_T47RPJ"
+          ],
+          "excluded_inner_folds": [
+            2,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.25160033055217823,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15756623037524925,
+              "valid_pixel_count": 280398841
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17270661648498728,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13245484645929612,
+              "valid_pixel_count": 280398841
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.30620926540141047,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.18824998792438835,
+              "valid_pixel_count": 280398841
+            }
+          },
+          "valid_pixel_count": 280398841
+        }
+      }
+    },
+    "4": {
+      "full_outer_train": {
+        "excluded_clusters": [],
+        "excluded_inner_folds": [],
+        "included_clusters": [
+          "C_CASPIAN_39",
+          "C_T12TUQ",
+          "C_T16SCD",
+          "C_T19FDA",
+          "C_T21LVK",
+          "C_T21WXU",
+          "C_T22MEA",
+          "C_T30PYB",
+          "C_T30SUG",
+          "C_T30UYC",
+          "C_T35ULR",
+          "C_T36LWL",
+          "C_T37MCM",
+          "C_T43TGH",
+          "C_T47RPJ",
+          "C_T49WFM",
+          "C_T50TLK",
+          "C_T52LFL",
+          "C_T55HGV"
+        ],
+        "stats": {
+          "B11": {
+            "max_val": 2.2574000358581543,
+            "mean": 0.2491114771098633,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.14693257158508122,
+            "valid_pixel_count": 576605287
+          },
+          "B12": {
+            "max_val": 2.338900089263916,
+            "mean": 0.16972605666097532,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.1254078347825868,
+            "valid_pixel_count": 576605287
+          },
+          "B8A": {
+            "max_val": 2.799999952316284,
+            "mean": 0.31632277884140014,
+            "min_val": 9.999999747378752e-05,
+            "std": 0.17911606827128587,
+            "valid_pixel_count": 576605287
+          }
+        },
+        "valid_pixel_count": 576605287
+      },
+      "leave_one_inner": {
+        "0": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23997763488398707,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14237879047134355,
+              "valid_pixel_count": 432898403
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15939416092950928,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11886871656342932,
+              "valid_pixel_count": 432898403
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3195978967980143,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.18081986258679478,
+              "valid_pixel_count": 432898403
+            }
+          },
+          "valid_pixel_count": 432898403
+        },
+        "1": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.2565132853073822,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1438087426480541,
+              "valid_pixel_count": 439913330
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.17799340250823584,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12633961611383904,
+              "valid_pixel_count": 439913330
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.31954619585846616,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17103850907422294,
+              "valid_pixel_count": 439913330
+            }
+          },
+          "valid_pixel_count": 439913330
+        },
+        "2": {
+          "excluded_clusters": [
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T47RPJ"
+          ],
+          "excluded_inner_folds": [
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.26176108315296426,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15296576277819426,
+              "valid_pixel_count": 429866759
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.18357650718014765,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12774100535964195,
+              "valid_pixel_count": 429866759
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3157801503811697,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1928144171062729,
+              "valid_pixel_count": 429866759
+            }
+          },
+          "valid_pixel_count": 429866759
+        },
+        "3": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T37MCM",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.23801487476194122,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14701615321363307,
+              "valid_pixel_count": 427137369
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.15774372234270972,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12647055344650207,
+              "valid_pixel_count": 427137369
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3102297518707945,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.17084392989062572,
+              "valid_pixel_count": 427137369
+            }
+          },
+          "valid_pixel_count": 427137369
+        }
+      },
+      "leave_two_inner": {
+        "0_1": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            0,
+            1
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T47RPJ",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.24675544593610563,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13606111860409326,
+              "valid_pixel_count": 296206446
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.166904559926282,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11828173735443837,
+              "valid_pixel_count": 296206446
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.32589656592573335,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.16946286876370492,
+              "valid_pixel_count": 296206446
+            }
+          },
+          "valid_pixel_count": 296206446
+        },
+        "0_2": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "excluded_inner_folds": [
+            0,
+            2
+          ],
+          "included_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T37MCM",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2542960594680253,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15051186846010503,
+              "valid_pixel_count": 286159875
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17490213913323782,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12091647438732418,
+              "valid_pixel_count": 286159875
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3204621970442995,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.20165127939232738,
+              "valid_pixel_count": 286159875
+            }
+          },
+          "valid_pixel_count": 286159875
+        },
+        "0_3": {
+          "excluded_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            0,
+            3
+          ],
+          "included_clusters": [
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.2184379973514441,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1377900803241936,
+              "valid_pixel_count": 283430485
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.13588790436307932,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.11368901578160685,
+              "valid_pixel_count": 283430485
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.3121426844651171,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1694442829720429,
+              "valid_pixel_count": 283430485
+            }
+          },
+          "valid_pixel_count": 283430485
+        },
+        "1_2": {
+          "excluded_clusters": [
+            "C_T16SCD",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T35ULR",
+            "C_T47RPJ",
+            "C_T49WFM",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            2
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T30SUG",
+            "C_T36LWL",
+            "C_T37MCM",
+            "C_T43TGH",
+            "C_T50TLK",
+            "C_T52LFL"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.6592999696731567,
+              "mean": 0.27876545550520454,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14938804115248666,
+              "valid_pixel_count": 293174802
+            },
+            "B12": {
+              "max_val": 1.7281999588012695,
+              "mean": 0.20243952266101894,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12750998066203725,
+              "valid_pixel_count": 293174802
+            },
+            "B8A": {
+              "max_val": 2.4312000274658203,
+              "mean": 0.3203639384783586,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1879055455017298,
+              "valid_pixel_count": 293174802
+            }
+          },
+          "valid_pixel_count": 293174802
+        },
+        "1_3": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T16SCD",
+            "C_T19FDA",
+            "C_T30PYB",
+            "C_T30SUG",
+            "C_T30UYC",
+            "C_T37MCM",
+            "C_T49WFM",
+            "C_T52LFL",
+            "C_T55HGV"
+          ],
+          "excluded_inner_folds": [
+            1,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T35ULR",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T47RPJ",
+            "C_T50TLK"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 1.693600058555603,
+              "mean": 0.24400339353118788,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.14313515182104186,
+              "valid_pixel_count": 290445412
+            },
+            "B12": {
+              "max_val": 1.7402000427246094,
+              "mean": 0.16462634755194547,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.12947868067388257,
+              "valid_pixel_count": 290445412
+            },
+            "B8A": {
+              "max_val": 2.745500087738037,
+              "mean": 0.3122444379670936,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.1536065974752084,
+              "valid_pixel_count": 290445412
+            }
+          },
+          "valid_pixel_count": 290445412
+        },
+        "2_3": {
+          "excluded_clusters": [
+            "C_T12TUQ",
+            "C_T19FDA",
+            "C_T21LVK",
+            "C_T21WXU",
+            "C_T22MEA",
+            "C_T30SUG",
+            "C_T35ULR",
+            "C_T37MCM",
+            "C_T47RPJ",
+            "C_T52LFL"
+          ],
+          "excluded_inner_folds": [
+            2,
+            3
+          ],
+          "included_clusters": [
+            "C_CASPIAN_39",
+            "C_T16SCD",
+            "C_T30PYB",
+            "C_T30UYC",
+            "C_T36LWL",
+            "C_T43TGH",
+            "C_T49WFM",
+            "C_T50TLK",
+            "C_T55HGV"
+          ],
+          "stats": {
+            "B11": {
+              "max_val": 2.2574000358581543,
+              "mean": 0.25160033055217823,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.15756623037524925,
+              "valid_pixel_count": 280398841
+            },
+            "B12": {
+              "max_val": 2.338900089263916,
+              "mean": 0.17270661648498728,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.13245484645929612,
+              "valid_pixel_count": 280398841
+            },
+            "B8A": {
+              "max_val": 2.799999952316284,
+              "mean": 0.30620926540141047,
+              "min_val": 9.999999747378752e-05,
+              "std": 0.18824998792438835,
+              "valid_pixel_count": 280398841
+            }
+          },
+          "valid_pixel_count": 280398841
+        }
+      }
+    }
+  },
+  "generated_at": "2026-12-09T16:54:56Z",
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1",
+  "strict_exclusion_verified": true
+}
