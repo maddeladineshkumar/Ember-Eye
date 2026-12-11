@@ -89,7 +89,7 @@ def compute_conformal_order_index(n: int, alpha: float) -> int:
 
 
 def compute_higher_quantile(scores: np.ndarray, alpha: float) -> float:
-    """Compute the exact ``k/n`` ``method='higher'`` nonconformity quantile without MAPIE."""
+    """Return the exact finite-sample conformal score at the 1-based rank k."""
     arr = np.asarray(scores, dtype=np.float64).ravel()
     if arr.size == 0:
         raise ValueError("Cannot compute conformal quantile on empty score array")
@@ -99,8 +99,7 @@ def compute_higher_quantile(scores: np.ndarray, alpha: float) -> float:
         raise ValueError("Nonconformity scores s = 1 - p must lie in [0, 1]")
     n = int(arr.size)
     k = compute_conformal_order_index(n, alpha)
-    q_level = float(k / n)
-    q_hat = float(np.quantile(arr, q_level, method="higher"))
+    q_hat = float(np.partition(arr, k - 1)[k - 1])
     return float(np.clip(q_hat, 0.0, 1.0))
 
 
@@ -180,10 +179,9 @@ def calibrate_conformal_quantiles(
 
 
 def _higher_quantile_zero_based_index(n: int, alpha: float) -> int:
-    """Return exact 0-based index matching ``np.quantile(scores, k/n, method='higher')``."""
+    """Return the zero-based array index for the exact 1-based conformal rank k."""
     k = compute_conformal_order_index(n, alpha)
-    q_level = float(k / n)
-    return min(max(math.ceil(q_level * (n - 1)), 0), n - 1)
+    return k - 1
 
 
 class _ScoreBinStore:
@@ -391,7 +389,7 @@ def _select_order_stats_radix(
 
 
 class StreamingRadixQuantileCalibrator:
-    """Chunked streaming full-population conformal quantile calibrator with exact ``method='higher'`` parity."""
+    """Chunked streaming calibrator for exact finite-sample conformal order statistics."""
 
     def __init__(
         self,

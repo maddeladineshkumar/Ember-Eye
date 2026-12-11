@@ -61,8 +61,14 @@ def test_conformal_higher_quantile_and_k_rule() -> None:
     scores = np.linspace(0.01, 0.99, 100)
     for alpha in (0.05, 0.10):
         k = compute_conformal_order_index(len(scores), alpha)
-        expected = float(np.quantile(scores, k / len(scores), method="higher"))
+        expected = float(np.sort(scores)[k - 1])
         assert compute_higher_quantile(scores, alpha) == pytest.approx(expected, abs=1e-12)
+
+    # With n=20 and alpha=0.10, k=19: the required score is the 19th,
+    # not the 20th value that NumPy's higher interpolation at q=k/n returns.
+    rank_example = np.arange(1.0, 21.0, dtype=np.float64) / 20.0
+    assert compute_conformal_order_index(rank_example.size, 0.10) == 19
+    assert compute_higher_quantile(rank_example, 0.10) == pytest.approx(0.95, abs=1e-12)
 
     # k == n case strictly returns sample max even when (n+1)*(1-alpha) > n
     small = np.array([0.1, 0.2, 0.4, 0.85], dtype=np.float64)
@@ -399,7 +405,7 @@ def test_triage_reporting_and_calfire_separation_end_to_end(tmp_path: Path) -> N
 
 
 def test_streaming_radix_quantile_calibrator_exact_parity(tmp_path: Path) -> None:
-    """Verify StreamingRadixQuantileCalibrator matches exact method='higher' across skewed & tied scores."""
+    """Verify streaming calibration returns the exact kth score across skewed & tied data."""
     rng = np.random.default_rng(2026)
     # Construct heavy exact zeros, tiny exponential tail near 1e-12, and smooth positives
     p0_zeros = np.zeros(1200, dtype=np.float64)
@@ -430,15 +436,26 @@ def test_streaming_radix_quantile_calibrator_exact_parity(tmp_path: Path) -> Non
         got = cal.calibrate_all(alphas=(0.05, 0.10), cal_modes=CALIBRATION_MODES)
 
     assert not (scratch_dir / "test_radix_s0.f64.bin").exists()
+    scores_all = np.where(y_all == 1, 1.0 - p_all, p_all)
+
+    def direct_kth(scores: np.ndarray, alpha: float) -> float:
+        n = len(scores)
+        k = min(int(np.ceil((n + 1) * (1.0 - alpha))), n)
+        return float(np.sort(scores)[k - 1])
+
     for mode in CALIBRATION_MODES:
         for alpha in (0.05, 0.10):
-            exp = calibrate_conformal_quantiles(y_all, p_all, alpha=alpha, cal_mode=mode)
             cur = got[(mode, alpha)]
-            assert cur["n_cal_total"] == exp["n_cal_total"]
-            assert cur["n_cal_fire"] == exp["n_cal_fire"]
-            assert cur["n_cal_nonfire"] == exp["n_cal_nonfire"]
-            assert cur["q_hat_0"] == pytest.approx(exp["q_hat_0"], abs=1e-15)
-            assert cur["q_hat_1"] == pytest.approx(exp["q_hat_1"], abs=1e-15)
+            assert cur["n_cal_total"] == len(y_all)
+            assert cur["n_cal_fire"] == int(np.sum(y_all == 1))
+            assert cur["n_cal_nonfire"] == int(np.sum(y_all == 0))
+            if mode == "marginal_nonempty_triage":
+                expected_0 = expected_1 = direct_kth(scores_all, alpha)
+            else:
+                expected_0 = direct_kth(scores_all[y_all == 0], alpha)
+                expected_1 = direct_kth(scores_all[y_all == 1], alpha)
+            assert cur["q_hat_0"] == pytest.approx(expected_0, abs=1e-15)
+            assert cur["q_hat_1"] == pytest.approx(expected_1, abs=1e-15)
 
 
 def test_end_to_end_clean_nested_rebuild_and_safety_abort(tmp_path: Path) -> None:

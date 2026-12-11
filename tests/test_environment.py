@@ -337,8 +337,8 @@ def test_tabular_shap_conformal_parquet_sqlite_smoke(tmp_path: Path) -> None:
     q_class: dict[int, float] = {}
     for cls in (0, 1):
         sub = cal_scores[cal_y == cls]
-        ql = min(np.ceil((len(sub) + 1) * 0.90) / len(sub), 1.0)
-        q_class[cls] = float(np.quantile(sub, ql, method="higher"))
+        k = min(int(np.ceil((len(sub) + 1) * 0.90)), len(sub))
+        q_class[cls] = float(np.sort(sub)[k - 1])
 
     # Verify empty-set routing on a synthetic grid covering [0, 1] including forced empty gap
     grid_p = np.linspace(0.0, 1.0, 21)
