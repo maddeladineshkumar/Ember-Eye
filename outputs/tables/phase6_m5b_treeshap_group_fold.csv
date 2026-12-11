@@ -1,0 +1,1138 @@
+model_stage,model_name,gbdt_lib,outer_fold,feature_group,applicable,status,scope_type,scope_value,n_samples,mean_signed_group_shap,mean_abs_group_net_shap,mean_sum_abs_feat_shap,share_of_total_abs_shap_pct
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3391,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,overall,all_stratified_samples,3391,5.859610022883506,6.096036639059186,6.290716040495155,71.13134686060641
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,overall,all_stratified_samples,3391,2.045302135932847,2.2584209042589967,2.553086752699311,28.868653139393565
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1880,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,fusioka_cv_test,1880,5.809489466513374,6.033129993021109,6.175831218171626,67.26646794468144
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1880,2.6811916575480095,2.8559574213886756,3.0053126814166546,32.73353205531857
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,741,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,fusioka_seamlines,741,5.219584229338738,5.526821900048749,5.844454050121006,70.9626871904581
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,741,1.8528604925565082,1.9697407458934681,2.391499634151076,29.037312809541913
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,calfire_review_233,770,6.597903216380282,6.797403673031029,7.000668768852925,81.35468268950018
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.6779345477579928,1.0773083654863504,1.6044520888754632,18.64531731049984
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,910,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,TP,910,7.930034672223005,7.930034672223005,8.03848603153948,65.81680286949994
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,TP,910,4.093690600289737,4.093690600289737,4.1749392353760335,34.18319713050006
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,449,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,FP,449,8.332611889929504,8.332611889929504,8.543692567012297,71.06799889218271
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,FP,449,3.0782882134531366,3.083421521719759,3.478163542900036,28.932001107817282
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,12,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,FN,12,6.297329974139927,6.297329974139927,7.069210386178053,61.741913777380105
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,FN,12,2.22754179411293,2.9899219788373874,4.380402937547496,38.258086222619895
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,509,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,TN,509,-0.2188645440978739,0.6071554752234256,0.735936963141593,61.2954871694992
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,TN,509,-0.1836935941909937,0.4393048702334549,0.4647011215293407,38.70451283050081
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,90,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,90,9.036946539343685,9.036946539343685,9.139278557571954,73.90260703314387
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,90,2.8381030454582166,2.864186520948578,3.227373884706798,26.097392966856145
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,255,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,255,8.016526350011034,8.016526350011034,8.134556516925619,66.6968407777819
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,255,3.9240679880764424,3.9240679880764424,4.061758064192305,33.303159222218106
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,577,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,577,7.685199486341195,7.685199486341195,7.804169551711535,64.06732033740393
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,577,4.325688625203263,4.337475539280492,4.377032207019255,35.93267966259609
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,424,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,424,7.469336022571068,7.469336022571068,7.644566478234417,63.06896477401794
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,424,4.437193509265451,4.437193509265451,4.476397462787323,36.93103522598207
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,491,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,seamline_fp,491,8.094733437270769,8.094733437270769,8.564657077491841,70.91994247789602
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,seamline_fp,491,2.8809106935773343,2.881086529880646,3.5118573389732197,29.080057522103985
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,233,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,233,9.582668366727034,9.582668366727034,9.719516854470134,79.56265594131774
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,233,1.8597905262805916,1.8836918554849351,2.49666263259835,20.437344058682243
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,242,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,242,10.326036687560043,10.326036687560043,10.391117908165606,86.51516226872923
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,242,0.8235627379361901,0.8239643049403532,1.6196298447996078,13.484837731270755
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,519,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,519,7.8340991061843,7.980810362287611,8.088378936879023,85.92927544375468
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,519,0.7573227877573424,0.8027326261974764,1.3244537619993715,14.070724556245324
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,142,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,8.198913915380931,8.198913915380931,8.41769934371398,69.65948348656852
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,2.986203597742993,2.986203597742993,3.666368643004654,30.340516513431474
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,150,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,150,8.314263092487208,8.314263092487208,8.526164690825155,70.98358793915166
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,150,3.1436210749940505,3.1436210749940505,3.485294490604118,29.016412060848328
+M1,pure_physics_20m_lightgbm,lightgbm,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,157,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,157,8.4710668708355,8.4710668708355,8.674394599728425,72.4343792619832
+M1,pure_physics_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,157,3.0991550045340497,3.113835612251968,3.3011268144257166,27.5656207380168
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3422,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,overall,all_stratified_samples,3422,8.189435668101545,8.591308246484859,9.103474736940369,63.30059595797388
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,overall,all_stratified_samples,3422,4.192698640119445,4.516921470711106,5.277866542981051,36.69940404202611
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1905,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,fusioka_cv_test,1905,8.201317814497296,8.620845877035762,9.059388825363452,59.91003007519855
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1905,5.3739826838597216,5.5989086568400035,6.06226745488242,40.08996992480145
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,747,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,fusioka_seamlines,747,7.344221387019848,7.832084231125893,8.45625698356591,62.95574156139599
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,747,3.495269755162814,3.796282693259375,4.9758093758131805,37.044258438604025
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,calfire_review_233,770,8.980006550028973,9.254777276710414,9.840429702297188,73.0506041496599
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.9467678267913642,2.5391702722447294,3.630272993243764,26.949395850340085
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,897,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,TP,897,12.80164200261115,12.80164200261115,13.16120508096987,62.9769314491256
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,TP,897,7.174914101272144,7.174914101272144,7.7372489689894115,37.0230685508744
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,435,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,FP,435,9.842741337527293,9.842741337527293,10.567614530847612,56.23027928511791
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,FP,435,7.658700946781117,7.658700946781117,8.22584455418395,43.7697207148821
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,32,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,FN,32,5.492786423069179,5.492786423069179,6.916004802111637,44.90628689074947
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,FN,32,6.190355012689731,6.414109187760813,8.484967491450021,55.09371310925053
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,541,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,TN,541,-0.5858116212337089,0.8914544769839872,1.1724774123865442,45.54025882242651
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,TN,541,0.5026114448351163,1.281398588874237,1.4021179955103313,54.45974117757352
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,104,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,104,13.70137308459919,13.70137308459919,13.873332852590258,66.52966113020119
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,104,5.555146780472784,5.555146780472784,6.979520772260768,33.470338869798844
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,262,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,262,13.06675962853889,13.06675962853889,13.216911273714151,63.260131778645885
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,262,7.320261492164433,7.320261492164433,7.676044371654354,36.73986822135411
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,563,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,563,12.096639819546906,12.096639819546906,12.648766857753197,61.410818225115364
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,563,7.35052492563221,7.363242747305876,7.948201597195991,38.58918177488465
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,436,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,436,10.36109455000987,10.365583592047187,11.427119104772316,58.00225923270619
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,436,7.741553492663654,7.741553492663654,8.274042980874198,41.997740767293806
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,497,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,seamline_fp,497,11.395012737829049,11.395012737829049,12.272696026934122,63.15860579011107
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,seamline_fp,497,5.416761678122626,5.437291394613322,7.1588539153157065,36.841394209888946
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,226,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,14.078907956262876,14.078907956262876,14.518571323292145,73.48893713997035
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,3.7183379617236945,3.820472789747364,5.237560535901053,26.51106286002965
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,261,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,261,13.083804898371524,13.083804898371524,13.805734590062595,75.93383337841813
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,261,2.8112586883234396,2.8112586883234396,4.37553451729483,24.066166621581882
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,541,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,541,10.541480595684408,10.717279426418617,11.302299601862536,75.59334075964387
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,541,2.2619339642855802,2.3915134181708515,3.649149147835219,24.406659240356134
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,141,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,9.326393617404479,9.326393617404479,10.017166573119233,53.923066274116145
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,7.413313427339412,7.413313427339412,8.559608201143963,46.076933725883855
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,148,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,148,9.820522399556774,9.820522399556774,10.603166024838337,56.401571242013354
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,148,7.823415501648715,7.823415501648715,8.196250004444323,43.598428757986646
+M1,pure_physics_20m_lightgbm,lightgbm,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,146,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,146,10.363929223533829,10.363929223533829,11.063173030361817,58.23738996067469
+M1,pure_physics_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,146,7.728713865417254,7.728713865417254,7.933511123636711,41.76261003932532
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3352,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,overall,all_stratified_samples,3352,8.551173173576954,8.940539651316822,9.395849163365114,73.29935332856739
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,overall,all_stratified_samples,3352,2.778399123548877,2.971802090316875,3.422612032667312,26.700646671432605
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1839,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,fusioka_cv_test,1839,8.982797910573993,9.360192121036333,9.723697541196083,71.4495140352537
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1839,3.468717422443387,3.6086982607437155,3.8854888507482213,28.550485964746294
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,743,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,fusioka_seamlines,743,7.3964204499430295,7.911046327318726,8.540691766965796,71.60603906834918
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,743,2.5476411837067294,2.6941754540373686,3.386642684271704,28.39396093165081
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,calfire_review_233,770,8.634580163606111,8.931672960299165,9.438016408421662,80.05209975510326
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.3523702893095422,1.7185871985515682,2.3518260033259413,19.947900244896754
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,896,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,TP,896,13.303413843661234,13.303413843661234,13.428535146831576,70.79920739750854
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,TP,896,5.327472731389262,5.327472731389262,5.538534740597882,29.200792602491425
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,429,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,FP,429,11.303364157225449,11.303364157225449,11.986805380506775,73.19582496799961
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,FP,429,3.7354633815620524,3.7419399843867183,4.389545846830673,26.804175032000387
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,4,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,FN,4,5.471486405780516,5.471486405780516,7.137370869575485,56.52995550201624
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,FN,4,5.104869244706105,5.104869244706105,5.488449911976196,43.47004449798376
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,510,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,TN,510,-0.5323972851916366,0.828441838416682,1.3314182254564568,70.96509826553066
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,TN,510,-0.034073519843793476,0.4652329488278172,0.5447409823764965,29.034901734469344
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,146,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,146,13.887061178481094,13.887061178481094,14.0221383082348,74.2899845765071
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,146,3.777919421216479,3.777919421216479,4.852732090740969,25.71001542349292
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,251,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,251,13.529519133288838,13.529519133288838,13.62937788974715,72.43429208123106
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,251,5.122883670755341,5.122883670755341,5.1868174483153195,27.565707918768954
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,503,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,503,12.958895656122964,12.958895656122964,13.105985947734753,68.91108144481004
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,503,5.877564627130035,5.877564627130035,5.912705491944891,31.088918555189974
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,295,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,295,12.279190253483568,12.281122831821984,12.598872878551482,66.98100642365868
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,295,6.183457423330197,6.183457423330197,6.2107472678865845,33.018993576341295
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,493,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,seamline_fp,493,11.51051572075621,11.51051572075621,12.297194031996117,71.38624000118358
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,seamline_fp,493,3.9250070351644526,3.9250070351644526,4.929086595464061,28.613759998816406
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,227,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,227,13.839187253404944,13.839187253404944,14.13100866482922,80.0056937963582
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,227,2.5834232725436834,2.6363800624750304,3.531495082463394,19.99430620364181
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,242,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,242,12.464374980221452,12.464374980221452,12.731476548556882,81.50074612025229
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,242,2.0762268063072304,2.089250658453286,2.8898240586448125,18.499253879747716
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,463,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,463,9.787270242785253,9.968928363322167,10.434638036759862,84.15916938714233
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,463,1.5019698781495503,1.5736122744051322,1.964056143263788,15.840830612857665
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,141,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,10.069605579064875,10.069605579064875,10.719577344705845,65.37676395644691
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,4.646997802750988,4.646997802750988,5.677039275607571,34.62323604355309
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,147,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,147,11.233928232224534,11.233928232224534,11.938611643166661,72.80628587079288
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,147,3.8262026111551637,3.826519148369364,4.459164318587183,27.19371412920711
+M1,pure_physics_20m_lightgbm,lightgbm,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,141,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,12.609513380599742,12.609513380599742,13.304277950981435,81.45268803716239
+M1,pure_physics_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,2.729328486967532,2.7487038886788397,3.0294714581374125,18.547311962837576
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3570,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,overall,all_stratified_samples,3570,8.410078314235427,8.818875095259427,9.739818366611054,72.963501964821
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,overall,all_stratified_samples,3570,2.6087074493783664,2.832835142596312,3.6090726601752703,27.036498035179005
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,2065,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,fusioka_cv_test,2065,8.467646013886771,8.87110984090091,9.730226602446468,71.80293226802813
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,2065,3.0311530711252685,3.1825933871966146,3.821067606716452,28.197067731971885
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,735,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,fusioka_seamlines,735,7.732874196689746,8.307403212247499,9.143128425729298,71.7243098972262
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,735,2.5051572338783217,2.6696824429045036,3.604471988733373,28.275690102773797
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,calfire_review_233,770,8.9021143228277,9.167014165732285,10.335109404985023,77.24272933228289
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.5746284876708085,2.0505837908740427,3.044932308100276,22.757270667717123
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,730,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,TP,730,13.683009544694956,13.683009544694956,14.269609576170474,72.54550851106227
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,TP,730,5.159933611796404,5.159933611796404,5.400263678621783,27.454491488937755
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,422,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,FP,422,11.892700306744278,11.892700306744278,12.890811269615487,71.68648656169982
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,FP,422,4.165376427146212,4.185370741139614,5.091394147189955,28.313513438300202
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,411,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,FN,411,6.947835102766688,6.953908033102595,8.773674612538255,69.18168189616091
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,FN,411,2.085644905749262,2.114651682037751,3.9084030300770376,30.818318103839086
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,502,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,TN,502,-0.7513699315424938,0.9033249457805046,1.2553791273238115,76.51865164804353
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,TN,502,-0.24384333317996404,0.3385568005402432,0.3852393366528855,23.481348351956456
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,295,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,295,10.55302060116051,10.55302060116051,11.73575858616233,71.54389753812127
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,295,3.159800641626129,3.164857325624927,4.667818783814021,28.456102461878718
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,460,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,460,10.303205768934202,10.308631800169108,11.488362727466713,71.80239283173198
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,460,3.630861969811163,3.651710642506716,4.5116092433693415,28.197607168268025
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,386,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,386,12.93145456946203,12.93145456946203,13.668651862189359,71.56654457474387
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,386,5.237341703319892,5.239517024135875,5.43056823207391,28.433455425256145
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,75,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,75,14.066146329196332,14.066146329196332,14.702394829180394,69.7430913299147
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,75,6.317444946928176,6.317444946928176,6.378395466781343,30.256908670085274
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,485,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,seamline_fp,485,12.119630513603436,12.119630513603436,13.190448100933622,71.46682394118974
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,seamline_fp,485,3.893132839316233,3.8936596532543883,5.266295005193607,28.533176058810255
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,224,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,224,15.013841322780511,15.013841322780511,15.673699538602973,78.70241012998696
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,224,3.322515956076988,3.4073339417180946,4.241446023922854,21.29758987001305
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,221,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,221,12.634583345532516,12.634583345532516,13.631805130043592,74.90063779387766
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,221,2.2144419812360256,2.4799734788968437,4.56804674245655,25.099362206122343
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,290,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,290,8.087270034964904,8.26922933686662,9.853945396801098,83.07501735014857
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,290,1.3862119443174472,1.5286439103489289,2.00755726803521,16.924982649851426
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,140,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,11.031438781540139,11.031438781540139,11.903029502203267,66.39428150939982
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,5.056656859972902,5.056656859972902,6.0247637227570605,33.60571849060019
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,141,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,141,11.527628377255736,11.527628377255736,12.446442222224299,68.88151679306648
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,141,4.882869170903137,4.891578739119871,5.622907585527231,31.118483206933497
+M1,pure_physics_20m_lightgbm,lightgbm,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,141,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,13.112925523669555,13.112925523669555,14.315956539969157,79.75868793896375
+M1,pure_physics_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,2.5629243883840607,2.614055958502192,3.6331307756654794,20.241312061036236
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3287,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,overall,all_stratified_samples,3287,7.366949357364419,7.752433847076092,8.330788181839345,69.91973874719255
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,overall,all_stratified_samples,3287,2.8189114097952297,3.0664598941918184,3.58399916020267,30.080261252807443
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1767,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,fusioka_cv_test,1767,7.816637643682983,8.219569345884146,8.580828379530384,66.63025371560862
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1767,3.7496425643001277,3.918846807697684,4.297448230603947,33.3697462843914
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,750,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,fusioka_seamlines,750,6.004405904435941,6.48280967962869,7.418563332771286,66.25783258534673
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,750,2.7815485139071687,2.94423306112788,3.7779443755293642,33.74216741465328
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,calfire_review_233,770,7.662155055768901,7.917095794078321,8.645525334412051,83.10296145007743
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.7194571525301519,1.2294500872218004,1.7578648499506222,16.897038549922577
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,737,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,TP,737,12.662845104945683,12.662845104945683,12.837661628023719,69.79578572686103
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,TP,737,5.263823736162937,5.263823736162937,5.555514255492586,30.204214273138966
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,504,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,FP,504,9.29871352864329,9.29871352864329,10.117281639463451,61.50868642782727
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,FP,504,5.512865365977707,5.516152155669959,6.3312595781006955,38.49131357217274
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,23,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,FN,23,5.202441323170791,5.202441323170791,6.4407225425803425,58.62483388806205
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,FN,23,3.5991436212386088,3.5991436212386088,4.545615695713391,41.37516611193797
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,503,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,TN,503,-0.6495544628753126,0.7659133657319517,0.9020289503136766,69.01809940676885
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,TN,503,-0.2287954874254698,0.3623125763490592,0.4049165582802784,30.98190059323115
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,151,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,151,12.669395734320192,12.669395734320192,12.907899399098234,70.76571904319273
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,151,4.338876005005182,4.338876005005182,5.332428790345783,29.23428095680729
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,253,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,253,12.864585623421496,12.864585623421496,13.036750748890777,71.55830132389632
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,253,4.9370420564193465,4.9370420564193465,5.181611771876967,28.441698676103666
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,356,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,356,12.034702455533457,12.034702455533457,12.25309688089784,67.68279084803501
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,356,5.780832808457009,5.780832808457009,5.850614162001006,32.31720915196502
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,199,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,199,10.702630238355681,10.702630238355681,11.329096944792878,63.571821029177165
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,199,6.399149325227966,6.399149325227966,6.491844411587703,36.428178970822856
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,500,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,seamline_fp,500,9.35120457941386,9.35120457941386,10.662328886275562,65.98425224835387
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,seamline_fp,500,4.280323030405023,4.280323030405023,5.496570431313594,34.01574775164612
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,227,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,227,12.389340571982993,12.389340571982993,13.045751976937886,81.03700665558809
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,227,1.9434218952776543,2.2170339551939358,3.052759697343315,18.962993344411885
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,249,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,249,11.255733960155743,11.255733960155743,11.944185841958562,87.90997738976974
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,249,0.7377046526082348,1.103772135746889,1.642651735079119,12.090022610230276
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,509,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,509,8.829596375997866,8.968438517561138,9.643638405859232,88.34234893986603
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,509,0.5882728982585079,0.9263671063221149,1.2725739448261473,11.657651060133947
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,140,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,7.825476765826904,7.825476765826904,8.766768378022245,55.44771475787745
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,5.6369469806148205,5.6369469806148205,7.044105733388723,44.552285242122544
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,146,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,146,9.557984410977864,9.557984410977864,10.366004399653095,62.98441935740466
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,146,5.116274505251564,5.116274505251564,6.092041106539915,37.01558064259537
+M1,pure_physics_20m_lightgbm,lightgbm,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,218,,,,
+M1,pure_physics_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,218,10.071188748704975,10.071188748704975,10.818007940445472,64.19540058712737
+M1,pure_physics_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,218,5.698786648623676,5.706385465159888,6.03367900519955,35.80459941287262
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3389,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,overall,all_stratified_samples,3389,3.1973394977520257,4.933829862762811,5.28141035599029,75.59701191664895
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,overall,all_stratified_samples,3389,0.4600502247088511,1.3112421215769026,1.7048583100429906,24.40298808335106
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1872,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,fusioka_cv_test,1872,3.421205382304904,4.996506253330643,5.196658988045348,75.56028952850107
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1872,0.7414665854509007,1.4704140955972178,1.6808411121695763,24.439710471498934
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,747,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,fusioka_seamlines,747,2.3882574349517283,4.5473193985059694,5.341514368826109,72.39587408816594
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,747,0.5861670974702584,1.3013063522261537,2.0366883756024587,27.604125911834068
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,calfire_review_233,770,3.43799841337389,5.156418322057458,5.429146541970255,79.02139795330766
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.34647020550139324,0.9339071661729801,1.4413299145184566,20.978602046692348
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,901,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,TP,901,5.9133139592307264,5.9133139592307264,6.062727590996814,78.24332218501355
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,TP,901,1.5486037185956099,1.5486267702785148,1.6858283517850314,21.756677814986443
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,447,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,FP,447,5.512390534023766,5.512390534023766,5.874151906730513,75.0024613353524
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,FP,447,1.4259475671420065,1.4367880711222059,1.9577936083185163,24.99753866464762
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,13,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,FN,13,4.0711995707645725,5.191583320838758,5.546278139343485,68.32480615982858
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,FN,13,-0.5088478721893177,1.4688652935437858,2.5712394228276727,31.67519384017143
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,511,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,TN,511,-2.818715390842795,2.9237469218954044,3.0680636947412077,68.55711720596611
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,TN,511,-1.2486302204786184,1.3619627208010852,1.4071298661604643,31.442882794033892
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,90,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,90,5.895349854368315,5.895349854368315,5.950082268222145,75.49232476103488
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,90,1.4104375981467052,1.4815019211680112,1.9316226429150751,24.50767523896513
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,253,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,253,5.706740246108929,5.706740246108929,5.7437433998627085,74.97302043299898
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,253,1.7365683849386524,1.7462963971107823,1.917337035059491,25.026979567001007
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,571,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,571,5.965735030697227,5.991242891907323,6.210060754806193,79.87495564058776
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,571,1.4402552414947474,1.4698070183237517,1.5646675126491507,20.125044359412243
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,429,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,429,5.793473638954794,5.920942880450162,6.25236405404423,80.51907586005629
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,429,1.4146938303805452,1.4146938303805452,1.5127077469671968,19.48092413994371
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,497,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,seamline_fp,497,5.212148787316801,5.212148787316801,6.401977147045908,71.83782045184043
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,seamline_fp,497,1.4068258872075439,1.4253452014683636,2.509731346863297,28.162179548159564
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,230,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,230,6.277432441470244,6.277432441470244,6.603397107623649,80.05993739244121
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,230,0.5893417251979649,0.9455274839429995,1.644669681705494,19.940062607558772
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,257,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,257,6.552108306339434,6.552108306339434,6.757248761369267,85.65955520184924
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,257,-0.1470856376980696,0.4234229950066692,1.1312451088666944,14.34044479815076
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,548,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,548,4.466251003341445,5.74813345713318,5.912350758116144,84.56949469626244
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,548,-0.1386883352908865,0.5376602146825727,1.0787643943992944,15.430505303737553
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,142,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,5.33528902121292,5.33528902121292,5.735252726598562,70.9429742428244
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,1.3827050726231136,1.3963403216379524,2.3490611717275436,29.057025757175605
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,149,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,149,5.480247131567964,5.480247131567964,5.806817710668789,74.9153649153717
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,149,1.5440487120223962,1.5440487120223962,1.944352849907767,25.084635084628303
+M1,pure_physics_20m_xgboost,xgboost,0,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,156,,,,
+M1,pure_physics_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,156,5.704299391620272,5.704299391620272,6.064898565653166,78.97645010253159
+M1,pure_physics_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,156,1.3525075904401138,1.3711582309467933,1.6144774480564639,21.0235498974684
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3418,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,overall,all_stratified_samples,3418,3.1102350670208683,5.383272517444688,6.032832216904065,61.534162728504135
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,overall,all_stratified_samples,3418,0.5830683023479796,2.517294338788962,3.771205003073431,38.465837271495865
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1900,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,fusioka_cv_test,1900,3.2649868124010086,5.425372365748366,5.918096246752462,60.805359642484426
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1900,1.2529204151692408,2.805347063151482,3.814756714810348,39.19464035751559
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,748,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,fusioka_seamlines,748,2.228522713095501,4.794496422736404,6.222341990155787,60.90494646618509
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,748,0.21080117498634676,2.294730756182957,3.9941385277451382,39.09505353381492
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,calfire_review_233,770,3.5849006832726964,5.851343695450931,6.131851740145312,64.01330145138334
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.7081826107609751,2.022719512166238,3.447175744950602,35.98669854861666
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,902,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,TP,902,6.5058387667222695,6.5058387667222695,7.070747468767348,63.72824219149949
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,TP,902,2.556724465747561,2.559925720401386,4.02440787463626,36.27175780850052
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,446,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,FP,446,5.20542648663476,5.216556263197737,5.917113244229972,59.61829274205147
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,FP,446,3.1015947253705365,3.1306215958443215,4.007882880418135,40.381707257948534
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,33,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,FN,33,1.328063726072397,2.4974028696870487,4.450471918451402,44.233363683822745
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,FN,33,1.231228959690215,2.2805824380537327,5.610874422430767,55.766636316177255
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,519,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,TN,519,-3.911826474029023,3.913184083338236,4.008999174886447,55.84167011239124
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,TN,519,-2.6003053612095934,2.985722481663633,3.1702258855704244,44.15832988760876
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,104,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,104,6.498963642480353,6.551891034227223,6.927419533970981,62.76191442581153
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,104,2.163223392943529,2.1738121678309446,4.110197143830681,37.23808557418847
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,263,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,263,6.437005825034438,6.466247218676945,6.65821606046591,64.0140034528993
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,263,3.1382352100736584,3.172577091897289,3.7429707132451617,35.98599654710071
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,568,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,568,6.238147746024405,6.282854183470936,7.135769955460437,62.77644380490261
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,568,2.282508680736933,2.330718274004257,4.231184785775095,37.22355619509739
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,444,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,444,5.48579508460154,5.85736943984421,6.972093535762339,61.29273377629244
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,444,2.382954965652069,2.382954965652069,4.402979994501849,38.707266223707556
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,498,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,seamline_fp,498,5.274315575905889,5.274315575905889,7.380422559671991,62.41139705647998
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,seamline_fp,498,1.7884028336993067,1.9638495216350422,4.445017837044309,37.58860294352003
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,231,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,231,7.267302340149045,7.267302340149045,7.609146728561848,67.87629717084742
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,231,1.0723979566180757,1.7575318541743659,3.601168279355146,32.12370282915256
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,253,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,253,7.318323311608528,7.318323311608528,7.407714005048928,68.2953980526672
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,253,0.16869674888237016,1.1960791950500589,3.4388645584676634,31.704601947332804
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,550,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,550,4.767660936753011,6.412927611170082,6.530333088963208,66.80000585018374
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,550,-0.2604685678961687,1.5747217940939167,3.245613792851694,33.199994149816284
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,146,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,146,4.95280581066219,4.975114923381974,6.002902343625215,57.778292577691005
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,146,2.92828848055398,2.9397334923444647,4.386643757193656,42.221707422308995
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,149,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,149,5.0674928259924865,5.078947523240807,5.777939210856027,59.18340601070107
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,149,3.256759871683402,3.276731058453591,3.9848297818770146,40.81659398929893
+M1,pure_physics_20m_xgboost,xgboost,1,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,151,,,,
+M1,pure_physics_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,151,5.5857889643016065,5.5857889643016065,5.971495512183694,61.97128610671419
+M1,pure_physics_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,151,3.1160523739970283,3.1710146632760963,3.6644115140168183,38.02871389328582
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3361,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,overall,all_stratified_samples,3361,3.492302529487304,6.782604368685084,7.785795309633996,70.42359780567286
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,overall,all_stratified_samples,3361,0.11497794493732695,2.182935506794303,3.2698672129172515,29.57640219432715
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1850,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,fusioka_cv_test,1850,4.234107873187136,7.239104574992687,7.9157995091013085,70.74696848476279
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1850,0.6857578106132034,2.47394494916218,3.27308911558398,29.253031515237225
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,741,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,fusioka_seamlines,741,2.3627694246785556,6.310828050400706,7.853735149170488,67.70574565095006
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,741,-0.44418644017686654,1.7883249582180296,3.74607085497516,32.29425434904992
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,calfire_review_233,770,2.7970351850958663,6.139826278009319,7.408066491307933,72.54329782372669
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.7182713305571589,1.8635055692805969,2.8038575782440605,27.456702176273314
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,906,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,TP,906,8.7272917840637,8.7272917840637,9.112992124628404,74.10463485310414
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,TP,906,2.471902360577238,2.4844840228264364,3.184473671799677,25.895365146895863
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,432,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,FP,432,6.228064642061428,6.23524083604786,7.6520935894686435,69.63757366700013
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,FP,432,1.280998585280031,1.586012087155487,3.336361617285379,30.362426332999874
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,5,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,FN,5,2.4057593017816545,3.065147227048874,6.989172464609146,58.9896010785161
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,FN,5,0.7370087809860706,2.6734732180833816,4.858970829844475,41.010398921483905
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,507,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,TN,507,-5.476093713698139,5.47626692320875,6.010272059074136,64.1289757589997
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,TN,507,-3.0137436327306806,3.2097259241177403,3.3618908172847126,35.871024241000285
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,146,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,146,8.499686413540262,8.522268191802839,9.231406028427132,71.98206248290795
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,146,0.924740822742572,0.9566053266641812,3.5931862519331568,28.017937517092054
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,253,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,253,8.828279614824021,8.828279614824021,9.04635702508682,75.49114589251995
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,253,2.5021548007298335,2.5022897965628137,2.936978130490913,24.508854107480037
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,512,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,512,8.680558972545441,8.680558972545441,9.091412343240336,73.9260070027116
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,512,2.881193863052431,2.9132152237261835,3.206576837897046,26.0739929972884
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,295,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,295,7.988935810040241,8.150643081877822,8.929373734832694,72.22455527027842
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,295,3.0802861483191473,3.0802861483191473,3.4339751309612607,27.775444729721592
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,491,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,seamline_fp,491,6.536400331639734,6.536400331639734,8.703677976939044,68.31134832603068
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,seamline_fp,491,0.8158177083832129,1.1992839907336073,4.037510991252389,31.688651673969318
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,226,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,7.938762320959693,7.938762320959693,9.164760215747771,76.64512208617059
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,0.5940712418879044,1.226376248013632,2.792635070861614,23.354877913829412
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,233,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,233,6.077763130212834,6.077763130212834,7.667913348789731,77.48936790524581
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,233,0.799346702697471,1.0823783705029997,2.227525930268622,22.510632094754186
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,472,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,472,3.0579614131662094,6.053757318203787,7.2888346838901,78.43314054478158
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,472,-0.026946086015491116,1.3383915631361483,2.0042200545320124,21.566859455218413
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,141,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,5.742928413385261,5.764915050279864,7.501854363236087,64.62837844751375
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,1.7352587776786998,1.975470645082388,4.1058240954282015,35.37162155248625
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,148,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,148,6.212173136121065,6.212173136121065,7.697486113901627,68.85883097063422
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,148,1.4189486357405454,1.7297775238686293,3.4811615706405705,31.141169029365784
+M1,pure_physics_20m_xgboost,xgboost,2,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,143,,,,
+M1,pure_physics_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,6.722862901659422,6.722862901659422,7.753251892144928,76.15375626483848
+M1,pure_physics_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,0.6903182034872446,1.0532083018321439,2.4277979633363835,23.846243735161522
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3542,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,overall,all_stratified_samples,3542,2.8615861421072575,5.036880465009713,5.99757802500993,71.98965029245693
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,overall,all_stratified_samples,3542,0.23772959114812703,1.4748847607775064,2.33358902559367,28.01034970754307
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,2047,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,fusioka_cv_test,2047,2.973797658882867,4.898934026865493,5.753642225842968,71.97920157517913
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,2047,0.4542765742204001,1.5539721192483362,2.239836584606936,28.020798424820867
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,725,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,fusioka_seamlines,725,2.4930718740264903,5.2123383248765585,6.407472529829488,69.74290422049476
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,725,0.13471573402671594,1.3252777434164529,2.779802650986079,30.25709577950524
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,calfire_review_233,770,2.9102561025213913,5.238399179915893,6.260127459945763,74.32345321122169
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.24095434123618445,1.4054993903839677,2.162688205191524,25.676546788778303
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,671,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,TP,671,6.303545523018099,6.303545523018099,6.730123500383278,76.24670595642873
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,TP,671,1.8140953959948862,1.8140953959948862,2.096649297157923,23.753294043571266
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,424,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,FP,424,5.8744848110965115,5.8744848110965115,6.879918177799653,71.44068599009383
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,FP,424,1.3549364019560908,1.4450393696853734,2.7503339431747214,28.559314009906178
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,450,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,FN,450,2.85976794974665,3.0548153684504924,5.190572354050883,67.62060794666645
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,FN,450,0.041248664306994115,1.0256484365721958,2.4854490714659914,32.37939205333355
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,502,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,TN,502,-3.824686006977746,3.850578548487803,4.001892232735905,69.21565832929375
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,TN,502,-1.753802383766812,1.7718813310451973,1.779880749465447,30.78434167070626
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,242,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,242,4.653324896419683,4.677590469671952,6.03187901032189,68.21791258508719
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,242,0.36816508003341203,0.9865424895056808,2.810196013299533,31.78208741491281
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,467,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,467,4.522429211857271,4.649963695658007,5.899995852736791,73.04682347898357
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,467,0.9653435243015442,1.4936585186734372,2.1770095141485886,26.95317652101645
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,412,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,412,5.530329020534533,5.584553451978068,6.399654476587616,76.08895350912393
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,412,1.6890983845480803,1.8022281468184145,2.0110992287057883,23.91104649087608
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,75,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,75,6.385785809544226,6.385785809544226,7.136648050310711,76.59998947393909
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,75,2.122182623706758,2.122182623706758,2.180126141595344,23.40001052606092
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,475,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,seamline_fp,475,5.876051201348892,5.876051201348892,7.629382720182,69.4102903465132
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,seamline_fp,475,1.0544274038870476,1.1667509343504514,3.3623343322813315,30.58970965348681
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,225,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,6.831219636790403,6.831219636790403,7.749239650210624,78.93680040391422
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,1.1732828340133548,1.297638271168754,2.067778027929728,21.063199596085777
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,220,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,6.170519774430828,6.170519774430828,7.181686107640615,72.52444413516389
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,0.2856333164080173,1.1716511253558566,2.7207491240670523,27.4755558648361
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,305,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,305,1.9095812114955644,5.144544678928758,6.182549932405933,84.3885141478618
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,305,-0.008650412041403842,0.9344710959415485,1.1437432187842205,15.611485852138197
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,140,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,5.609750762391403,5.609750762391403,6.747495146008442,68.35579239648689
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,1.4444131817851615,1.5327446736445252,3.123643655032252,31.64420760351311
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,141,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,141,5.966873798126781,5.966873798126781,6.852827913639324,71.0485688188185
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,141,1.349216619252181,1.4528652391634247,2.792444366390374,28.951431181181505
+M1,pure_physics_20m_xgboost,xgboost,3,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,143,,,,
+M1,pure_physics_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,6.042568165274464,6.042568165274464,7.036274483375711,75.01671490621239
+M1,pure_physics_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,1.2729765431112057,1.3514576203798732,2.3433344373463205,24.983285093787615
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),overall,all_stratified_samples,3319,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,overall,all_stratified_samples,3319,2.576108165871777,4.996291067174809,5.782119699435178,68.1057857964204
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,overall,all_stratified_samples,3319,0.6339551262809102,2.0100773631886515,2.7077899783107062,31.89421420357959
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_cv_test,1801,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,fusioka_cv_test,1801,2.7846814314489117,5.085849807521827,5.6709699255830035,66.5875004583797
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1801,1.2801833116756258,2.2945492357301767,2.8455983290365334,33.412499541620306
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),dataset,fusioka_seamlines,748,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,fusioka_seamlines,748,1.7364062091699763,4.494769067629071,5.817046198531334,65.24339051674943
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,748,0.6279953739597751,1.8193726851156649,3.0988702681917886,34.75660948325058
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),dataset,calfire_review_233,770,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,calfire_review_233,770,2.9039738961425914,5.274009462363425,6.008166090842765,74.9734859360914
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.8717579479524321,1.529964709618921,2.0055550478064674,25.02651406390861
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TP,735,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,TP,735,6.097287981691382,6.097287981691382,6.394170052666719,67.38195168383176
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,TP,735,2.5905438203051796,2.593639059754193,3.0952702097188474,32.61804831616825
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FP,504,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,FP,504,5.064318098172248,5.067209144575682,6.08839656769083,64.37430168073533
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,FP,504,2.2730892150309896,2.3153686415531585,3.3694094336639706,35.62569831926467
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,FN,53,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,FN,53,0.721525761416898,1.1796240172703654,6.177449798136225,63.73759353312706
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,FN,53,2.175941376718429,2.246257301314541,3.5145537051424944,36.262406466872946
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_outcome,TN,509,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,TN,509,-4.04116423445498,4.0505213261732225,4.160599484965722,68.68680966969958
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,TN,509,-1.6884114360278986,1.847074719682228,1.8967490874503945,31.313190330300433
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,tiny_1_2px,151,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,151,6.090670339143118,6.090670339143118,6.605713737422149,65.79634609906702
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,151,1.885084166712689,1.8911357522226673,3.4339223959828598,34.20365390093299
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,small_3_10px,256,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,256,6.038410395019014,6.050544843565035,6.384044990816278,68.45201444789849
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,256,2.491492830549987,2.50274675337846,2.942261973714949,31.547985552101515
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fire_size,large_gt_10px,381,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,381,5.391662072343263,5.447233696312954,6.286985658822958,66.81761788910649
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,381,2.8790150317479553,2.884807554956677,3.1221879355681526,33.18238211089352
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),saturation,fusioka_sat_swir_1,199,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,199,5.357387041086892,5.585909886825034,6.313487482335578,66.28985518379315
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,199,3.1353022559609114,3.1353022559609114,3.210575384947813,33.71014481620685
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,seamline_fp,498,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,seamline_fp,498,4.679244135723795,4.679244135723795,6.620157605382307,63.739997320357766
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,seamline_fp,498,1.7808206397196162,1.869552770694746,3.7660329871734763,36.260002679642234
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_pred_hand_pos,228,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,228,6.313181605412147,6.313181605412147,7.231459433340524,75.28533158014677
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,228,0.3569195823705134,1.4579335301777494,2.373943480561904,24.714668419853215
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_fp_hand_neg,249,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,249,6.251548560896569,6.251548560896569,6.966183207571239,81.91059344727563
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,249,-0.8051996232173125,1.1224962177837874,1.5384349552250605,18.089406552724366
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),external_stratum,calfire_review_sat_swir,513,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,513,3.913138256942809,5.726493518344207,6.263233800345716,80.56968918436927
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,513,-0.8355265694856916,1.194342147867326,1.5104511471206075,19.430310815630733
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_tiny_1_2px,141,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,4.296848030167249,4.296848030167249,5.731471772529416,58.23266577803754
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,2.2417102679098355,2.2734934480494244,4.110893669533246,41.76733422196247
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_small_3_10px,146,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,146,4.926217988027181,4.931157542927444,6.0129355265579925,64.30616300162707
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,146,2.1579291053723915,2.1953704291005773,3.337545431862515,35.69383699837294
+M1,pure_physics_20m_xgboost,xgboost,4,dl_spatial,False,N/A (not in M1 schema),fusioka_fp_size,fp_large_gt_10px,217,,,,
+M1,pure_physics_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,217,5.65591208743439,5.65930338868735,6.3710864668758695,68.65290996318201
+M1,pure_physics_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,217,2.370959295926096,2.4233139931757544,2.909053982076158,31.347090036818
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,overall,all_stratified_samples,3359,2.5311936875741194,2.74071589451937,2.7540032110342794,40.43945505039333
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,overall,all_stratified_samples,3359,2.6538385204519193,2.783408117755518,2.8619734596763413,42.02487731832913
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,overall,all_stratified_samples,3359,1.0813558208289065,1.118731703900133,1.1942120610672897,17.535667631277544
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,dataset,fusioka_cv_test,1877,2.846101091555885,2.98991420787368,2.9950285673535637,42.17490887968882
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,fusioka_cv_test,1877,2.5949533539505434,2.7240613936072364,2.8069248623645455,39.52610054967225
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1877,1.240678815702202,1.2627962708695053,1.2994930153646718,18.29899057063893
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,dataset,fusioka_seamlines,712,2.097821386242091,2.281448751094064,2.309363301553922,36.74929631735381
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,fusioka_seamlines,712,2.4225319723646117,2.60335559148202,2.653055318712177,42.21852663376137
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,712,1.235323607316893,1.2496113834748845,1.3216834795702759,21.032177048884837
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,dataset,calfire_review_233,770,2.1642844424762373,2.557927546406096,2.577612330175471,39.133829448736556
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,dataset,calfire_review_233,770,3.011264130531459,3.0945655202659794,3.1893448019110493,48.421275018770935
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.5506099437423841,0.6465297246030752,0.8197029686123387,12.444895532492506
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_outcome,TP,889,4.019728388804013,4.019728388804013,4.020106735746803,42.560257052353336
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,TP,889,3.5616902103157737,3.5616902103157737,3.635151641408123,38.484796163968845
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,TP,889,1.7517648703219963,1.751969015222216,1.7904240838360226,18.954946783677805
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_outcome,FP,454,3.828102417059038,3.8371001423232096,3.8551111950718693,40.94535524528156
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,FP,454,3.7851429688665656,3.7851429688665656,3.8614051357088353,41.012203546726845
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,FP,454,1.6039221280924143,1.6328826953650406,1.698742547736715,18.042441207991608
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_outcome,FN,26,4.406964679384442,4.406964679384442,4.413114882911527,43.78424824696438
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,FN,26,2.4769464734933346,2.5932974418881494,3.9474063959104533,39.16377120374711
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,FN,26,1.6580062245625629,1.6580062245625629,1.7187082605763437,17.051980549288505
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_outcome,TN,508,-0.16524875552198598,0.3580824493177133,0.359906030168115,46.21460438467492
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_outcome,TN,508,-0.15446981846811145,0.3166141682589504,0.35676704634044815,45.81153557335839
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_outcome,TN,508,0.0002881089846376028,0.0557701581794411,0.062098125712227115,7.973860041966677
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,90,3.396524958025813,3.396524958025813,3.398381715821575,36.11456274942025
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,90,3.8585727451215677,3.8585727451215677,3.926187076255704,41.72354414198596
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,90,2.0575497520804653,2.0575497520804653,2.0854349767656077,22.161893108593794
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,255,3.8213904604474553,3.8213904604474553,3.8221569832536884,40.694412166174175
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,255,3.551761561525975,3.551761561525975,3.6126953074108332,38.46427881290971
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,255,1.9486390064614347,1.9486390064614347,1.9574863125964062,20.84130902091611
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,570,4.22452246609533,4.22452246609533,4.224756999791185,44.452040316458024
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,570,3.469776245669271,3.475083482824122,3.613488132022311,38.02039268427452
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,570,1.6111310652981996,1.6114494597127529,1.6658338029547735,17.52756699926746
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,437,4.36718142325353,4.36718142325353,4.367364230644079,45.85158467662949
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,437,3.384493967178989,3.399304043203546,3.5981949015453685,37.776317590734365
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,437,1.503178686189194,1.503593983251655,1.5594425911863639,16.37209773263613
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,external_stratum,seamline_fp,462,3.3432953486865737,3.405709711450531,3.4487295381332554,36.644390238998994
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,seamline_fp,462,3.8663728989229966,3.8663728989229966,3.9390861894971594,41.85466268576034
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,seamline_fp,462,1.9142417449851923,1.9142417449851923,2.02352804324485,21.50094707524067
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,4.454940758796245,4.454940758796245,4.457067253820608,46.49418975933464
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,3.7699995199504803,3.7699995199504803,3.83013692027976,39.95432481371487
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,1.0472920484664998,1.121325492852797,1.299084514640063,13.551485426950492
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,3.5916548003631648,3.5984047885543466,3.6294092366888457,38.74990181845641
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,4.718565306775814,4.718565306775814,4.764036612902541,50.863911719672416
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,0.7460186498763133,0.7953726072463709,0.9727952668188073,10.386186461871178
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,503,2.387230463284938,2.6679943744794583,2.6908728460436695,36.86299688138679
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,503,3.6570606755462403,3.6869386273042855,3.775509039093396,51.72172224279408
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,503,0.5435543170413294,0.62003021179286,0.8332765086230205,11.415280875819123
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,3.087515330667152,3.1132687236292536,3.142814262498178,33.70354547667637
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,4.0119637973085585,4.0119637973085585,4.089204739524514,43.852638556009765
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,2.0453387046892098,2.0469375938511263,2.09285830108798,22.44381596731387
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,154,3.9712037381988976,3.9739828646230224,3.986618045069107,42.47961642720294
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,154,3.689796987350375,3.689796987350375,3.7795013469405903,40.2726736519726
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,154,1.5857669347930492,1.5857669347930492,1.6186594275000088,17.247709920824466
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,158,4.354214839920489,4.354214839920489,4.367099230045854,45.84305311306189
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,158,3.674223497440809,3.674223497440809,3.736504121332147,39.223463417753784
+M4,hybrid_unet_20m_lightgbm,lightgbm,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,158,1.2249015324680934,1.306680363359107,1.422592949892242,14.933483469184345
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,overall,all_stratified_samples,3373,6.172269327503298,6.529964995506658,6.648923203052255,51.094353289426934
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,overall,all_stratified_samples,3373,2.6658559535015347,3.0040269240711557,3.3358104022900403,25.63438770399845
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,overall,all_stratified_samples,3373,2.545559070219833,2.7180477157348295,3.028295770700578,23.271259006574617
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,dataset,fusioka_cv_test,1893,7.042169885775032,7.335848012464526,7.407990018623065,53.53729940573171
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,fusioka_cv_test,1893,2.521898279481993,2.8557929558695063,3.251582803797781,23.4990816229268
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1893,2.8735484430173863,2.959994393957817,3.177490497642631,22.963618971341486
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,dataset,fusioka_seamlines,710,3.30263007950323,3.8552756749562627,4.009394964585421,34.35691813977055
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,fusioka_seamlines,710,3.360952629242947,3.6389969259578225,3.9338292516473596,33.709387767602585
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,710,3.2331988137906373,3.3407371618113846,3.7266087655103193,31.933694092626883
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,dataset,calfire_review_233,770,6.679700638245709,7.015020666272291,7.216652511410579,59.028437061395486
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,dataset,calfire_review_233,770,2.378834183556847,2.7829596519493234,2.9914590528123117,24.46856796021047
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.1051589395171828,1.5490677565264295,2.0176102584717164,16.502994978394053
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_outcome,TP,898,11.050498013219014,11.05540632136674,11.067107728636715,58.18371636345388
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,TP,898,3.79888666119727,3.798947654949261,4.163540454536457,21.88921105806894
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,TP,898,3.455646176164481,3.4569686400506434,3.790322666306869,19.92707257847714
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_outcome,FP,432,7.433424994320627,7.557664884033221,7.832801051243587,45.07270123218829
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,FP,432,3.780010743750282,3.798854614352447,4.468268291101945,25.711992477853553
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,FP,432,4.836734479076573,4.863716262304345,5.077079375419483,29.215306289958143
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_outcome,FN,19,5.469066551895042,5.798248591997753,6.01405332813158,41.5291872268628
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,FN,19,0.13035231385523383,2.0770553296076284,3.858533230662853,26.644550723838133
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,FN,19,4.3763969130599465,4.3763969130599465,4.608923265316551,31.82626204929908
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_outcome,TN,544,0.16972153652379637,1.0733960622384304,1.079090620525661,44.12993710255032
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_outcome,TN,544,-0.5016325624248299,0.5771908578193677,0.7587920703618143,31.031171712593448
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_outcome,TN,544,0.30116930170402656,0.578372393994584,0.607374862999451,24.83889118485624
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,104,7.4540647591031695,7.518185389690921,7.572186213032517,41.599141276690155
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,104,4.955251687178849,4.971257237616134,5.2639390630067595,28.918378205890782
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,104,5.105932089278653,5.105932089278653,5.366621176507207,29.482480517419063
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,256,9.137959720766627,9.153559618803676,9.171194316616585,49.181273832053485
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,256,4.5854118383827895,4.605580798792101,4.7807115067799995,25.636953444656335
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,256,4.620283374969874,4.620283374969874,4.695830605584103,25.181772723290166
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,557,12.410626673058697,12.410626673058697,12.418665426106005,64.71277506507184
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,557,3.0963470549834886,3.1505917562013033,3.664020917895781,19.092950277496573
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,557,2.6436487006581233,2.6457807878570003,3.107752350086719,16.19427465743158
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,434,12.58068203849381,12.58068203849381,12.59527375775677,66.91672216541673
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,434,1.9606622640747284,2.469112346056084,3.322356166900616,17.65115938175869
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,434,2.407891807068378,2.408078831466094,2.9046813753813665,15.43211845282458
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,external_stratum,seamline_fp,460,5.3572624571170016,5.672791647170539,5.906946593216959,33.95931849919967
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,seamline_fp,460,5.4007115999551365,5.4007115999551365,5.84608627046906,33.60942959271568
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,seamline_fp,460,5.054681469536642,5.0560650263666505,5.641151867542232,32.431251908084654
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,10.181202567608024,10.181202567608024,10.257194929785353,57.01642976764217
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,4.158810200074852,4.165267435204637,4.48136296232792,24.910447578890818
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,2.267514277645178,2.5767511078353387,3.251335497539988,18.073122653467014
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,10.200472012971938,10.20558118274316,10.470628993143196,62.248889040693044
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,3.7508455587067693,3.7508455587067693,3.862743959667505,22.964381633177155
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,1.7015501250866896,1.9329941845747503,2.4872147789613224,14.78672932612978
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,524,8.09549424306553,8.276770725247838,8.54913779494506,61.914070581139946
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,524,2.6638466202754443,3.080390490597314,3.2112367907372126,23.256233094291208
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,524,1.029474683602404,1.5032488605659893,2.0476947509012455,14.829696324568859
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,5.353609327064803,5.710212388686457,5.937339417807465,34.73798950767701
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,4.28416647461523,4.321341904004974,4.906953416396409,28.709441097841893
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,6.005579156926203,6.020264351317152,6.247483350757344,36.55256939448111
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,142,8.083526845453166,8.109915604106746,8.385550506492637,47.83540940563519
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,142,3.566650761874932,3.5865662579321462,4.346699790682834,24.795767897374446
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,142,4.5620549005637905,4.564501807768403,4.797756471209762,27.368822696990343
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,8.759156531353927,8.759156531353927,9.078629091481538,51.87292801039532
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,3.511446177784996,3.512166121421308,4.173913687890537,23.84865843420163
+M4,hybrid_unet_20m_lightgbm,lightgbm,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,4.005842780742353,4.067527729519749,4.249128014422684,24.278413555403056
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,overall,all_stratified_samples,3334,5.66756072518297,6.040758912668789,6.129851685639427,46.006104150453496
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,overall,all_stratified_samples,3334,2.8244956151435567,3.0992813822358993,3.781726332175941,28.38282301579864
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,overall,all_stratified_samples,3334,3.127625672610026,3.2137044999384514,3.412418436205188,25.61107283374787
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,dataset,fusioka_cv_test,1850,6.526025631747532,6.8147404151093465,6.862412751067721,48.05947442864193
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,fusioka_cv_test,1850,2.83182703651928,3.0981142736024854,3.626134366439926,25.394874686257353
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1850,3.595260585797512,3.676656417283921,3.790453709388495,26.545650885100724
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,dataset,fusioka_seamlines,714,3.1012026872658285,3.6797222366921747,3.8448210600868915,32.2162746397265
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,fusioka_seamlines,714,3.2894443683656083,3.612958419880725,4.188909525601306,35.099438337629245
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,714,3.4437577935214696,3.5266896520647415,3.9006755586701836,32.684287022644234
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,dataset,calfire_review_233,770,5.984728987427643,6.370517882970437,6.488648952655232,52.67600839295348
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,dataset,calfire_review_233,770,2.3757468627466287,2.625766766772795,3.7779813146511563,30.670325500896283
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.7109465508858483,1.8111948301887244,2.0514043572063247,16.65366610615024
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_outcome,TP,906,9.397176080533004,9.39863071415803,9.425136148394614,48.7074146553935
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,TP,906,4.438518872937703,4.438760121605293,4.577156764607347,23.65392594508495
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,TP,906,5.272964921265165,5.272964921265165,5.348223255999722,27.638659399521554
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_outcome,FP,425,8.711135662846573,8.79631252943982,8.937672784043828,48.67766970979611
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,FP,425,3.2761085023993397,3.3304469293311008,4.850568397044926,26.417879915860905
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,FP,425,4.248248398521306,4.285017278959969,4.57268866072159,24.90445037434299
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_outcome,FN,6,6.188877585662748,6.188877585662748,6.38696366445624,37.41470460703435
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,FN,6,0.724468050750251,1.4513345033398692,6.118455344361759,35.84178827172257
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,FN,6,4.364417511989992,4.364417511989992,4.565312222494259,26.743507121243073
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_outcome,TN,513,-0.35099421530942904,0.6170453224156291,0.6227242179812786,32.63886110294282
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_outcome,TN,513,-0.34914425564349133,0.5572062066363463,0.9030063321039824,47.32929505161112
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_outcome,TN,513,0.08232707722351246,0.34539825473506414,0.3821920824392295,20.03184384544605
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,146,8.392827420794918,8.401854119865279,8.473341458896986,44.35295652752753
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,146,4.910054740836399,4.939925964915425,5.565509911230665,29.13216944504801
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,146,4.688793012940993,4.688793012940993,5.0654927870381306,26.514874027424447
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,254,9.374749230377336,9.374749230377336,9.410178115563925,48.82463418267642
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,254,4.554485160681554,4.554485160681554,4.667723019720848,24.21844370054952
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,254,5.182175156831383,5.182175156831383,5.195521539744246,26.956922116774074
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,512,9.657100950244093,9.657100950244093,9.668363355625122,49.754232395732394
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,512,4.20300328947428,4.2034301865306025,4.268454427249326,21.965834933209795
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,512,5.473938386745357,5.473938386745357,5.495425244664276,28.279932671057804
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,295,9.391275283764616,9.391275283764616,9.401223190606338,48.70023269130443
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,295,3.8382527821056565,3.9824755000362346,4.240219905792853,21.965194516469566
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,295,5.644014627372793,5.644014627372793,5.662824401043294,29.334572792226027
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,external_stratum,seamline_fp,464,5.024671601747135,5.3874663994507745,5.638805174659308,32.114976076747965
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,seamline_fp,464,5.271236143041145,5.271236143041145,6.050912849090329,34.462074033753744
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,seamline_fp,464,5.3130515423553,5.3130515423553,5.868461565684788,33.42294988949832
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,231,9.990893351946886,9.99784464189315,10.101053072412599,54.47065719424044
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,231,4.349263226233941,4.349263226233941,5.2076795635654,28.08278763123755
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,231,2.908057426986657,2.9343708552016823,3.2352938045193107,17.446555174521993
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,227,9.50377870884648,9.509321028260143,9.710979124196653,55.32976210752726
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,227,3.016777523870532,3.016777523870532,5.044718625725547,28.74304206517353
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,227,2.590508216783504,2.590508216783504,2.795397274351429,15.927195827299212
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,494,7.040940244185723,7.3152208729261154,7.453774810463424,54.86318972367772
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,494,2.55498870105072,2.7286656555064566,4.139068163486851,30.465433650321806
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,494,1.766354826543877,1.814210903196763,1.9932697694116779,14.67137662600048
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,7.34899665111812,7.565188378425744,7.659229548061174,41.63321131426331
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,3.353251111009695,3.415553190623954,5.228958974757812,28.423009466378105
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,5.216719337453431,5.216719337453431,5.508733804998575,29.94377921935859
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,145,8.84358246206496,8.884501955024014,9.013988789186024,48.59215619875252
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,145,2.9959933025299006,3.0489473272694068,4.887412671044574,26.34681775997703
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,145,4.411251792215886,4.411251792215886,4.648894501769613,25.061026041270445
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,140,9.936097632527412,9.936097632527412,10.137074443272065,55.916938134405996
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,140,3.4890852079394774,3.536893827316431,4.434017678403832,24.458406969155103
+M4,hybrid_unet_20m_lightgbm,lightgbm,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,140,3.110952516119794,3.2225723317371617,3.5577160382162973,19.624654896438894
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,overall,all_stratified_samples,3413,4.648165079983995,4.949125696685282,5.08016428340592,51.20223786078483
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,overall,all_stratified_samples,3413,1.5389032961398943,1.7565242211912657,2.1984290846337777,22.15764739718594
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,overall,all_stratified_samples,3413,2.4760832736352976,2.517884282526453,2.643168835437654,26.64011474202923
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,dataset,fusioka_cv_test,1931,5.618551389396538,5.868103670952842,6.028279999626137,57.89041354398168
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,fusioka_cv_test,1931,1.1780541030723863,1.4361084211962485,1.8177947009503501,17.456536023973772
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1931,2.446940842030259,2.476531649727839,2.567186546980865,24.65305043204454
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,dataset,fusioka_seamlines,712,2.6548379618157867,3.0353221753777313,3.1244582960799177,33.06440055814483
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,fusioka_seamlines,712,2.319960042289333,2.550513729788435,2.99631800834801,31.70836331913943
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,712,3.1029317954111892,3.1387842005567532,3.3288379130911685,35.22723612271573
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,dataset,calfire_review_233,770,4.057818254867299,4.414166786114263,4.51088014698368,49.4301409746527
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,dataset,calfire_review_233,770,1.7216141903671118,1.8258779610213867,2.4151928264625635,26.465638190995453
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,1.9695350761351598,2.0474572595349603,2.1996953493607156,24.104220834351842
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_outcome,TP,752,8.071510221111973,8.072952407523426,8.186090838260416,56.28690622854574
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,TP,752,2.1319753322925146,2.1470598375986634,2.512365541531003,17.27482463143985
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,TP,752,3.7985226343818725,3.7985226343818725,3.845051847542744,26.438269140014402
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_outcome,FP,421,8.252398948068011,8.276395075764084,8.493497839572612,59.50543487894131
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,FP,421,1.6576999640025318,1.7584604868800995,2.4829923228288378,17.395841002349318
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,FP,421,3.063875180991262,3.0694640193320795,3.2969923469725324,23.098724118709377
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_outcome,FN,254,5.849798107239203,6.0206071648163855,6.512135483246483,61.76715118427519
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,FN,254,0.4769489553782156,0.9980706835812383,1.5492809892338033,14.694822203118733
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,FN,254,2.310791474781284,2.313368279795462,2.4816235712774013,23.538026612606096
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_outcome,TN,504,-0.35805878914063155,0.48978458609579617,0.5056019160745283,52.625429114406415
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_outcome,TN,504,-0.29257876262366234,0.3268145731142958,0.3611221054116763,37.58728983373958
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_outcome,TN,504,-0.016426073187509573,0.09097956222705551,0.09403188033335476,9.787281051854
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,295,5.739609079162284,5.85911152683939,6.091738803445668,49.65155168711192
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,295,1.7864348381653812,1.8517949499054147,2.3671377195537535,19.293680281639098
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,295,3.688190656511017,3.6890940993655916,3.8101031895256634,31.054768031248987
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,361,8.26597102206422,8.276360180891661,8.546795243733591,63.613979235070154
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,361,1.2444100712037192,1.4611298864668,1.9094965627840508,14.212423631353905
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,361,2.902003646620458,2.9020397033011633,2.9791124025964653,22.173597133575925
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,350,8.22406910913401,8.239687156004194,8.364476266034687,56.89986729574502
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,350,2.1376004902477366,2.26957586362062,2.5576639201808593,17.39866705538481
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,350,3.7365442729967966,3.737615634053275,3.7782038805977396,25.70146564887016
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,75,8.123582593536954,8.123582593536954,8.195540757661753,54.76830617810239
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,75,2.5241341365620036,2.5413429051253567,2.98758703513917,19.96513546970812
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,75,3.7526646007532145,3.7526646007532145,3.7808930608118816,25.266558352189477
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,external_stratum,seamline_fp,462,4.305212017440237,4.4393013659570935,4.567087357834874,32.43870401595641
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,seamline_fp,462,3.734588674587225,3.744615477257894,4.419887430643341,31.393185396492086
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,seamline_fp,462,4.802694149346861,4.802694149346861,5.0921553629247205,36.168110587551496
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,9.26518436128161,9.272893166925519,9.303514730774541,62.56664403997049
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,2.3537765121949605,2.3537765121949605,2.9527621734093645,19.857486679446886
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,223,2.3564401825963497,2.420362615715896,2.613490962590315,17.575869280582616
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,4.805534484361859,4.862188186227147,5.073993456741789,37.58516708533218
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,2.9330370566772217,2.9330370566772217,3.8499889201612874,28.518459488487153
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,4.3801395381948875,4.3801395381948875,4.576006715128771,33.89637342618066
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,380,4.030329406580707,4.398874213665039,4.5091776905632,51.68034492640974
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,380,1.7750386521061186,1.8070754874652455,2.4218775112589963,27.757492327996214
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,380,1.595838609418024,1.6875981521282477,1.7940755940036555,20.56216274559403
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,7.267231484107772,7.3269446942397165,7.582302310648617,54.425936085430614
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,1.8478513104770977,1.9996283579585703,2.6279364964376493,18.863387125941543
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,3.5679611616029128,3.5679611616029128,3.7211748827893203,26.710676788627843
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,140,8.49667962295894,8.50912619682733,8.671341610896622,60.60559688308976
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,140,1.6017366555851291,1.7004736782488612,2.4048637358430835,16.80803371304348
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,140,3.007776825922143,3.0088035564567703,3.23161778653284,22.58636940386675
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,8.988031220902785,8.988031220902785,9.221648520877556,63.252833946928426
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,1.5244636141585401,1.576578580904124,2.416650605614453,16.576211847437495
+M4,hybrid_unet_20m_lightgbm,lightgbm,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,141,2.6190647726511584,2.6347325646131177,2.9407291090094603,20.17095420563405
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,overall,all_stratified_samples,3265,5.672115194420354,5.990236536759776,6.041672261120542,52.23010620368508
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,overall,all_stratified_samples,3265,2.586057078093058,2.8370452378147353,3.301526527350723,28.5416145903005
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,overall,all_stratified_samples,3265,2.0323748417191267,2.081060961282438,2.224214529739206,19.228279206014417
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,dataset,fusioka_cv_test,1782,6.433689989196413,6.701413777113419,6.729144820926988,54.37782608294386
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,fusioka_cv_test,1782,2.6739464796284906,2.9200621698414717,3.3043962054060487,26.702632644775914
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1782,2.2255362796073515,2.2603731373158196,2.3412545579237767,18.919541272280206
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,dataset,fusioka_seamlines,713,3.5760883628556996,4.004290120507876,4.1056085958136785,39.06256514283284
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,fusioka_seamlines,713,2.750595724035049,3.0107156438910185,3.4367237488849534,32.698500645099394
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,713,2.7276188160721957,2.7693822280753153,2.9680081329465526,28.238934212067765
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,dataset,calfire_review_233,770,5.850479930283551,6.183304007509667,6.243409003703274,58.47135713053665
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,dataset,calfire_review_233,770,2.2302973792712644,2.4841060528744303,3.1696961568981314,29.685134495489244
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.9415662234976278,1.0287137393151555,1.2646169072564244,11.84350837397412
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_outcome,TP,735,9.190548235979636,9.190548235979636,9.201586922438958,53.285915977186576
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,TP,735,4.534324091313647,4.534324091313647,4.700966098206018,27.223052570394305
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,TP,735,3.3242242212501,3.3242242212501,3.3657753053210326,19.491031452419104
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_outcome,FP,502,9.035608101813617,9.062303332142706,9.131208000341529,56.436368816441394
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,FP,502,3.210903093445198,3.2353838088408793,3.9864900137833126,24.638910940646703
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,FP,502,2.883919259749012,2.883919259749012,3.0619538519274756,18.924720242911896
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_outcome,FN,32,9.335390663283373,9.335390663283373,9.45922087234075,56.81702706165584
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,FN,32,0.14372839670367873,0.8631942392156852,4.721618450497649,28.36050948563522
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,FN,32,1.9789898458073985,1.9789898458073985,2.4677277732117604,14.822463452708938
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_outcome,TN,513,-0.24332390064820364,0.6605411762385399,0.6659029216625894,48.47397004103423
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_outcome,TN,513,-0.3591193801590015,0.4269740581850847,0.5475909912612251,39.86153002432173
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_outcome,TN,513,0.022506245968101392,0.14351848853435914,0.1602390845981312,11.664499934644057
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,151,8.216220273714967,8.216220273714967,8.240516920269943,48.93653618350122
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,151,4.373655123137076,4.37791872624598,4.708907064134361,27.963974002884147
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,151,3.753928638899961,3.753928638899961,3.8897672680574975,23.09948981361461
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,253,9.013511063708341,9.013511063708341,9.023802444657571,52.488216435178316
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,253,4.535581829597953,4.547083599212997,4.723942302198505,27.477474989701946
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,253,3.412983690088702,3.412983690088702,3.444309122609556,20.034308575119724
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,363,9.732005218239477,9.732005218239477,9.747992789114083,55.87726066805941
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,363,4.213232477487791,4.266866513791741,4.683469706492664,26.846496841164985
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,363,2.9650258391689386,2.9650258391689386,3.0139037814237892,17.27624249077562
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,199,10.140662763280195,10.140662763280195,10.154514005379431,60.05435791436149
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,199,3.5681378975266,3.6672426570577565,4.277034291645673,25.294617549044315
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,199,2.447073677246229,2.447073677246229,2.4773228624333603,14.651024536594203
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,external_stratum,seamline_fp,463,5.76015698261562,5.909153146669803,6.064549123275383,38.82659226800635
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,seamline_fp,463,4.423568095356277,4.423568095356277,5.030826045277025,32.20846721837465
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,seamline_fp,463,4.225821423027619,4.225821423027619,4.524200923559738,28.964940513618995
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,9.614254502692116,9.614254502692116,9.63723663070262,59.00682669915957
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,3.630809772185285,3.630809772185285,4.467448738119561,27.353273928937558
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,225,1.810010158252339,1.8639579663798618,2.2277242349633455,13.639899371902864
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,9.174754379786602,9.177100887136417,9.248707197263824,62.116653857173354
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,3.220355831641634,3.220355831641634,4.15585197793956,27.911751695598312
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,1.2524189267750365,1.2610661873976048,1.4846961580437168,9.971594447228336
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,458,6.6414864778471685,6.872697765641212,6.94822241754459,60.83070734233123
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,458,2.4853499825134864,2.7219128949342863,3.357798692771674,29.397053997393176
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,458,0.8511598514173312,0.9076926570555108,1.1162074336372594,9.772238660275585
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,7.431025015743269,7.52674648449472,7.624070795060931,48.20075558861042
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,3.2639733038492857,3.29249282561284,4.2448040358722565,26.836419460739087
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,3.733254004045994,3.733254004045994,3.948451478495989,24.96282495065047
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,144,9.062413828928367,9.062413828928367,9.129065159818156,56.48514383455351
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,144,3.073762488634489,3.0898151866200103,3.8142611511346067,23.60034526784772
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,144,3.0147907825169633,3.0147907825169633,3.2185607625004473,19.914510897598777
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,218,10.048367768535291,10.048367768535291,10.100509733252768,61.498204574017414
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,218,3.267409596363408,3.294863713665332,3.9343661290537786,23.954875492775216
+M4,hybrid_unet_20m_lightgbm,lightgbm,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,218,2.2520276841519373,2.2520276841519373,2.389196682927017,14.546919933207345
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,overall,all_stratified_samples,3381,1.05179402083843,3.4523371361221247,3.652559809260157,37.13288310806415
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,overall,all_stratified_samples,3381,1.8316670769267225,3.5710177364575553,4.091376073632918,41.59400459594791
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,overall,all_stratified_samples,3381,0.754025539783033,1.6796907159379209,2.092520388575194,21.27311229598795
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,dataset,fusioka_cv_test,1863,2.033975726123239,3.821779548716684,3.9339448220440962,40.10997597659594
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,fusioka_cv_test,1863,1.8961961197369255,3.5174328183366725,3.8737534375889906,39.496272660025824
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1863,0.9596893295880482,1.7377564386384734,2.0001979713183897,20.39375136337824
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,dataset,fusioka_seamlines,748,-0.2640604918657984,2.7181130838946173,3.085820483880019,31.384663573454805
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,fusioka_seamlines,748,1.0342510137219856,3.208578644092674,4.256090591417752,43.287019464540585
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,748,0.9956849752278671,1.889956101432071,2.490344977591739,25.328316962004614
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,dataset,calfire_review_233,770,-0.04631681220421519,3.271724637943568,3.52230102558206,35.5441984904701
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,dataset,calfire_review_233,770,2.4501730620198847,4.052749091714874,4.457901413433931,44.98551700698511
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.02167112664085232,1.3349440279629161,1.9294345064518834,19.47028450254478
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_outcome,TP,905,4.613429043390814,4.615723396568348,4.623923360471721,42.92066776945848
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,TP,905,3.9510775026430514,3.957607913978696,4.18409418725918,38.83803915581181
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,TP,905,1.7882208205047527,1.7945375213356436,1.965168427166758,18.2412930747297
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_outcome,FP,458,2.2697326823251576,3.300965102624319,3.72955531458773,35.6820850816599
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,FP,458,3.0418617077754897,3.2697071673541216,4.052916290973339,38.775803473863284
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,FP,458,1.8465805502746184,2.0361643024945457,2.6697071447907987,25.542111444476824
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_outcome,TN,500,-2.8507881500120273,2.861807216725778,2.8723044563201254,38.448320316697554
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_outcome,TN,500,-2.872568861966487,2.947632591524627,3.147923506985884,42.1377236186573
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_outcome,TN,500,-1.3523450271200854,1.3616410756644328,1.4503310433321166,19.413956064645145
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,90,3.7176541592770564,3.740725155117818,3.7922627842519434,36.47949525734903
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,90,3.9546799353815407,3.9546799353815407,4.229350086580962,40.68403620809017
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,90,2.047104218413329,2.063818891840573,2.3739881579065694,22.836468534560804
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,251,4.440637660192407,4.440637660192407,4.443933563895034,41.670927465859926
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,251,3.950445025192715,3.950445025192715,4.1397959991150435,38.81901840390672
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,251,1.9845099002830184,1.9845099002830184,2.0806204626423423,19.51005413023336
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,564,4.833270136924569,4.833270136924569,4.836736996642872,44.44764443946902
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,564,3.950784121248673,3.961262884118812,4.19658676577907,38.564924359996574
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,564,1.6595540388804326,1.6670226446313268,1.8485509862608098,16.987431200534417
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,415,4.952161985913471,4.952161985913471,4.955436786341044,45.526239429021906
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,415,3.798604766876403,3.85032356680786,4.176095134923123,38.366326761533436
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,415,1.5592976523501552,1.5649138277155314,1.753260779584455,16.107433809444657
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,external_stratum,seamline_fp,498,0.9477181719825509,2.7184443322130027,3.2584424898192945,29.518259948575192
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,seamline_fp,498,3.144933485723359,3.227769735312261,4.7226952791866665,42.782939193955826
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,seamline_fp,498,2.139676539428522,2.1928715977393956,3.057597222473696,27.698800857468985
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,3.9676871842788084,4.431449932785395,4.690454224751872,42.14573475563767
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,3.6404178494264223,3.7867223541811517,4.44726686203226,39.96059242314939
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,0.7383826967770046,1.2181930988833845,1.9914103708764759,17.89367282121294
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,-0.1127127906297455,2.4420909358036664,2.9444191879521973,27.039352673197694
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,5.687635199577831,5.702310360075258,5.8497213099496035,53.719483348990885
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,230,1.085780705010731,1.3937328197398609,2.095244405423949,19.24116397781142
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,471,-0.3029026294274418,3.0478527936140263,3.307120106634318,32.915329332052664
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,471,3.658835971467454,4.813992479005868,4.922961102552404,48.997581204968014
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,471,0.19638121231311276,1.259524274562192,1.8172741530270557,18.087089462979318
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,0.3612844064565642,2.4360617459119696,2.907555236501087,27.614176662433707
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,3.0437551967558516,3.22401732235199,4.200508418342465,39.89385311755381
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,2.4508429567637253,2.5385311726921436,3.4211484670464416,32.49197022001249
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,146,2.542282303329557,3.250396491800218,3.7054313214636116,36.47414479845669
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,146,2.890749988372578,3.179366730105719,3.9634282204341655,39.013718584670556
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,146,1.8075129126935354,1.9419370755435235,2.490203383192101,24.512136616872763
+M4,hybrid_unet_20m_xgboost,xgboost,0,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,172,3.5917705541563243,4.047880725415293,4.419102488589192,41.53961448353161
+M4,hybrid_unet_20m_xgboost,xgboost,0,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,172,3.168589746005573,3.3835809007178734,4.0087439681073045,37.68223964670314
+M4,hybrid_unet_20m_xgboost,xgboost,0,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,172,1.3879011210790553,1.7072446124200427,2.210438331288589,20.77814586976526
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,overall,all_stratified_samples,3393,2.1848661360259376,4.312256245241664,4.550258805234144,43.39258071539253
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,overall,all_stratified_samples,3393,0.6798943866356782,2.520367419321983,3.008013973806716,28.685289065600763
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,overall,all_stratified_samples,3393,1.017923854669197,2.3081317108992274,2.927987153455025,27.922130219006696
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,dataset,fusioka_cv_test,1890,2.7195482321458044,4.52776430503209,4.704451986113021,44.136616627867255
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,fusioka_cv_test,1890,0.7333931675773957,2.5552261625504658,3.008867695718134,28.228843733956474
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1890,1.2628490724997525,2.3542975289545085,2.9455217644402256,27.634539638176268
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,dataset,fusioka_seamlines,733,0.4844512590664562,3.497015767926439,3.750597990776119,35.246747782300005
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,fusioka_seamlines,733,0.5860734143955721,2.6070036238506002,3.3608320754184673,31.583870303419467
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,733,1.527749464876688,2.7601108860588504,3.5295459862387424,33.16938191428052
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,dataset,calfire_review_233,770,2.4911712569931472,4.559348500914593,4.9330201885285,49.75125143593804
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,dataset,calfire_review_233,770,0.637891888807304,2.3523318834501534,2.670053970048283,26.928437617244352
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,-0.06858372193059654,1.7645549167219743,2.312294894763474,23.320310946817614
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_outcome,TP,900,5.659497820964963,5.677526007719183,5.778394419977493,48.834217849076516
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,TP,900,2.4623465900323613,2.471348243913898,2.9380595437141084,24.83005301875049
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,TP,900,1.8743012579879723,2.2217226360301074,3.1162213088719484,26.335729132172986
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_outcome,FP,439,3.2423963516341745,3.9447567390048865,4.385782232513367,40.103330135491845
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,FP,439,1.961008762159005,2.054412487209064,2.825623189368559,25.837329259462575
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,FP,439,3.2031717176643544,3.2397886111113565,3.7247991718405937,34.05934060504558
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_outcome,FN,17,1.494056331103339,3.741181307746207,4.1100068632513285,34.747386131147785
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,FN,17,-1.7506452192935873,2.45111325854326,4.101136898841052,34.672396456291224
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,FN,17,2.642575207659427,2.642575207659427,3.6171038296511946,30.580217412560987
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_outcome,TN,534,-2.626241266121826,3.094293705821264,3.1753385000472387,37.733270611783944
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_outcome,TN,534,-3.1107129628607857,3.111625506400483,3.244079490920375,38.550135462791054
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_outcome,TN,534,-1.4067463441001955,1.8406010833124138,1.995804036077119,23.716593925425016
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,104,3.4499062004414065,3.768332549014863,4.040874675276707,36.05794939584629
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,104,2.6689547134491685,2.809139712642019,3.201184935294665,28.565143361120533
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,104,3.1589991813547944,3.1589991813547944,3.9645529200408,35.376907243033166
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,256,4.770414787235495,4.853657570165524,4.979408784631232,43.887891217808196
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,256,2.8256197158225405,2.8963157206926553,3.1117277411212854,27.42638222900612
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,256,3.080030597129735,3.082633679814535,3.2546097529175313,28.685726553185688
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,557,6.353555774001849,6.353555774001849,6.4191121715630945,52.73137928652465
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,557,2.1282244611343812,2.2123428910334897,2.844609302738422,23.36774433218078
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,557,1.1037184254816421,1.6638851239926162,2.9095086941789816,23.90087638129458
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,426,6.363772527762894,6.376728824888544,6.501501428302237,53.14177666926885
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,426,1.2420515541808173,2.0198101023635107,2.925476456059366,23.912171395109286
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,426,0.7825833197941068,1.4584083713114506,2.807278920345428,22.946051935621867
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,external_stratum,seamline_fp,483,2.3555256666183686,3.686742098983686,4.042577538364538,33.84743703969987
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,seamline_fp,483,2.3897466548592217,2.4500238612968106,3.547184577148589,29.699642246516785
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,seamline_fp,483,3.233577396146525,3.253301437493456,4.353764165732257,36.45292071378335
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,221,5.404597565447448,5.41369565116132,5.668912362901502,50.52002158595709
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,221,2.473871317476654,2.5129179514231312,2.9521811780350165,26.30914843842271
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,221,1.2302393693017575,1.839882884555964,2.6000266900913984,23.17082997562019
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,5.230731497815949,5.283665600847057,5.7988337234276885,57.67478192192732
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,2.133602531717971,2.1402475476463105,2.3199348931180985,23.073905101484087
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,235,1.1914203156806291,1.3049371535860081,1.9355974862639336,19.251312976588604
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,511,3.5783856138117693,4.827605980600152,5.301506776824218,52.88122191028872
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,511,1.00490722579425,2.375209995592605,2.5527112789471667,25.4626651058939
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,511,0.15007177819707476,1.6209845175354245,2.1710926033091713,21.65611298381737
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,145,1.5938771027156378,3.2900649376486526,3.6711462763732237,31.77829605041697
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,145,2.1935121504332997,2.2659908434633036,3.0262344311119924,26.195789115994675
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,145,4.194740170216316,4.194740170216316,4.8549890940575375,42.02591483358835
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,144,3.4629216905789995,3.896178454401605,4.315639705773922,39.9999846729178
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,144,1.8795556858482694,2.0102170678615545,2.833156977306418,26.2594292838225
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,144,3.1488551448435627,3.18066188652948,3.6403067154913313,33.740586043259704
+M4,hybrid_unet_20m_xgboost,xgboost,1,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,4.624260633535062,4.624260633535062,5.143933815785373,49.07493070115081
+M4,hybrid_unet_20m_xgboost,xgboost,1,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,1.814450440085493,1.8923143454035745,2.6244665525962287,25.03833035349497
+M4,hybrid_unet_20m_xgboost,xgboost,1,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,150,2.296799456772084,2.37343042624183,2.7133950051261735,25.886738945354214
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,overall,all_stratified_samples,3330,2.177404248849968,4.17787612849228,4.312807881813052,49.5308510167983
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,overall,all_stratified_samples,3330,0.4644825865367397,1.7496760213287903,2.299545336064677,26.409346432355196
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,overall,all_stratified_samples,3330,0.9963597535494646,1.6953111883439718,2.094963117854865,24.059802550846502
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,dataset,fusioka_cv_test,1845,2.6769289372265175,4.3090793573983115,4.393246808946088,49.981899338630406
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,fusioka_cv_test,1845,0.5674991902049762,1.7847106341431598,2.244259971638682,25.532910139203302
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1845,1.3212266218766815,1.900318824876886,2.1521688161379036,24.48519052216629
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,dataset,fusioka_seamlines,715,0.7401129998207268,3.4766747287994777,3.6897239185243658,41.07616721134244
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,fusioka_seamlines,715,0.53196630399329,2.011124756599783,2.4440429568762885,27.208517326820495
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,715,1.2190069659982672,1.9066779792756559,2.8488723750927947,31.715315461837076
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,dataset,calfire_review_233,770,2.3151187852151276,4.5146151459581585,4.69864582102209,56.9234892882715
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,dataset,calfire_review_233,770,0.15498064919994756,1.4229556234570087,2.2978384509811165,27.83801704427021
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.01120114450451809,1.0078224287084123,1.257833725312882,15.238493667458286
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_outcome,TP,895,4.760110514989648,4.760110514989648,4.800417962666814,50.59027099565418
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,TP,895,1.904038321133963,1.9120822776970063,2.077209086429234,21.891129358809124
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,TP,895,2.416669522821721,2.4184599364859274,2.6111894134194045,27.51859964553669
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_outcome,FP,430,4.810902337026295,4.999338851429706,5.253536249532332,51.48699741883843
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,FP,430,0.880555409314869,1.2296444848455965,2.516928742576369,24.667023794489996
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,FP,430,1.6977883571796768,1.8370955255115404,2.4331524509433007,23.845978786671573
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_outcome,FN,13,3.2977615079770866,4.067192627117038,4.180352915006761,37.71507625344915
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,FN,13,-0.3819131917105271,0.9735123873330079,3.7357085917431574,33.70350237475834
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,FN,13,2.000560720092975,2.3496299262803335,3.167975250631571,28.581421371792512
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_outcome,TN,507,-2.8262799334473754,2.933655410684132,2.9502980487667534,46.849008114641656
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_outcome,TN,507,-2.0330419053251925,2.0514293726555692,2.2696527501355113,36.04075871350166
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_outcome,TN,507,-0.9493340996280726,1.0277521178132993,1.0775102733732458,17.11023317185668
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,146,3.989061008951442,4.057571999011849,4.114122596547831,41.82430231321825
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,146,1.8188174511593038,1.9150332360662368,2.443665229252935,24.84237912266752
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,146,2.254972406868721,2.254972406868721,3.2788917336992487,33.333318564114236
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,251,4.578315217653197,4.578315217653197,4.634127047200004,49.30031863410863
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,251,1.917929855171606,1.9316745569996268,2.089083541822861,22.22478650587893
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,251,2.608720621705404,2.608720621705404,2.676580681279116,28.47489486001243
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,511,5.032504468848482,5.032504468848482,5.062408760349711,53.43623054358028
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,511,1.8634083843548508,1.8777380299443696,2.0088674199185106,21.204590080323218
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,511,2.3579484634750676,2.369964745099139,2.4024623466681585,25.359179376096495
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,295,5.092173915629085,5.092173915629085,5.1234246200917415,53.582617707857864
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,295,1.61016240938393,1.8616628382749603,2.078559204096259,21.738319868995134
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,295,2.337344961653274,2.337344961653274,2.3597450335277244,24.679062423147002
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,external_stratum,seamline_fp,465,2.6842709168507617,3.7925822380540883,4.116608263470948,39.21513480917313
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,seamline_fp,465,1.942271592884114,1.9662422865343792,2.53989275549939,24.19521859575009
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,seamline_fp,465,2.3729223130776558,2.421936687625324,3.84099767255016,36.589646595076786
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,5.32962506348557,5.353497503645866,5.527285575561935,57.657954720402735
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,1.443776009573833,1.536030911016949,2.3496832267796077,24.510752564684513
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,229,0.9758824781793287,1.3152774163475056,1.70936772722332,17.831292714912763
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,231,5.595115517550833,5.595115517550833,5.833159481428737,64.53208535078669
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,231,0.7327337881380861,0.7586773941978747,2.253446427290832,24.929816790083567
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,231,0.061373455239282476,0.7032501859544047,0.9525556954972494,10.538097859129733
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,507,3.1891019542078594,4.838744806690041,5.047286767235528,61.04678045314709
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,507,0.2688067200418224,1.253448769142043,2.260507053899059,27.340764294981593
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,507,0.06636065426438724,0.8470784226594092,0.9601061889392928,11.612455251871308
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,4.10563057498321,4.645313340920502,4.848440550370174,45.320110504792154
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,0.7894234727694273,1.2962856694603417,2.8199960504015777,26.359513187703072
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,142,2.2663477040027122,2.313829322430817,3.029773302881283,28.32037630750477
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,143,5.048739617018817,5.079458137510924,5.283182039807251,52.65525043839826
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,143,0.621997237306453,1.0291363702780874,2.4889906118493657,24.806721218058186
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,143,1.7614753081697736,1.808719522668166,2.261360558840752,22.538028343543548
+M4,hybrid_unet_20m_xgboost,xgboost,2,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,145,5.267025503724139,5.267025503724139,5.621013775544145,56.85259382283282
+M4,hybrid_unet_20m_xgboost,xgboost,2,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,145,1.224793709912498,1.3621245687618724,2.2476845700438295,22.73374572724295
+M4,hybrid_unet_20m_xgboost,xgboost,2,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,145,1.0781837969006778,1.3982097961602669,2.01829782746379,20.413660449924226
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,overall,all_stratified_samples,3391,1.2733105749906783,3.3622159135278804,3.513450068234182,52.83047950802031
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,overall,all_stratified_samples,3391,0.3654174294210262,1.1182209812049944,1.359466208948386,20.441802302256786
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,overall,all_stratified_samples,3391,1.4056518037422152,1.6125301289135152,1.7775061701488009,26.727718189722893
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,dataset,fusioka_cv_test,1910,1.8360257642499216,3.5161829184401747,3.704333418461659,56.6582527502515
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,fusioka_cv_test,1910,0.28460493197927694,0.9936615550683676,1.1727841917916464,17.937884000632184
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1910,1.3399740283808999,1.5193892334825578,1.6609121358991052,25.40386324911632
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,dataset,fusioka_seamlines,711,-0.08302146515295855,2.6662595516542114,2.7771193111806083,38.696795359430595
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,fusioka_seamlines,711,0.5646624533667712,1.5034903050413313,1.827952527743758,25.470963601770084
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,711,2.1013820711339504,2.3044014151814167,2.5715413286148703,35.832241038799324
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,dataset,calfire_review_233,770,1.129889885454277,3.622927593930085,3.719870807624584,57.73200470340655
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,dataset,calfire_review_233,770,0.3818962061590993,1.0714443768846331,1.3899452740209353,21.571804841388122
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.9261457398780448,1.2047101623377372,1.333526439950805,20.696190455205336
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_outcome,TP,729,3.8265444440174714,3.8864796285631535,3.943794124689948,52.758630208427206
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,TP,729,1.0716038713465152,1.07775888317271,1.1698747859673386,15.650155477592559
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,TP,729,2.2714182880137943,2.2723093732897017,2.361495075044527,31.591214313980238
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_outcome,FP,425,4.3919781663971404,4.546177709400791,4.669742637449903,60.15338766654819
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,FP,425,0.6154204397903317,0.7297072618065731,1.2298702295371058,15.842599141029385
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,FP,425,1.5795297823294394,1.6161250774004934,1.8634455717761782,24.00401319242243
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_outcome,FN,255,0.888567295043921,2.1939082788725783,3.1922993546089287,53.51296788554808
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,FN,255,0.5239163915606446,0.6586587103579351,0.8308875654217748,13.928286374748089
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,FN,255,1.4950139360627908,1.563733547732152,1.9422817892296806,32.55874573970383
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_outcome,TN,501,-2.746341458934872,2.7766339069667683,2.7975528064297635,63.19807351803465
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_outcome,TN,501,-1.262986365049992,1.265716141594031,1.3026106000320006,29.426604665687627
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_outcome,TN,501,-0.29748951884343505,0.3191909985161366,0.32647913293689934,7.375321816277711
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,295,1.6101954624946704,2.648613343804767,3.0575462268359597,44.01437520886597
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,295,0.9897039237370768,1.0117448302776844,1.1412331158230407,16.42842293593013
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,295,2.43738932515459,2.441026973124333,2.747919803532827,39.55720185520389
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,353,3.2992537980740915,3.4981813488492515,3.882355944434888,56.80359833086378
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,353,0.824559587503044,0.8809567676320713,0.985111160102487,14.413376684310713
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,353,1.76694091932547,1.8121635667252038,1.9672336160425767,28.78302498482551
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,336,4.096700320740638,4.096700320740638,4.216114485184898,56.468892196224004
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,336,0.9873979469302434,1.0244099198456578,1.1318661888951413,15.159747209394778
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,336,2.0664657446892045,2.069847891887548,2.1182796352851647,28.37136059438122
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,75,4.602123819373858,4.602123819373858,4.624300868332696,59.19647506772711
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,75,0.6979900930115642,0.7405786615617884,1.047305039219403,13.406732911132888
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,75,2.1069550542337434,2.1069550542337434,2.1401782620998953,27.396792021139998
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,external_stratum,seamline_fp,461,1.3501181288458428,2.60607578774948,2.764735133642075,31.930331592465176
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,seamline_fp,461,1.5854310605971798,1.6042795928261628,2.0956999997082253,24.203546695940332
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,seamline_fp,461,3.396093272713077,3.396093272713077,3.798213229369771,43.8661217115945
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,4.69286193550756,4.719655313063928,4.741691662586373,60.56725502058077
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,1.059483903531934,1.0658487426391359,1.482266699231412,18.933501283779034
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,226,1.381572603146647,1.4665666615433472,1.6048456032540102,20.499243695640203
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,3.046114499792351,3.4826573991952254,3.6458690088353416,48.24973530819446
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,0.9976485632370565,1.0478999439574017,1.5151420857069422,20.051517049159926
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,220,2.14856813109628,2.1669227977950043,2.3952355574805884,31.698747642645618
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,444,1.2650926854340951,3.6484867527281635,3.781412171936887,58.91173361696139
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,444,0.6210368660967933,1.1455990154762083,1.3651814960926008,21.268564488545902
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,444,0.953987811384699,1.1818507453119294,1.2721822527798994,19.819701894492702
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,4.011190182487813,4.422555754371985,4.569818255973847,58.34354166172673
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,0.6158618529726352,0.7661684778768436,1.1470374480954237,14.64439577067046
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,140,1.8923518202774825,1.9142907877910018,2.1157477440886265,27.01206256760281
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,142,4.447144939107935,4.503085965254184,4.655039121604665,61.011172840669076
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,142,0.5814603424170317,0.719282016427007,1.1680954876191862,15.309619066095621
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,142,1.5532538097472304,1.5677536347070151,1.806679578681237,23.679208093235303
+M4,hybrid_unet_20m_xgboost,xgboost,3,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,4.709996600120029,4.709996600120029,4.782171397286767,61.096171474958
+M4,hybrid_unet_20m_xgboost,xgboost,3,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,0.6487109011993255,0.7043633079188844,1.3723080110348682,17.532363144954246
+M4,hybrid_unet_20m_xgboost,xgboost,3,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,143,1.299362669000402,1.3722477725599533,1.6728054801379884,21.37146538008775
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,overall,all_stratified_samples,3286,2.318122971007847,4.394195796425614,4.501095851410935,52.34276309566708
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,overall,all_stratified_samples,3286,0.32917928358533066,1.9113289372147817,2.4877825793534383,28.930158006700974
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,overall,all_stratified_samples,3286,0.9389399071555992,1.3876340731998469,1.610392194640449,18.727078897631944
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,dataset,fusioka_cv_test,1801,2.786370193344778,4.613104879645256,4.663088152087994,53.023221331668374
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,fusioka_cv_test,1801,0.3524133831408415,1.9688188332199703,2.4637073165835863,28.014417502523155
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,fusioka_cv_test,1801,1.1599963832790625,1.522624031973223,1.667630888262985,18.962361165808474
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,dataset,fusioka_seamlines,715,1.081128921123202,3.6417183139473788,3.800496613482254,44.13732850871569
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,fusioka_seamlines,715,0.1196898224027632,1.894169481026686,2.701927368525396,31.37901911245894
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,fusioka_seamlines,715,1.2667399792437006,1.6945243658107165,2.1081937012347307,24.483652378825365
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,dataset,calfire_review_233,770,2.371548293395778,4.580905070572838,4.772758606735121,58.68911370348912
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,dataset,calfire_review_233,770,0.4693615581906044,1.792796091070813,2.34524494817234,28.838740604141908
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,dataset,calfire_review_233,770,0.11751164086813155,0.7869282615535844,1.0142688642130475,12.47214569236896
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_outcome,TP,731,5.1652931088846685,5.175434293077619,5.210705741177085,54.26325778539613
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,TP,731,1.9262551394910405,1.9537757738472998,2.2705840362862095,23.64541254186639
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,TP,731,1.999534254192939,2.0000647278209556,2.121351040352554,22.091329672737483
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_outcome,FP,501,4.895311706435695,5.016397484456665,5.109204314335178,54.021422761947484
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,FP,501,1.2828826736370678,1.4002243603259965,2.344576030815329,24.790030925722466
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,FP,501,1.7376481782098463,1.7493406187821023,2.0039570729281686,21.18854631233005
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_outcome,FN,58,5.857639935128551,5.857639935128551,5.967585993958798,50.197565763632745
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,FN,58,-1.8148308764553052,1.8148308764553052,4.371126812238423,36.7686240031804
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,FN,58,1.026297021637157,1.0738229444772327,1.5494851635182918,13.033810233186848
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_outcome,TN,511,-3.033015314173163,3.2720179335638395,3.2942554128737647,49.63642527139641
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_outcome,TN,511,-2.565283821113617,2.565283821113617,2.640277886680061,39.78257287087207
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_outcome,TN,511,-0.5921585480773679,0.6682919466871688,0.7022367636846295,10.581001857731506
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fire_size,tiny_1_2px,151,4.499365605504116,4.548459682623633,4.630463047569081,48.8488909156
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,tiny_1_2px,151,1.739975738259717,1.8172410064390767,2.359085633037828,24.887082688052658
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,tiny_1_2px,151,2.117194578831781,2.1208271661693145,2.4896082885236486,26.264026396347347
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fire_size,small_3_10px,256,5.150193017303081,5.150193017303081,5.183339989467186,54.076568785144126
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,small_3_10px,256,1.8370989242653195,1.9524153195875442,2.303213034568671,24.028880672266343
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,small_3_10px,256,1.9765823755988094,1.9797999472575611,2.0986335103789315,21.89455054258953
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fire_size,large_gt_10px,382,5.543766387359785,5.543766387359785,5.573327033935938,55.67663954624206
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fire_size,large_gt_10px,382,1.4916195158230467,1.9875616956284605,2.5326644455412457,25.300909953313845
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fire_size,large_gt_10px,382,1.8206369044845534,1.8252758068777377,1.9041798946536659,19.022450500444098
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,saturation,fusioka_sat_swir_1,199,5.680199465707375,5.680199465707375,5.720885250513821,58.76078584648641
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,saturation,fusioka_sat_swir_1,199,1.4614636302591026,1.7984206264583515,2.3244756252455745,23.87532845693158
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,saturation,fusioka_sat_swir_1,199,1.662599929353344,1.662599929353344,1.6905287453558426,17.363885696582024
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,external_stratum,seamline_fp,465,3.426480992407017,3.8355314228090367,4.071007674600258,41.83232263708539
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,seamline_fp,465,1.5325253616034564,1.5593984924694924,2.764344070871581,28.405481466936532
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,seamline_fp,465,2.2694728054767173,2.2767154972099006,2.896375822987888,29.762195895978078
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,external_stratum,calfire_review_pred_hand_pos,224,5.598601726267328,5.598601726267328,5.725047210654468,61.288357773807
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_pred_hand_pos,224,1.6561498854030756,1.6744069973906985,2.2827095031960716,24.437093979799123
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_pred_hand_pos,224,0.6739060572493015,0.9792654540043648,1.3334092410010012,14.274548246393863
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,external_stratum,calfire_review_fp_hand_neg,246,5.132101372824187,5.132101372824187,5.4223029030519125,63.01656559755984
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_fp_hand_neg,246,1.6120226226961885,1.615490556947747,2.217675172846397,25.773232425856765
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_fp_hand_neg,246,0.3842374005267866,0.7031461144097119,0.9645893924085923,11.210201976583399
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,external_stratum,calfire_review_sat_swir,526,3.2731963046808716,4.76021679407322,5.015513605526702,61.606828849168224
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,external_stratum,calfire_review_sat_swir,526,0.9175226738591884,1.8212768106312782,2.2598517148522217,27.758333198017468
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,external_stratum,calfire_review_sat_swir,526,0.17359109264608125,0.7012531965209203,0.8657997082677642,10.634837952814314
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,3.9655410633818744,4.326415268192398,4.413256039129609,45.09423042525037
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,1.0093958523547184,1.2675654734782082,2.6610573724602475,27.19043111584344
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_tiny_1_2px,141,2.3286940797714264,2.3286940797714264,2.7124287004529744,27.71533845890618
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fp_size,fp_small_3_10px,146,4.713983241148925,4.780974418616196,4.8853200977350815,52.85285000148509
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_small_3_10px,146,1.281851397875907,1.360428516501848,2.317770036576118,25.075276467121903
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_small_3_10px,146,1.7516978156676337,1.7551742429487815,2.0401580492736238,22.07187353139301
+M4,hybrid_unet_20m_xgboost,xgboost,4,dl_spatial,True,applicable,fusioka_fp_size,fp_large_gt_10px,214,5.631627671867739,5.631627671867739,5.7204931107258306,60.938660677022234
+M4,hybrid_unet_20m_xgboost,xgboost,4,swir_physics,True,applicable,fusioka_fp_size,fp_large_gt_10px,214,1.4637808421508096,1.514780884830033,2.154341479352671,22.949539812669936
+M4,hybrid_unet_20m_xgboost,xgboost,4,local_contrast_texture,True,applicable,fusioka_fp_size,fp_large_gt_10px,214,1.3386354717190996,1.3636371275305608,1.5124624840149254,16.111799510307826

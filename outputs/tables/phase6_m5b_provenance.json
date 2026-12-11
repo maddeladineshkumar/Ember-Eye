@@ -1,0 +1,345 @@
+{
+  "artifact_status": "package_specific_historical_pre_d09_hashes",
+  "artifact_status_note": "PACKAGE-SPECIFIC / STALE FOR D-09 (Phase A audit, 2026-12-11): Complete for its recorded pre-D-09 Phase 3 M1/M4 checkpoints (254305e72e6453fe / 3d5cb5acb8cd3517) from 2026-12-09. Threshold-stratified sample manifests and LOGO/TreeSHAP do not reflect D-09 hashes (359f46fe4ef5c9cd / 868103e4df50e0e0); refresh once after final model selection in Phase D.",
+  "collinearity_disclosure": {
+    "note": "Cross-group collinearity between dl_spatial and SWIR physics/local contrast features means marginal TreeSHAP splits attribution across correlated predictors while Leave-One-Group-Out \u0394PR-AUC measures unique non-redundant group information.",
+    "pairwise_table": "outputs/tables/phase6_m5b_collinearity_disclosure.csv",
+    "r2_vif_table": "outputs/tables/phase6_m5b_collinearity_r2_vif.csv"
+  },
+  "completed_at": "2026-12-10T19:04:59Z",
+  "config_hashes": {
+    "M1": "254305e72e6453fe",
+    "M2": "834683611a2a081d",
+    "M4": "3d5cb5acb8cd3517",
+    "M5": "6ff30bfae6e2380c"
+  },
+  "elapsed_sec": 8918.45,
+  "feature_groups": {
+    "dl_spatial": [
+      "p_dl",
+      "dl_logit",
+      "h_dl_entropy",
+      "p_dl_3x3_mean",
+      "p_dl_9x9_max"
+    ],
+    "local_contrast_texture": [
+      "b12_local_contrast_15x15",
+      "ratio_12_8a_local_contrast_15x15",
+      "b12_3x3_max",
+      "b12_grad_energy",
+      "b12_laplacian_energy"
+    ],
+    "swir_physics": [
+      "b12_swir2",
+      "b11_swir1",
+      "b8a_nir",
+      "swir_ratio_12_11",
+      "swir_nir_ratio_12_8a",
+      "swir_diff_12_11",
+      "swir_nir_diff_12_8a",
+      "sat_swir"
+    ]
+  },
+  "feature_ordering": {
+    "M1": [
+      "b12_swir2",
+      "b11_swir1",
+      "b8a_nir",
+      "swir_ratio_12_11",
+      "swir_nir_ratio_12_8a",
+      "swir_diff_12_11",
+      "swir_nir_diff_12_8a",
+      "sat_swir",
+      "b12_local_contrast_15x15",
+      "ratio_12_8a_local_contrast_15x15",
+      "b12_3x3_max",
+      "b12_grad_energy",
+      "b12_laplacian_energy"
+    ],
+    "M4": [
+      "p_dl",
+      "dl_logit",
+      "h_dl_entropy",
+      "p_dl_3x3_mean",
+      "p_dl_9x9_max",
+      "b12_swir2",
+      "b11_swir1",
+      "b8a_nir",
+      "swir_ratio_12_11",
+      "swir_nir_ratio_12_8a",
+      "swir_diff_12_11",
+      "swir_nir_diff_12_8a",
+      "sat_swir",
+      "b12_local_contrast_15x15",
+      "ratio_12_8a_local_contrast_15x15",
+      "b12_3x3_max",
+      "b12_grad_energy",
+      "b12_laplacian_energy"
+    ]
+  },
+  "m1_dl_spatial_policy": "N/A (not applicable; never reported as 0.0)",
+  "m2_oof_vs_ensemble_distinction": "Matched Phase 3 M4 training Parquets (data/features/m4_train_fold*.parquet) use single held-out inner-fold M2 OOF dl_spatial predictions from outputs/predictions/m2_oof_dl_spatial_fold*.parquet, whereas held-out Fusioka outer_test, Fusioka Seamlines, and CalFire 233-chip evaluation & M5b TreeSHAP features use the 4-model inner-fold M2 ensemble logits from data/features/m2_handoff/*_zdl_f16.parquet.",
+  "m5a_clean_rebuild_package": {
+    "cal_prediction_source": "nested_pair_oof_m4_with_3model_blind_m2_ensemble_full_valid_outer_train",
+    "cfg_m4_hash": "3d5cb5acb8cd3517",
+    "cfg_m5_hash": "6ff30bfae6e2380c",
+    "clean_rebuild_tag": "nested_v2",
+    "eval_prediction_source": "m4_refit_on_outer_train_with_4model_m2_ensemble",
+    "generated_at": "2026-12-10T16:02:48Z",
+    "note": "Phase 5 M5a clean-rebuild conformal triage results (outputs/tables/phase5_m5a_*.csv and outputs/tables/m5_clean_v2/) use the separate nested_v2 M4 model package trained on fixed 40-epoch nested Stage-1 M2 without validation early stopping. Phase 6 M5b primary M1 vs. M4 comparison uses the matched 5-fold Phase 3 M1 and M4 checkpoints (outputs/checkpoints/phase3_gbdt/) because no matching nested_v2 M1 checkpoint set exists."
+  },
+  "m5a_model_package_distinction": "Phase 5 M5a clean-rebuild conformal triage results (outputs/tables/phase5_m5a_*.csv and outputs/tables/m5_clean_v2/) use the separate nested_v2 M4 model package trained on fixed 40-epoch nested Stage-1 M2 without validation early stopping. Phase 6 M5b primary M1 vs. M4 comparison uses the matched 5-fold Phase 3 M1 and M4 checkpoints (outputs/checkpoints/phase3_gbdt/) because no matching nested_v2 M1 checkpoint set exists.",
+  "matched_package_hashes": {
+    "M1": "254305e72e6453fe",
+    "M2": "834683611a2a081d",
+    "M4": "3d5cb5acb8cd3517",
+    "M5": "6ff30bfae6e2380c"
+  },
+  "matched_phase3_models": {
+    "0": {
+      "M1_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "58abafe451d805d0f53978074e5c28239472570dd8b92c02a5a178cb0584d53f",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_lightgbm_fold0_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.945,
+        "tuned_n_trees": 160
+      },
+      "M1_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "f12885cd248e1cfa7f79105bfad3ffb852cd22e5799b8fa4296aac64bad90e0a",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_xgboost_fold0_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.935,
+        "tuned_n_trees": 146
+      },
+      "M4_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "5f916a4a5d5158f68ceab53739abca37236c78bae800262581476c0ae54212d9",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_lightgbm_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.95,
+        "tuned_n_trees": 112
+      },
+      "M4_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "3bab0794acc22c6cc73eb68aaffa353da38e928c1fc22223efecb850d823abae",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_xgboost_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.785,
+        "tuned_n_trees": 256
+      }
+    },
+    "1": {
+      "M1_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "1779705a8139ad7206634ec29b178efe4c76ab13fcda158578efb91efd62d77a",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_lightgbm_fold1_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.945,
+        "tuned_n_trees": 367
+      },
+      "M1_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "8ce4d9ab1108488f9a1214cfcc67e5f4363ae980f7e66cf1876667b38d491336",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_xgboost_fold1_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.91,
+        "tuned_n_trees": 240
+      },
+      "M4_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "ff8153a9f7f31abcf1cf4f501dc455743e034ba9d91866b0aa08e778ec031bc4",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_lightgbm_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.95,
+        "tuned_n_trees": 297
+      },
+      "M4_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "09684fe71baa4f87ac8170026be54992e4992a076817274c4aa1e671b92e7d7a",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_xgboost_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.945,
+        "tuned_n_trees": 291
+      }
+    },
+    "2": {
+      "M1_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "468162cb6cbaa5bacfa7ec10f06bde7dd0efe9e226e47b53b21180c1b5ad0a2c",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_lightgbm_fold2_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.94,
+        "tuned_n_trees": 297
+      },
+      "M1_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "8e931124344b73e0cf3b1bcda947e0c86a0c7cb7ecd19e6996754d395a819f69",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_xgboost_fold2_254305e7_20261209T121200Z_prov_refresh",
+        "threshold": 0.92,
+        "tuned_n_trees": 402
+      },
+      "M4_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_sha256": "a2ce4c93ee8488fa1fa72d561491031563a8a12b13aa04a24485cc2142cbf471",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_lightgbm_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.95,
+        "tuned_n_trees": 308
+      },
+      "M4_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
+        "checkpoint_sha256": "fc6b525f4d7fa78258af280f6a6ab076f33357703d4e39a139797dc4ad3d00a8",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_xgboost_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
+        "threshold": 0.925,
+        "tuned_n_trees": 207
+      }
+    },
+    "3": {
+      "M1_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_sha256": "7d4323121e6992637df10f1b145a1e0082698821d2ab749137198c9ec5b8fa21",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_lightgbm_fold3_254305e7_20261209T123400Z_prov_refresh",
+        "threshold": 0.805,
+        "tuned_n_trees": 376
+      },
+      "M1_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
+        "checkpoint_sha256": "c3b259a0fa9fbde7b360b257c6c9ae505ea163d742e5647b48919219e2e8fdf3",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_xgboost_fold3_254305e7_20261209T123400Z_prov_refresh",
+        "threshold": 0.93,
+        "tuned_n_trees": 194
+      },
+      "M4_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_sha256": "0fe609f9381c8e6899d2617baba79d797d20644d8a6c30d6fc1131c6554db696",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_lightgbm_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
+        "threshold": 0.945,
+        "tuned_n_trees": 214
+      },
+      "M4_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
+        "checkpoint_sha256": "d372d242d01c34b7ef378bdf8fe4242b4c01ea5f61e51180c71da3e5a83d1920",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_xgboost_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
+        "threshold": 0.92,
+        "tuned_n_trees": 148
+      }
+    },
+    "4": {
+      "M1_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_sha256": "bfa941e48d2c50c31324dd0197c2e1cea83c583883ef0ae09e7a120cae0a84f9",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_lightgbm_fold4_254305e7_20261209T123400Z_prov_refresh",
+        "threshold": 0.67,
+        "tuned_n_trees": 290
+      },
+      "M1_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
+        "checkpoint_sha256": "04ff149e3f41d015be95870743a1ec197197c49bceff3d1477309c22f1a35fd9",
+        "config_hash": "254305e72e6453fe",
+        "run_id": "m1_xgboost_fold4_254305e7_20261209T123400Z_prov_refresh",
+        "threshold": 0.84,
+        "tuned_n_trees": 203
+      },
+      "M4_lightgbm": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_sha256": "7b8c17133e7f057738140da6f20952a67a0a0b2b7c16418f6b470185f327fab9",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_lightgbm_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
+        "threshold": 0.95,
+        "tuned_n_trees": 264
+      },
+      "M4_xgboost": {
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
+        "checkpoint_sha256": "3385c73c53ebbb04856e6c2ad1ca1c8704cd6e398fa794f9f69f043897bdfe5f",
+        "config_hash": "3d5cb5acb8cd3517",
+        "run_id": "m4_xgboost_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
+        "threshold": 0.95,
+        "tuned_n_trees": 222
+      }
+    }
+  },
+  "metric_contract_version": "v1.0",
+  "outputs": {
+    "additivity_residuals_csv": "outputs/tables/phase6_m5b_additivity_residuals.csv",
+    "collinearity_disclosure_csv": "outputs/tables/phase6_m5b_collinearity_disclosure.csv",
+    "collinearity_r2_vif_csv": "outputs/tables/phase6_m5b_collinearity_r2_vif.csv",
+    "figures": [
+      "outputs/figures/phase6_m5b_treeshap_m1_vs_m4.png",
+      "outputs/figures/phase6_m5b_logo_ablation_and_collinearity.png"
+    ],
+    "logo_ablation_fold_csv": "outputs/tables/phase6_m5b_logo_ablation_fold.csv",
+    "logo_ablation_summary_csv": "outputs/tables/phase6_m5b_logo_ablation_summary.csv",
+    "sample_manifest_csv": "outputs/tables/phase6_m5b_sample_manifest.csv",
+    "treeshap_feature_summary_csv": "outputs/tables/phase6_m5b_treeshap_feature_summary.csv",
+    "treeshap_group_fold_csv": "outputs/tables/phase6_m5b_treeshap_group_fold.csv",
+    "treeshap_group_summary_csv": "outputs/tables/phase6_m5b_treeshap_group_summary.csv"
+  },
+  "phase": "phase6_m5b_treeshap_and_logo_ablation",
+  "registry_updates": {
+    "logo_runs_logged": 50,
+    "registry_audit": {
+      "experiment_run_status_counts": {
+        "completed": 180,
+        "failed": 12
+      },
+      "foreign_keys_enabled": true,
+      "nan_inf_patch_rows": 0,
+      "normalization_stats_rows": 15,
+      "patch_counts_by_dataset": {
+        "calfire": 2148,
+        "fusioka_s2": 12584,
+        "fusioka_seamlines": 1278
+      },
+      "running_experiment_runs": 0,
+      "tables": [
+        "conformal_audit",
+        "experiment_runs",
+        "normalization_stats",
+        "patches"
+      ]
+    },
+    "treeshap_runs_logged": 20
+  },
+  "seed": 42,
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1",
+  "storage_audit": {
+    "features_cap_mb": 2048.0,
+    "features_total_mb": 1211.501,
+    "logs_cap_mb": 5.0,
+    "logs_total_mb": 0.048,
+    "outputs_cap_mb": 200.0,
+    "outputs_total_mb": 84.726
+  },
+  "treeshap_protocol": {
+    "additivity_atol": 0.0001,
+    "all_additivity_checks_passed": true,
+    "explanation_samples_parquet": "data/features/phase6_m5b_explanation_samples.parquet",
+    "feature_perturbation": "tree_path_dependent",
+    "global_max_abs_residual": 1.5016645193099976e-05,
+    "min_samples_required_per_model": 10000,
+    "sample_counts_by_model": {
+      "M1_lightgbm": {
+        "n_total_samples": 17022
+      },
+      "M1_xgboost": {
+        "n_total_samples": 17029
+      },
+      "M4_lightgbm": {
+        "n_total_samples": 16744
+      },
+      "M4_xgboost": {
+        "n_total_samples": 16781
+      }
+    },
+    "space": "raw_log_odds"
+  }
+}
