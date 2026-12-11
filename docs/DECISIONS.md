@@ -86,7 +86,7 @@ All Phase 0 protocol decisions (`D-01`–`D-06`) were accepted on `2026-12-08` p
 - **ID and title:** D-04 — Metric Contract v1 (`metric_contract_version = "v1.0"`)
 - **Status:** accepted
 - **Decision and exact value:**
-  - **Contract identifier:** `metric_contract_version = "v1.0"`.
+  - **Contract identifier & scope:** `metric_contract_version = "v1.0"`. This identifier versions **evaluation metric formulas, valid/ignore pixel masking, zero-positive tile handling, AP/PR-AUC averaging, 8-connected component size bins (`1–2 px`, `3–10 px`, `> 10 px`), FP component attribution, and CalFire evaluation units**. It does **not** freeze a single threshold search grid across stages or protocol revisions: threshold search policies (`B_RULES` deterministic rules; `M2` D-04 181-point grid `0.05..0.95`; `M1`/`M4` D-07 181-point grid `0.05..0.95` vs. `D-09` 1,900-point grid `0.05..0.9999`) are tracked separately via `DECISIONS.md`, `threshold_selection_method`, `threshold_policy` in comparison tables, and `config_hash` (`254305e72e6453fe`/`3d5cb5acb8cd3517` vs. `359f46fe4ef5c9cd`/`868103e4df50e0e0`). Never mix pre-D-09 and D-09 M1/M4 rows in a comparison without explicit provenance labeling.
   - **Valid-pixel mask:** Include only pixels satisfying `valid_mask` (`all(dn != 0)` across `(B12, B11, B8A)` on Fusioka S2 and Seamlines; `mask != 255` on CalFire rule-mask evaluation). Apply the exact same valid-pixel mask across `B_RULES`, `M1`, `M2`, `M4`, and `B_DAFDM`.
   - **Probabilities, binary predictions, and `B_RULES`:**
     - Continuous models (`M1`, `M2`, `M4`, optional `B_DAFDM`) output `p_hat` in `[0, 1]` on every valid native `20 m` pixel; binary mask is `p_hat >= tau*`.
@@ -143,6 +143,24 @@ All Phase 0 protocol decisions (`D-01`–`D-06`) were accepted on `2026-12-08` p
 - **Owner and date:** Phase 3 engineering & protocol audit · accepted 2026-12-09
 - **Affected documents/configs:** `configs/m1_tabular.yaml`, `configs/m4_hybrid.yaml`, `src/models/tabular_gbdt.py`
 - **Affected runs and required reruns:** All Phase 3–6 `M1`, `M4`, `M5a`, `M5b` runs (`B_RULES` Phase 1 and `M2` Phase 2 are unaffected).
+
+### D-08 — Exact Finite-Sample Conformal Rank for M5a
+- **ID and title:** D-08 — Exact Finite-Sample Conformal Rank for M5a
+- **Status:** accepted
+- **Decision and exact value:** For calibration sample size `n` and alpha `α`, compute `k = min(ceil((n + 1) * (1 - α)), n)` and select the `k`th smallest score, counting from 1. The streaming implementation uses the equivalent zero-based index `k - 1`. Keep `quantile_method: "higher"` as a record of higher order-statistic selection; do not obtain the value by applying NumPy's interpolated “higher” quantile to `k/n`.
+- **Evidence and rationale:** The previous calculation selected NumPy's next higher order statistic for cases where `k < n`; the existing test used the same calculation as the implementation and therefore did not independently verify the rank. Hand-ranked examples and independent sorted-score expectations now define the intended behavior.
+- **Owner and date:** Student project lead · accepted 2026-12-11 under authorization to execute the improvement plan
+- **Affected documents/configs:** `src/uq_xai/conformal.py`, `configs/m5_uq_xai.yaml`, `docs/exact_implementation.md`, `docs/PIPELINE_AND_EXPERIMENTS.md`, `tests/test_conformal.py`, `tests/test_environment.py`
+- **Affected runs and required reruns:** All Phase 5 M5a calibration, conformal audit, pixel/patch/scene summary, Seamlines, and CalFire results must be regenerated with the corrected rank. M1/M2/M4 fitting and M5b are unchanged unless the final model package changes.
+
+### D-09 — Expanded Inner-Fold Threshold Search for M1 and M4
+- **ID and title:** D-09 — Expanded Inner-Fold Threshold Search for M1 and M4
+- **Status:** accepted
+- **Decision and exact value:** For M1 and M4, sweep `1,900` evenly spaced cutoffs from `0.05` through `0.9999` inside each outer-training split. Keep the D-04 tie-breaking rule and D-07 Horvitz–Thompson weighted scene-macro fire F1 objective. Use the same search range for both GBDT stages and both libraries.
+- **Evidence and rationale:** Re-running the saved `inner_cluster_4fold_oof` probabilities reproduced every old M4 threshold exactly on the accepted `0.05–0.95`/`181`-point grid. A training-only diagnostic on the wider grid selected M4 thresholds from `0.9459–0.9994` for LightGBM and `0.9639–0.9979` for XGBoost, with mean inner objective increases of about `0.091` and `0.108`, respectively. These are inner selection scores, not held-out performance claims. The diagnostic used no outer-test, Seamlines, or CalFire results.
+- **Owner and date:** Student project lead · accepted 2026-12-11 under authorization to execute the improvement plan
+- **Affected documents/configs:** `configs/m1_tabular.yaml`, `configs/m4_hybrid.yaml`, `src/models/tabular_gbdt.py`, `docs/DECISIONS.md`
+- **Affected runs and required reruns:** Re-run all five outer folds for M1/M4 LightGBM/XGBoost, regenerate same-fold Phase 3 comparisons and tables, and rescore Seamlines and CalFire with the newly selected thresholds. Regenerate Phase 6 threshold-stratified sample manifests and reports if M1/M4 thresholds change. M2 is unaffected. M5a will be recalculated with D-08 on the finally selected model package.
 
 ---
 

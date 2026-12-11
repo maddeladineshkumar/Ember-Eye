@@ -1,7 +1,7 @@
 # Product Requirements Document
 
 **Project:** ConformalFire-MLDL — Sentinel-2 Active-Fire Segmentation  
-**Document status:** Product baseline for implementation; Phases 0 and 1 have passed and closed. Phase 1 evidence includes the raw-file checksum inventory, reconciled dataset counts, audited split manifest, SQLite registry, and five-fold `B_RULES` results.  
+**Document status:** Product baseline for implementation. Phases 0–1 are closed (`D-01`–`D-09` recorded), Phase 2 (`M2`) is complete, and Phase 3 + zero-shot Phase 4 are reconciled under `D-09` (`M1` `359f46fe4ef5c9cd`, `M4` `868103e4df50e0e0`); pre-`D-09` (`254305e72e6453fe` / `3d5cb5acb8cd3517`) historical outputs are preserved separately. Saved `M5a` (`nested_v2`, predating `D-08`) is stale, saved `M5b` is specific to its historical pre-`D-09` M1/M4 hashes, and final `M5a`/`M5b` + the macro-regional holdout await model selection in Phases B–D. See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) for current readiness.  
 **Document owner:** Student project lead  
 **Authority:** This PRD defines intended users, product scope, requirements, constraints, and acceptance criteria. `IMPLEMENTATION_PLAN.md` defines execution order. The data, pipeline, and exact implementation specifications define technical details.
 

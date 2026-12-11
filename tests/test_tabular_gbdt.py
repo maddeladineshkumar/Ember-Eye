@@ -1205,3 +1205,86 @@ def test_xgboost_cuda_fit_and_cpu_eval_emits_no_device_mismatch_warning(tmp_path
         if "mismatched devices" in str(w.message) or "Falling back to prediction using DMatrix" in str(w.message)
     ]
     assert xgb_device_warnings == []
+
+
+def test_phase3_comparison_rejects_mixed_config_hashes_and_labels_policy(tmp_path: Path) -> None:
+    """Verify reporting rejects mixed config hashes within a model and records hash + threshold policy."""
+    tables_dir = tmp_path / "outputs" / "tables"
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    cfg = load_config("configs/base.yaml")
+    cfg["paths"]["tables_dir"] = str(tables_dir)
+    manifest_id = str(cfg["splits"]["split_manifest_id"])
+
+    def _make_rows(stage: str, model_name: str, cfg_hash: str | None) -> list[dict[str, Any]]:
+        rows = []
+        for f in range(5):
+            r: dict[str, Any] = {
+                "run_id": f"{stage.lower()}_{model_name}_f{f}",
+                "model_stage": stage,
+                "model_name": model_name,
+                "outer_fold": f,
+                "split_manifest_id": manifest_id,
+                "metric_contract_version": METRIC_CONTRACT_VERSION,
+                "threshold": np.nan if stage == "B_RULES" else 0.9,
+                "threshold_selection_method": "deterministic_rule" if stage == "B_RULES" else "inner_cluster_4fold_oof_ht_scene_macro_f1",
+                "tuning_split": None if stage == "B_RULES" else "outer_train",
+                "micro_tp": 10,
+                "micro_fp": 2,
+                "micro_fn": 1,
+                "micro_tn": 1000,
+                "valid_pixels": 1013,
+                "gt_fire_pixels": 11,
+                "micro_precision": 10 / 12,
+                "micro_recall": 10 / 11,
+                "micro_f1": 20 / 23,
+                "micro_iou": 10 / 13,
+                "scene_macro_f1": 0.85,
+                "scene_macro_iou": 0.75,
+                "pr_auc": np.nan if stage == "B_RULES" else 0.9,
+                "iou_tiny_1_2px": 0.5,
+                "recall_tiny_1_2px": 0.5,
+                "tp_tiny_1_2px": 2,
+                "fp_tiny_1_2px": 1,
+                "fn_tiny_1_2px": 1,
+                "iou_small_3_10px": 0.8,
+                "recall_small_3_10px": 0.8,
+                "tp_small_3_10px": 4,
+                "fp_small_3_10px": 1,
+                "fn_small_3_10px": 0,
+                "iou_large_gt_10px": 1.0,
+                "recall_large_gt_10px": 1.0,
+                "tp_large_gt_10px": 4,
+                "fp_large_gt_10px": 0,
+                "fn_large_gt_10px": 0,
+                "zero_fire_tile_fp_pixels": 0,
+                "zero_fire_tile_valid_pixels": 100,
+                "zero_fire_tile_fp_rate": 0.0,
+            }
+            if cfg_hash is not None:
+                r["config_hash"] = cfg_hash
+            rows.append(r)
+        return rows
+
+    b_rows = [row for n in ("Kato", "Liu", "Murphy", "Voting", "Intersection") for row in _make_rows("B_RULES", n, None)]
+    m2_rows = _make_rows("M2", "resnet18_unet_3band", None)
+    m1_rows = _make_rows("M1", "pure_physics_20m_lightgbm", "hash_m1_a") + _make_rows("M1", "pure_physics_20m_xgboost", "hash_m1_a")
+    m4_rows = _make_rows("M4", "hybrid_unet_20m_lightgbm", "hash_m4_a") + _make_rows("M4", "hybrid_unet_20m_xgboost", "hash_m4_a")
+
+    pd.DataFrame(b_rows).to_csv(tables_dir / "b_rules_fold_metrics.csv", index=False)
+    pd.DataFrame(m2_rows).to_csv(tables_dir / "m2_fold_metrics.csv", index=False)
+    pd.DataFrame(m1_rows).to_csv(tables_dir / "m1_fold_metrics.csv", index=False)
+    pd.DataFrame(m4_rows).to_csv(tables_dir / "m4_fold_metrics.csv", index=False)
+    (tables_dir / "m2_oof_provenance.json").write_text(json.dumps({"config_hash": "hash_m2"}), encoding="utf-8")
+
+    res = build_phase3_comparison_tables(cfg=cfg, repo_root=tmp_path)
+    sum_df = pd.read_csv(res["summary_comparison_csv"])
+    assert {"config_hash", "threshold_policy"}.issubset(sum_df.columns)
+    assert set(sum_df.loc[sum_df["model_stage"] == "M1", "config_hash"]) == {"hash_m1_a"}
+    assert set(sum_df.loc[sum_df["model_stage"] == "M2", "config_hash"]) == {"hash_m2"}
+
+    # Mixing hashes within M1 fold rows must raise ValueError
+    m1_mixed = pd.DataFrame(m1_rows)
+    m1_mixed.loc[0, "config_hash"] = "hash_m1_stale"
+    m1_mixed.to_csv(tables_dir / "m1_fold_metrics.csv", index=False)
+    with pytest.raises(ValueError, match="mixes multiple config_hashes"):
+        build_phase3_comparison_tables(cfg=cfg, repo_root=tmp_path)

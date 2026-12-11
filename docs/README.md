@@ -2,7 +2,7 @@
 
 This folder holds all **13 active specifications, plans, research blueprints, and operational policies** for **`ConformalFire-MLDL`** (*Two-Stage Spatial Deep Learning and Native `20 m` SWIR Physics Stacking with Non-Empty Conformal Triage and Disentangled TreeSHAP for Sentinel-2 Active-Fire Segmentation*).
 
-> **Checkout & Readiness Note:** Phases 0 and 1 are **passed and closed**. Phase 1 evidence is recorded in `data/file_inventory_sha256.csv`, `outputs/tables/`, and `data/active_fire_registry.db`; the full test suite passed with 31 tests on 2026-12-08. Phase 2 is next.
+> **Checkout & Readiness Note:** Phases 0–1 are closed, Phase 2 (`M2` `834683611a2a081d`) is complete, and **Phase A** of [FINAL_RESULTS_IMPROVEMENT_PLAN.md](FINAL_RESULTS_IMPROVEMENT_PLAN.md) reconciles Phase 3 and zero-shot Phase 4 under `D-09` (`M1` `359f46fe4ef5c9cd`, `M4` `868103e4df50e0e0`). Historical pre-`D-09` (`254305e72e6453fe` / `3d5cb5acb8cd3517`) Phase 3/4 tables are preserved in `outputs/tables/historical_pre_d09/`. Saved **Phase 5 (`M5a`, `nested_v2`) is stale** (predates `D-08` and is not the final selected model package), saved **Phase 6 (`M5b`) is specific to the historical pre-`D-09` M1/M4 hashes**, and the `>= 1,000 km` macro-regional holdout awaits final Phase D freeze. See [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) and [PHASE_ROADMAP.md](PHASE_ROADMAP.md) for current readiness vs. historical protocol evidence.
 
 ---
 
@@ -16,7 +16,7 @@ Read the documentation in this sequence—from **scope & plan** → **research n
 |---:|---|---|
 | **01** | **[PRD.md](PRD.md)** | Product scope, intended users, objectives, included/excluded boundaries, acceptance criteria (`PR-01`–`PR-10`), open protocol gates, risks, and document precedence. |
 | **02** | **[IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md)** | Gated execution order (**Phases 0–6**), phase-specific deliverables, exit gates, stop/recovery rules, cross-phase metric & logging contract, and current readiness statement. |
-| **03** | **[DECISIONS.md](DECISIONS.md)** | Protocol Decision Log tracking open choices (`D-01`–`D-06`: source pins, cluster split algorithm, `20×` sampling allocation, metric contract, CalFire incident verification, runtime profile) that must be locked before scoring. |
+| **03** | **[DECISIONS.md](DECISIONS.md)** | Protocol Decision Log tracking locked and updated protocol decisions (`D-01`–`D-09`: source pins, cluster split algorithm, `20×` sampling allocation, metric contract scope, CalFire schema, runtime profile, `D-07` GBDT warmup/HT objective, `D-08` conformal rank, `D-09` expanded M1/M4 threshold grid). |
 | **04** | **[PHASE_ROADMAP.md](PHASE_ROADMAP.md)** | One-page status index showing phase dependencies (`0 → 6`), model flow (`M2 → M4 → M5`), and shared acceptance gates. |
 
 ### Track 2 — Scientific Novelty & Literature Positioning (`05–08`)

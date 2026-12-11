@@ -1,0 +1,570 @@
+{
+  "b_dafdm_status": "not_implemented_optional_baseline",
+  "calfire_diagnostics": {
+    "duplicate_chips": 0,
+    "hand_negative_chips": 178,
+    "hand_positive_chips": 55,
+    "ignore_pixels": 578,
+    "n_reviewed_chips": 233,
+    "n_test_chips": 432,
+    "nonfinite_prob_count": 0,
+    "rule_fire_pixels": 71451,
+    "sat_rule_fire_pixels": 55433,
+    "sat_valid_pixels": 3883815,
+    "skipped_chips": 0,
+    "valid_pixels": 113245630
+  },
+  "calfire_stretch_max": [
+    0.6,
+    0.5,
+    0.45
+  ],
+  "completed_at": "2026-12-09T15:23:44Z",
+  "config_hashes": {
+    "M1": "254305e72e6453fe",
+    "M2": "834683611a2a081d",
+    "M4": "3d5cb5acb8cd3517"
+  },
+  "figures_written": [
+    "outputs/figures/phase4_seamlines_commission_and_calfire_transfer.png",
+    "outputs/figures/phase4_calfire_incident_and_saturation_diagnostics.png"
+  ],
+  "folds_verified": {
+    "0": {
+      "models": {
+        "M1_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+            "sha256": "58abafe451d805d0f53978074e5c28239472570dd8b92c02a5a178cb0584d53f",
+            "size_bytes": 521094
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_lightgbm",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_lightgbm_fold0_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.945
+        },
+        "M1_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "f12885cd248e1cfa7f79105bfad3ffb852cd22e5799b8fa4296aac64bad90e0a",
+            "size_bytes": 233068
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_xgboost",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_xgboost_fold0_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.935
+        },
+        "M2_unet": {
+          "checkpoint_identity": null,
+          "config_hash": "834683611a2a081d",
+          "handoff_source": {
+            "calfire_test": {
+              "count": 432,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/calfire_test_fold0_zdl_f16.parquet",
+                "sha256": "624699a206d2b4184d251cbdba1b3d9b4e11cc33f54cfa70b8bf086e5943799d",
+                "size_bytes": 72425557
+              }
+            },
+            "seamlines": {
+              "count": 1278,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/seamlines_fold0_zdl_f16.parquet",
+                "sha256": "31371c6b297f3f8e2d5e0d381041614dbf3b9eab67387de01efdfe58a8750da1",
+                "size_bytes": 45330081
+              }
+            }
+          },
+          "model_name": "resnet18_unet_3band",
+          "model_stage": "M2",
+          "note": "Phase 2 temporary .pth checkpoints removed per <200 MB cap after verified handoff export.",
+          "run_id": "m2_resnet18_unet_3band_fold0_83468361",
+          "threshold": 0.74
+        },
+        "M4_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+            "sha256": "5f916a4a5d5158f68ceab53739abca37236c78bae800262581476c0ae54212d9",
+            "size_bytes": 275703
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_lightgbm",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_lightgbm_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.95
+        },
+        "M4_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "3bab0794acc22c6cc73eb68aaffa353da38e928c1fc22223efecb850d823abae",
+            "size_bytes": 338512
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_xgboost",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_xgboost_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.785
+        }
+      },
+      "normalization": {
+        "B11": {
+          "mean": 0.23879506768954215,
+          "std": 0.14009337750291437
+        },
+        "B12": {
+          "mean": 0.159740474670928,
+          "std": 0.11949714977448414
+        },
+        "B8A": {
+          "mean": 0.31196429133138215,
+          "std": 0.17052646669122176
+        }
+      }
+    },
+    "1": {
+      "models": {
+        "M1_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+            "sha256": "1779705a8139ad7206634ec29b178efe4c76ab13fcda158578efb91efd62d77a",
+            "size_bytes": 1339834
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_lightgbm",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_lightgbm_fold1_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.945
+        },
+        "M1_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "8ce4d9ab1108488f9a1214cfcc67e5f4363ae980f7e66cf1876667b38d491336",
+            "size_bytes": 340532
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_xgboost",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_xgboost_fold1_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.91
+        },
+        "M2_unet": {
+          "checkpoint_identity": null,
+          "config_hash": "834683611a2a081d",
+          "handoff_source": {
+            "calfire_test": {
+              "count": 432,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/calfire_test_fold1_zdl_f16.parquet",
+                "sha256": "ea563cf15f46a4ae933acc30d94d28b5ac2e36e92ebb3b44c74d7e6142ee182c",
+                "size_bytes": 59488269
+              }
+            },
+            "seamlines": {
+              "count": 1278,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/seamlines_fold1_zdl_f16.parquet",
+                "sha256": "6b69fa491691c5784a5ecb53aad53a9d3feef6b364d049d283d4152111266605",
+                "size_bytes": 39060790
+              }
+            }
+          },
+          "model_name": "resnet18_unet_3band",
+          "model_stage": "M2",
+          "note": "Phase 2 temporary .pth checkpoints removed per <200 MB cap after verified handoff export.",
+          "run_id": "m2_resnet18_unet_3band_fold1_83468361",
+          "threshold": 0.95
+        },
+        "M4_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+            "sha256": "ff8153a9f7f31abcf1cf4f501dc455743e034ba9d91866b0aa08e778ec031bc4",
+            "size_bytes": 823689
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_lightgbm",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_lightgbm_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.95
+        },
+        "M4_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "09684fe71baa4f87ac8170026be54992e4992a076817274c4aa1e671b92e7d7a",
+            "size_bytes": 336414
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_xgboost",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_xgboost_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.945
+        }
+      },
+      "normalization": {
+        "B11": {
+          "mean": 0.2512130292493283,
+          "std": 0.14996435773425348
+        },
+        "B12": {
+          "mean": 0.17780440463999705,
+          "std": 0.1288776503517336
+        },
+        "B8A": {
+          "mean": 0.304411457299078,
+          "std": 0.18092583190165817
+        }
+      }
+    },
+    "2": {
+      "models": {
+        "M1_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+            "sha256": "468162cb6cbaa5bacfa7ec10f06bde7dd0efe9e226e47b53b21180c1b5ad0a2c",
+            "size_bytes": 1192369
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_lightgbm",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_lightgbm_fold2_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.94
+        },
+        "M1_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "8e931124344b73e0cf3b1bcda947e0c86a0c7cb7ecd19e6996754d395a819f69",
+            "size_bytes": 520439
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_xgboost",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_xgboost_fold2_254305e7_20261209T121200Z_prov_refresh",
+          "threshold": 0.92
+        },
+        "M2_unet": {
+          "checkpoint_identity": null,
+          "config_hash": "834683611a2a081d",
+          "handoff_source": {
+            "calfire_test": {
+              "count": 432,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/calfire_test_fold2_zdl_f16.parquet",
+                "sha256": "7cf4e4a08c371a9e6986c1deb593209e8e116254de0aec5e06bf8a94a25c45e5",
+                "size_bytes": 76218733
+              }
+            },
+            "seamlines": {
+              "count": 1278,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/seamlines_fold2_zdl_f16.parquet",
+                "sha256": "0b40ca0aa8177af88b4eee79018deecd12a391f926dbd6bfab6fc22ec82825bc",
+                "size_bytes": 50567335
+              }
+            }
+          },
+          "model_name": "resnet18_unet_3band",
+          "model_stage": "M2",
+          "note": "Phase 2 temporary .pth checkpoints removed per <200 MB cap after verified handoff export.",
+          "run_id": "m2_resnet18_unet_3band_fold2_83468361",
+          "threshold": 0.945
+        },
+        "M4_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+            "sha256": "a2ce4c93ee8488fa1fa72d561491031563a8a12b13aa04a24485cc2142cbf471",
+            "size_bytes": 1047679
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_lightgbm",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_lightgbm_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.95
+        },
+        "M4_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
+            "sha256": "fc6b525f4d7fa78258af280f6a6ab076f33357703d4e39a139797dc4ad3d00a8",
+            "size_bytes": 282338
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_xgboost",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_xgboost_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
+          "threshold": 0.925
+        }
+      },
+      "normalization": {
+        "B11": {
+          "mean": 0.2541683080569006,
+          "std": 0.13959994758201436
+        },
+        "B12": {
+          "mean": 0.17258848826140707,
+          "std": 0.12247031794104649
+        },
+        "B8A": {
+          "mean": 0.3169506268366761,
+          "std": 0.16104975684391776
+        }
+      }
+    },
+    "3": {
+      "models": {
+        "M1_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+            "sha256": "7d4323121e6992637df10f1b145a1e0082698821d2ab749137198c9ec5b8fa21",
+            "size_bytes": 1327081
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_lightgbm",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_lightgbm_fold3_254305e7_20261209T123400Z_prov_refresh",
+          "threshold": 0.805
+        },
+        "M1_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
+            "sha256": "c3b259a0fa9fbde7b360b257c6c9ae505ea163d742e5647b48919219e2e8fdf3",
+            "size_bytes": 285080
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_xgboost",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_xgboost_fold3_254305e7_20261209T123400Z_prov_refresh",
+          "threshold": 0.93
+        },
+        "M2_unet": {
+          "checkpoint_identity": null,
+          "config_hash": "834683611a2a081d",
+          "handoff_source": {
+            "calfire_test": {
+              "count": 432,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/calfire_test_fold3_zdl_f16.parquet",
+                "sha256": "100d9e4cd5c9ffb797b89092b4464190449e92bca3d0592ae0734d67d81a5bf3",
+                "size_bytes": 77521561
+              }
+            },
+            "seamlines": {
+              "count": 1278,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/seamlines_fold3_zdl_f16.parquet",
+                "sha256": "ab19fb7870566e50ec53c3c401e3325b71cb429afd4fc7a4086ff26e921cc9fc",
+                "size_bytes": 50805043
+              }
+            }
+          },
+          "model_name": "resnet18_unet_3band",
+          "model_stage": "M2",
+          "note": "Phase 2 temporary .pth checkpoints removed per <200 MB cap after verified handoff export.",
+          "run_id": "m2_resnet18_unet_3band_fold3_83468361",
+          "threshold": 0.905
+        },
+        "M4_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+            "sha256": "0fe609f9381c8e6899d2617baba79d797d20644d8a6c30d6fc1131c6554db696",
+            "size_bytes": 589476
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_lightgbm",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_lightgbm_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
+          "threshold": 0.945
+        },
+        "M4_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
+            "sha256": "d372d242d01c34b7ef378bdf8fe4242b4c01ea5f61e51180c71da3e5a83d1920",
+            "size_bytes": 194948
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_xgboost",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_xgboost_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
+          "threshold": 0.92
+        }
+      },
+      "normalization": {
+        "B11": {
+          "mean": 0.23736716742580008,
+          "std": 0.1434771752925644
+        },
+        "B12": {
+          "mean": 0.1585528362475081,
+          "std": 0.12501308019647003
+        },
+        "B8A": {
+          "mean": 0.30512964104228074,
+          "std": 0.1625586233216078
+        }
+      }
+    },
+    "4": {
+      "models": {
+        "M1_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+            "sha256": "bfa941e48d2c50c31324dd0197c2e1cea83c583883ef0ae09e7a120cae0a84f9",
+            "size_bytes": 1290021
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_lightgbm",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_lightgbm_fold4_254305e7_20261209T123400Z_prov_refresh",
+          "threshold": 0.67
+        },
+        "M1_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
+            "sha256": "04ff149e3f41d015be95870743a1ec197197c49bceff3d1477309c22f1a35fd9",
+            "size_bytes": 315874
+          },
+          "config_hash": "254305e72e6453fe",
+          "handoff_source": null,
+          "model_name": "pure_physics_20m_xgboost",
+          "model_stage": "M1",
+          "note": null,
+          "run_id": "m1_xgboost_fold4_254305e7_20261209T123400Z_prov_refresh",
+          "threshold": 0.84
+        },
+        "M2_unet": {
+          "checkpoint_identity": null,
+          "config_hash": "834683611a2a081d",
+          "handoff_source": {
+            "calfire_test": {
+              "count": 432,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/calfire_test_fold4_zdl_f16.parquet",
+                "sha256": "3160977f14f0c0f439ae6b98d7648db29fd7ec0db9e32dd62c7b5eda9c333069",
+                "size_bytes": 79089241
+              }
+            },
+            "seamlines": {
+              "count": 1278,
+              "parquet_identity": {
+                "path": "data/features/m2_handoff/seamlines_fold4_zdl_f16.parquet",
+                "sha256": "720d1b85fddf2881dc75417650ea0fd2567e9609a34e93aaa4ce49818bb96549",
+                "size_bytes": 44220199
+              }
+            }
+          },
+          "model_name": "resnet18_unet_3band",
+          "model_stage": "M2",
+          "note": "Phase 2 temporary .pth checkpoints removed per <200 MB cap after verified handoff export.",
+          "run_id": "m2_resnet18_unet_3band_fold4_83468361",
+          "threshold": 0.82
+        },
+        "M4_lightgbm": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+            "sha256": "7b8c17133e7f057738140da6f20952a67a0a0b2b7c16418f6b470185f327fab9",
+            "size_bytes": 899352
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_lightgbm",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_lightgbm_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
+          "threshold": 0.95
+        },
+        "M4_xgboost": {
+          "checkpoint_identity": {
+            "path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
+            "sha256": "3385c73c53ebbb04856e6c2ad1ca1c8704cd6e398fa794f9f69f043897bdfe5f",
+            "size_bytes": 303560
+          },
+          "config_hash": "3d5cb5acb8cd3517",
+          "handoff_source": null,
+          "model_name": "hybrid_unet_20m_xgboost",
+          "model_stage": "M4",
+          "note": null,
+          "run_id": "m4_xgboost_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
+          "threshold": 0.95
+        }
+      },
+      "normalization": {
+        "B11": {
+          "mean": 0.24911147710986314,
+          "std": 0.1469325715850812
+        },
+        "B12": {
+          "mean": 0.1697260566609752,
+          "std": 0.12540783478258669
+        },
+        "B8A": {
+          "mean": 0.31632277884140103,
+          "std": 0.17911606827128593
+        }
+      }
+    }
+  },
+  "hardware_profile": "gpu_small_crop_fp16",
+  "macro_regional_holdout_status": "not_executed_in_phase4_existing_models_only (24-cluster 5-fold models already validated on Fusioka S2; re-training a separate 22-vs-4 South America model is outside Phase 4 zero-shot external evaluation).",
+  "metric_contract_version": "v1.0",
+  "phase": "phase4_external_evaluation",
+  "registry_updates": {
+    "updated_active_model_runs": 25,
+    "updated_b_rules_runs": 25
+  },
+  "seamlines_diagnostics": {
+    "duplicate_patches": 0,
+    "n_patches": 1278,
+    "nodata_pixels": 131103,
+    "nonfinite_prob_count": 0,
+    "sat_valid_pixels": 716,
+    "skipped_patches": 0,
+    "valid_pixels": 83623905
+  },
+  "seed": 42,
+  "split_manifest_id": "fusioka_24c_5f_seed42_v1",
+  "storage_audit": {
+    "features_total_mb": 1132.295,
+    "logs_cap_mb": 5.0,
+    "logs_total_mb": 0.032,
+    "outputs_cap_mb": 200.0,
+    "outputs_total_mb": 55.82
+  },
+  "torch_cuda_available": true,
+  "tracks_executed": {
+    "calfire": true,
+    "seamlines": true
+  }
+}

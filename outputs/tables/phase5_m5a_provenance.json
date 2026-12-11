@@ -1,4 +1,6 @@
 {
+  "artifact_status": "stale_predates_d08_and_nonfinal_nested_v2_package",
+  "artifact_status_note": "STALE (Phase A audit, 2026-12-11): Generated 2026-12-10T16:02:48Z using the pre-D-09 nested_v2 M4 package (cfg_m4_hash=3d5cb5acb8cd3517) before D-08 corrected the finite-sample conformal order-statistic rank. Do not interpret as current D-08/D-09 evidence; regenerate once after final model selection in Phase D.",
   "audit": {
     "blockers": [],
     "can_proceed": true,

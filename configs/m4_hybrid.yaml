@@ -53,8 +53,8 @@ cv_for_trees_and_threshold:
   strategy: "inner_cluster_4fold_oof"
   split: "outer_train"
   grid_min: 0.05
-  grid_max: 0.95
-  grid_steps: 181
+  grid_max: 0.9999
+  grid_steps: 1900
   objective: "scene_macro_fire_f1"
   min_early_stopping_warmup_rounds: 100
   oof_tree_count_refit: true

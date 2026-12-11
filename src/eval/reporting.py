@@ -15,7 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from src.eval.metrics import METRIC_CONTRACT_VERSION, SIZE_BINS, compute_binary_metrics_from_counts
-from src.utils.config import REPO_ROOT, load_config, resolve_repo_path
+from src.utils.config import REPO_ROOT, compute_config_hash, load_config, resolve_repo_path
 
 COMPARISON_FOLD_COLS: tuple[str, ...] = (
     "model_stage",
@@ -23,6 +23,8 @@ COMPARISON_FOLD_COLS: tuple[str, ...] = (
     "outer_fold",
     "split_manifest_id",
     "metric_contract_version",
+    "config_hash",
+    "threshold_policy",
     "threshold",
     "threshold_selection_method",
     "tuning_split",
@@ -58,6 +60,97 @@ COMPARISON_FOLD_COLS: tuple[str, ...] = (
     "zero_fire_tile_valid_pixels",
     "zero_fire_tile_fp_rate",
 )
+
+
+def _format_grid_policy(prefix: str, grid_min: float, grid_max: float, grid_steps: int) -> str:
+    return f"{prefix}:grid_{grid_min:g}_{grid_max:g}_{int(grid_steps)}"
+
+
+def _annotate_stage_provenance(
+    stage: str,
+    df: pd.DataFrame,
+    *,
+    cfg: dict[str, Any],
+    tables_dir: Path,
+    repo_root: Path,
+) -> pd.DataFrame:
+    """Attach and validate per-stage `config_hash` and `threshold_policy` without mixing hashes."""
+    out = df.copy()
+    base_yaml = repo_root / "configs" / "base.yaml"
+
+    if stage == "B_RULES":
+        if "config_hash" not in out.columns or out["config_hash"].isna().all():
+            out["config_hash"] = compute_config_hash(cfg)
+        out["threshold_policy"] = "D-04:deterministic_rule"
+    elif stage == "M2":
+        m2_prov_path = tables_dir / "m2_oof_provenance.json"
+        m2_prov = (
+            json.loads(m2_prov_path.read_text(encoding="utf-8"))
+            if m2_prov_path.is_file()
+            else {}
+        )
+        m2_yaml = repo_root / "configs" / "m2_unet.yaml"
+        if "config_hash" not in out.columns or out["config_hash"].isna().all():
+            if m2_prov.get("config_hash"):
+                out["config_hash"] = str(m2_prov["config_hash"])
+            elif m2_yaml.is_file() and base_yaml.is_file():
+                out["config_hash"] = compute_config_hash(
+                    load_config(m2_yaml, base_config=base_yaml)
+                )
+            else:
+                out["config_hash"] = "unrecorded"
+        if m2_yaml.is_file() and base_yaml.is_file():
+            m2_cfg = load_config(m2_yaml, base_config=base_yaml)
+            exp_m2_hash = compute_config_hash(m2_cfg)
+            obs_m2_hashes = set(out["config_hash"].astype(str))
+            if obs_m2_hashes != {exp_m2_hash}:
+                raise ValueError(
+                    f"M2 config_hash {sorted(obs_m2_hashes)} does not match current config {exp_m2_hash!r}"
+                )
+            tcfg = m2_cfg["inference"]["oof_threshold_tuning"]
+            out["threshold_policy"] = _format_grid_policy(
+                "D-04",
+                float(tcfg["grid_min"]),
+                float(tcfg["grid_max"]),
+                int(tcfg["grid_steps"]),
+            )
+        else:
+            out["threshold_policy"] = "D-04:grid_0.05_0.95_181"
+    elif stage in {"M1", "M4"}:
+        if "config_hash" not in out.columns or out["config_hash"].isna().any():
+            raise ValueError(f"{stage} fold metrics CSV is missing required non-null config_hash values")
+        for mname, grp in out.groupby("model_name", sort=False):
+            hashes = set(grp["config_hash"].astype(str))
+            if len(hashes) != 1:
+                raise ValueError(
+                    f"{stage}/{mname} mixes multiple config_hashes in one table: {sorted(hashes)}"
+                )
+        stage_yaml = repo_root / "configs" / ("m1_tabular.yaml" if stage == "M1" else "m4_hybrid.yaml")
+        if stage_yaml.is_file() and base_yaml.is_file():
+            stage_cfg = load_config(stage_yaml, base_config=base_yaml)
+            exp_hash = compute_config_hash(stage_cfg)
+            obs_hashes = set(out["config_hash"].astype(str))
+            if obs_hashes != {exp_hash}:
+                raise ValueError(
+                    f"{stage} fold metrics config_hash {sorted(obs_hashes)} does not match current config {exp_hash!r}"
+                )
+            cv_cfg = stage_cfg["cv_for_trees_and_threshold"]
+            gmin = float(cv_cfg["grid_min"])
+            gmax = float(cv_cfg["grid_max"])
+            gsteps = int(cv_cfg["grid_steps"])
+            prefix = "D-09" if (abs(gmax - 0.9999) < 1e-9 and gsteps == 1900) else "D-07"
+            out["threshold_policy"] = _format_grid_policy(prefix, gmin, gmax, gsteps)
+        else:
+            out["threshold_policy"] = "configured_inner_oof_grid"
+    else:
+        raise ValueError(f"Unsupported stage {stage!r}")
+
+    for mname, grp in out.groupby("model_name", sort=False):
+        if grp["config_hash"].astype(str).nunique() != 1:
+            raise ValueError(f"{stage}/{mname} has non-unique config_hash across folds")
+        if grp["threshold_policy"].astype(str).nunique() != 1:
+            raise ValueError(f"{stage}/{mname} has non-unique threshold_policy across folds")
+    return out
 
 
 def _normalize_fold_df(df: pd.DataFrame) -> pd.DataFrame:
@@ -100,7 +193,10 @@ def build_phase3_comparison_tables(
             raise ValueError(
                 f"{p.name} metric_contract_version does not match {METRIC_CONTRACT_VERSION!r}"
             )
-        frames.append(_normalize_fold_df(df))
+        annotated = _annotate_stage_provenance(
+            stage, df, cfg=cfg, tables_dir=tables_dir, repo_root=repo_root
+        )
+        frames.append(_normalize_fold_df(annotated))
 
     combined = pd.concat(frames, ignore_index=True)
 
@@ -159,6 +255,8 @@ def build_phase3_comparison_tables(
             "model_name": mname,
             "split_manifest_id": manifest_id,
             "metric_contract_version": METRIC_CONTRACT_VERSION,
+            "config_hash": str(grp["config_hash"].iloc[0]),
+            "threshold_policy": str(grp["threshold_policy"].iloc[0]),
             "n_folds": len(grp),
             "fold_mean_threshold": float(th_vals.mean()) if len(th_vals) else None,
             "fold_mean_micro_precision": float(grp["micro_precision"].mean()),
@@ -224,6 +322,9 @@ def build_phase3_comparison_tables(
                 {
                     "gbdt_lib": lib,
                     "outer_fold": f,
+                    "m1_config_hash": str(r1["config_hash"]),
+                    "m2_config_hash": str(r2["config_hash"]),
+                    "m4_config_hash": str(r4["config_hash"]),
                     "d_m4_minus_m1_micro_f1": float(r4["micro_f1"] - r1["micro_f1"]),
                     "d_m4_minus_m1_scene_macro_f1": float(r4["scene_macro_f1"] - r1["scene_macro_f1"]),
                     "d_m4_minus_m1_pr_auc": float(r4["pr_auc"] - r1["pr_auc"]),
@@ -313,8 +414,9 @@ def generate_phase3_figures(
         ax.grid(axis="y", linestyle="--", alpha=0.35)
 
     fig.suptitle(
-        "ConformalFire-MLDL Phase 3: Fusioka 24-Cluster 5-Fold Primary CV Comparison",
-        fontsize=12.5,
+        "ConformalFire-MLDL Phase 3: Fusioka 24-Cluster 5-Fold Primary CV Comparison\n"
+        "(metric_contract=v1.0; M1/M4 D-09 [0.05, 0.9999]; M2 D-04 [0.05, 0.95])",
+        fontsize=12.0,
         fontweight="bold",
     )
     fig1_path = figures_dir / "phase3_primary_cv_comparison.png"
