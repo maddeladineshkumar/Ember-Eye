@@ -287,3 +287,31 @@ def test_fusioka_negative_indexing_and_d4_aux_alignment(tmp_path: Path) -> None:
         assert int(s["hard_clutter_mask"].sum().item()) == 1
         clut_b12_z = float(s["image"][0][s["hard_clutter_mask"]].item())
         assert clut_b12_z == pytest.approx((0.35 - 0.1) / 0.05, abs=1e-4)
+
+
+def test_tiny_fire_oversampling_preserves_balance_and_natural_val() -> None:
+    recs = (
+        [{"patch_id": f"tiny_{i}", "valid_pixels": 1000, "fire_pixels": 2, "hard_clutter_pixels": 0} for i in range(4)]
+        + [{"patch_id": f"large_{i}", "valid_pixels": 1000, "fire_pixels": 50, "hard_clutter_pixels": 0} for i in range(6)]
+        + [{"patch_id": f"clut_{i}", "valid_pixels": 1000, "fire_pixels": 0, "hard_clutter_pixels": 10} for i in range(40)]
+        + [{"patch_id": f"ord_{i}", "valid_pixels": 1000, "fire_pixels": 0, "hard_clutter_pixels": 0} for i in range(40)]
+    )
+    tiny_ids = {f"tiny_{i}" for i in range(4)}
+
+    # Factor=1 must match default sampling verbatim
+    s1 = sample_balanced_epoch_patches(recs, seed=42, epoch=0)
+    s1_t = sample_balanced_epoch_patches(
+        recs, seed=42, epoch=0, tiny_fire_patch_ids=tiny_ids, tiny_fire_oversample_factor=1
+    )
+    assert [r["patch_id"] for r in s1] == [r["patch_id"] for r in s1_t]
+
+    # Factor=2 doubles tiny patches (4 -> 8, +6 large = 14 pos) and scales bg by 3x (42)
+    s2 = sample_balanced_epoch_patches(
+        recs, seed=42, epoch=0, tiny_fire_patch_ids=tiny_ids, tiny_fire_oversample_factor=2
+    )
+    pos_pids = [r["patch_id"] for r in s2 if r["fire_pixels"] > 0]
+    neg_pids = [r["patch_id"] for r in s2 if r["fire_pixels"] == 0]
+    assert len(pos_pids) == 14
+    assert sum(1 for p in pos_pids if p.startswith("tiny_")) == 8
+    assert sum(1 for p in pos_pids if p.startswith("large_")) == 6
+    assert len(neg_pids) == 42

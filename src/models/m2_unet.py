@@ -44,11 +44,17 @@ from src.data.splits import audit_split_manifest
 from src.eval.metrics import (
     METRIC_CONTRACT_VERSION,
     SIZE_BINS,
+    StreamingLogitFloat16AP,
     StreamingThresholdSweep,
     TileMetricsAccumulator,
 )
 from src.utils.config import REPO_ROOT, _deep_merge, compute_config_hash, load_config, resolve_repo_path
 from src.utils.preflight import inspect_hardware
+
+_WIDE_TAIL_TAUS: np.ndarray = np.round(
+    np.concatenate([np.linspace(0.951, 0.999, 49, dtype=np.float64), np.array([0.9995, 0.9999], dtype=np.float64)]),
+    6,
+)
 
 DL_SPATIAL_FEATURE_NAMES: tuple[str, ...] = (
     "p_dl",
@@ -481,6 +487,81 @@ def _evaluate_inner_val(
     return float(avg_loss), float(f1)
 
 
+def _evaluate_inner_val_rich(
+    model: nn.Module,
+    val_loader: DataLoader,
+    criterion: nn.Module,
+    device: torch.device,
+    *,
+    use_amp: bool,
+) -> dict[str, Any]:
+    """Compute streaming `inner_val` loss, F1@0.50, float16-logit AP, and scene-macro sweep."""
+    model.eval()
+    total_loss = 0.0
+    n_batches = 0
+    tp = 0
+    fp = 0
+    fn = 0
+    ap_meter = StreamingLogitFloat16AP()
+    sweeper = StreamingThresholdSweep(grid_min=0.05, grid_max=0.95, grid_steps=181)
+    with torch.inference_mode():
+        for batch in val_loader:
+            x = batch["image"].to(device, non_blocking=True)
+            y = batch["mask"].to(device, non_blocking=True)
+            v = batch["valid_mask"].to(device, non_blocking=True)
+            with torch.amp.autocast("cuda", enabled=use_amp and device.type == "cuda"):
+                logits = model(x)
+            loss = criterion(logits, y, v)
+            total_loss += float(loss.item())
+            n_batches += 1
+
+            z = logits.squeeze(1).float()
+            pred = (torch.sigmoid(z) >= 0.50) & v
+            gt = (y > 0.5) & v
+            tp += int((pred & gt).sum().item())
+            fp += int((pred & (~gt)).sum().item())
+            fn += int(((~pred) & gt).sum().item())
+
+            z_np = z.cpu().numpy()
+            v_np = batch["valid_mask"].numpy().astype(bool)
+            gt_np = (batch["mask"].numpy() > 0.5) & v_np
+            p_np = expit(z_np.astype(np.float64)).astype(np.float32)
+            tids = batch["tile_id"]
+
+            if v_np.any():
+                ap_meter.add_logits(gt_np[v_np], z_np[v_np])
+            for i in range(len(tids)):
+                sweeper.add_patch(str(tids[i]), gt_np[i], p_np[i], v_np[i])
+
+    avg_loss = total_loss / max(n_batches, 1)
+    denom = 2 * tp + fp + fn
+    f1 = (2.0 * tp / denom) if denom > 0 else 1.0
+    ap_val = ap_meter.finalize()
+    curve = sweeper.curve_summary()
+    idx_05 = int(round((0.50 - 0.05) / 0.005))
+    return {
+        "val_loss": float(avg_loss),
+        "val_f1_05": float(f1),
+        "val_ap": float(ap_val) if ap_val is not None else None,
+        "val_scene_macro_f1_05": float(curve["scene_macro_f1"][idx_05]),
+        "val_scene_macro_f1_best": float(curve["best_scene_macro_f1"]),
+        "val_best_tau": float(curve["best_tau"]),
+    }
+
+
+def _select_objective_score(val_metrics: dict[str, Any], metric_key: str) -> float:
+    if metric_key == "val_f1_05":
+        return float(val_metrics["val_f1_05"])
+    if metric_key == "val_ap":
+        val = val_metrics.get("val_ap")
+        return float(val) if val is not None else float(val_metrics["val_f1_05"])
+    if metric_key == "val_scene_macro_f1_best":
+        return float(val_metrics["val_scene_macro_f1_best"])
+    if metric_key == "val_scene_macro_f1_05":
+        return float(val_metrics["val_scene_macro_f1_05"])
+    raise ValueError(f"Unsupported checkpoint metric {metric_key!r}")
+
+
 def train_single_inner_model(
     train_records: Sequence[dict[str, Any]],
     val_records: Sequence[dict[str, Any]],
@@ -503,8 +584,19 @@ def train_single_inner_model(
     cool_target_temp_c: float = 76.0,
     val_every_n_epochs: int = 2,
     config_hash: str = "",
+    checkpoint_metric: str = "val_f1_05",
+    extra_checkpoint_specs: dict[str, tuple[str, Path]] | None = None,
+    rich_val_metrics: bool = False,
+    extra_train_dataset_kwargs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Train one inner-fold M2 `ResNet18-UNet` and save its verified `best.pth` + metadata."""
+    valid_metrics = {"val_f1_05", "val_ap", "val_scene_macro_f1_best", "val_scene_macro_f1_05"}
+    if checkpoint_metric not in valid_metrics:
+        raise ValueError(f"Unknown checkpoint_metric={checkpoint_metric!r}; expected one of {sorted(valid_metrics)}")
+    for spec_tag, (spec_metric, _) in (extra_checkpoint_specs or {}).items():
+        if spec_metric not in valid_metrics:
+            raise ValueError(f"Unknown metric {spec_metric!r} for extra checkpoint {spec_tag!r}")
+
     train_cfg = cfg["training"]
     aug_cfg = cfg["augmentations"]
     arch_cfg = cfg["architecture"]
@@ -530,6 +622,7 @@ def train_single_inner_model(
         hard_clutter_fraction=0.50,
         seed=inner_seed,
         return_aux=False,
+        **(extra_train_dataset_kwargs or {}),
     )
     val_ds = FusiokaS2Dataset(
         val_records,
@@ -573,10 +666,24 @@ def train_single_inner_model(
     checkpoint_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_ckpt = checkpoint_path.with_suffix(".pth.tmp")
     best_val_f1 = -1.0
+    best_primary_score = -1.0
     best_val_loss = float("inf")
     best_epoch = 0
     history: list[dict[str, Any]] = []
     t_start = time.monotonic()
+    use_rich_val = bool(rich_val_metrics or extra_checkpoint_specs or checkpoint_metric != "val_f1_05")
+    extra_trackers: dict[str, dict[str, Any]] = {}
+    for spec_tag, (spec_metric, spec_path) in (extra_checkpoint_specs or {}).items():
+        spec_path.parent.mkdir(parents=True, exist_ok=True)
+        extra_trackers[spec_tag] = {
+            "metric_key": spec_metric,
+            "path": spec_path,
+            "tmp_path": spec_path.with_suffix(".pth.tmp"),
+            "best_score": -1.0,
+            "best_val_loss": float("inf"),
+            "best_epoch": 0,
+            "best_val_f1_05": -1.0,
+        }
     train_loader: DataLoader | None = None
 
     try:
@@ -630,24 +737,53 @@ def train_single_inner_model(
             )
             val_loss: float | None = None
             val_f1: float | None = None
+            val_metrics: dict[str, Any] | None = None
             if should_val:
-                val_loss, val_f1 = _evaluate_inner_val(
-                    model, val_loader, criterion, device, use_amp=amp_active
+                if use_rich_val:
+                    val_metrics = _evaluate_inner_val_rich(
+                        model, val_loader, criterion, device, use_amp=amp_active
+                    )
+                    val_loss = float(val_metrics["val_loss"])
+                    val_f1 = float(val_metrics["val_f1_05"])
+                    primary_score = _select_objective_score(val_metrics, checkpoint_metric)
+                else:
+                    val_loss, val_f1 = _evaluate_inner_val(
+                        model, val_loader, criterion, device, use_amp=amp_active
+                    )
+                    val_metrics = {"val_loss": val_loss, "val_f1_05": val_f1}
+                    primary_score = val_f1
+
+                improved = (primary_score > best_primary_score + 1e-12) or (
+                    abs(primary_score - best_primary_score) <= 1e-12 and val_loss < best_val_loss
                 )
-                improved = (val_f1 > best_val_f1 + 1e-12) or (
-                    abs(val_f1 - best_val_f1) <= 1e-12 and val_loss < best_val_loss
-                )
+                extra_improved: list[str] = []
+                for spec_tag, trk in extra_trackers.items():
+                    sc = _select_objective_score(val_metrics, str(trk["metric_key"]))
+                    if (
+                        trk["best_epoch"] == 0
+                        or (sc > float(trk["best_score"]) + 1e-12)
+                        or (abs(sc - float(trk["best_score"])) <= 1e-12 and val_loss < float(trk["best_val_loss"]))
+                    ):
+                        extra_improved.append(spec_tag)
+
+                state_fp16: dict[str, torch.Tensor] | None = None
+                if improved or best_epoch == 0 or extra_improved:
+                    state_fp16 = {k: v.detach().half().cpu() for k, v in model.state_dict().items()}
+
                 if improved or best_epoch == 0:
+                    assert state_fp16 is not None
+                    best_primary_score = primary_score
                     best_val_f1 = val_f1
                     best_val_loss = val_loss
                     best_epoch = epoch + 1
-                    state_fp16 = {k: v.detach().half().cpu() for k, v in model.state_dict().items()}
                     torch.save(
                         {
                             "state_dict": state_fp16,
                             "outer_fold": int(outer_fold),
                             "inner_fold": int(inner_fold),
                             "epoch": best_epoch,
+                            "checkpoint_metric": checkpoint_metric,
+                            "best_score": best_primary_score,
                             "val_f1_05": best_val_f1,
                             "val_loss": best_val_loss,
                             "seed": inner_seed,
@@ -656,24 +792,54 @@ def train_single_inner_model(
                     )
                     os.replace(tmp_ckpt, checkpoint_path)
 
-            history.append(
-                {
-                    "epoch": epoch + 1,
-                    "train_loss": round(avg_train_loss, 6),
-                    "val_loss": round(val_loss, 6) if val_loss is not None else None,
-                    "val_f1_05": round(val_f1, 6) if val_f1 is not None else None,
-                    "lr": round(float(optimizer.param_groups[0]["lr"]), 8),
-                }
-            )
+                for spec_tag in extra_improved:
+                    assert state_fp16 is not None
+                    trk = extra_trackers[spec_tag]
+                    sc = _select_objective_score(val_metrics, str(trk["metric_key"]))
+                    trk["best_score"] = float(sc)
+                    trk["best_val_loss"] = float(val_loss)
+                    trk["best_epoch"] = epoch + 1
+                    trk["best_val_f1_05"] = float(val_f1)
+                    torch.save(
+                        {
+                            "state_dict": state_fp16,
+                            "outer_fold": int(outer_fold),
+                            "inner_fold": int(inner_fold),
+                            "epoch": epoch + 1,
+                            "checkpoint_metric": str(trk["metric_key"]),
+                            "best_score": float(sc),
+                            "val_f1_05": float(val_f1),
+                            "val_loss": float(val_loss),
+                            "seed": inner_seed,
+                        },
+                        trk["tmp_path"],
+                    )
+                    os.replace(trk["tmp_path"], trk["path"])
+
+            hist_row: dict[str, Any] = {
+                "epoch": epoch + 1,
+                "train_loss": round(avg_train_loss, 6),
+                "val_loss": round(val_loss, 6) if val_loss is not None else None,
+                "val_f1_05": round(val_f1, 6) if val_f1 is not None else None,
+                "lr": round(float(optimizer.param_groups[0]["lr"]), 8),
+            }
+            if val_metrics is not None and use_rich_val:
+                hist_row["val_ap"] = round(float(val_metrics["val_ap"]), 6) if val_metrics.get("val_ap") is not None else None
+                hist_row["val_scene_macro_f1_05"] = round(float(val_metrics["val_scene_macro_f1_05"]), 6)
+                hist_row["val_scene_macro_f1_best"] = round(float(val_metrics["val_scene_macro_f1_best"]), 6)
+                hist_row["val_best_tau"] = round(float(val_metrics["val_best_tau"]), 4)
+            history.append(hist_row)
 
         elapsed = round(time.monotonic() - t_start, 2)
-        meta = {
+        meta: dict[str, Any] = {
             "config_hash": str(config_hash),
             "outer_fold": int(outer_fold),
             "inner_fold": int(inner_fold),
             "seed": inner_seed,
             "epochs": int(epochs),
+            "checkpoint_metric": checkpoint_metric,
             "best_epoch": int(best_epoch),
+            "best_score": float(best_primary_score),
             "best_val_f1_05": float(best_val_f1),
             "best_val_loss": float(best_val_loss),
             "n_train_valid_patches": len(train_ds.all_records),
@@ -682,11 +848,27 @@ def train_single_inner_model(
             "elapsed_sec": elapsed,
             "checkpoint_path": str(checkpoint_path),
             "history_tail": history[-5:],
+            "history": history,
         }
+        if extra_trackers:
+            meta["extra_checkpoints"] = {
+                spec_tag: {
+                    "metric_key": str(trk["metric_key"]),
+                    "best_epoch": int(trk["best_epoch"]),
+                    "best_score": float(trk["best_score"]),
+                    "best_val_loss": float(trk["best_val_loss"]),
+                    "best_val_f1_05": float(trk["best_val_f1_05"]),
+                    "checkpoint_path": str(trk["path"]),
+                }
+                for spec_tag, trk in extra_trackers.items()
+            }
         meta_path.write_text(json.dumps(meta, indent=2, sort_keys=True), encoding="utf-8")
     finally:
         if tmp_ckpt.is_file():
             tmp_ckpt.unlink()
+        for trk in extra_trackers.values():
+            if Path(trk["tmp_path"]).is_file():
+                Path(trk["tmp_path"]).unlink()
         del model, optimizer, scheduler, scaler, train_loader, val_loader, train_ds, val_ds
         if device.type == "cuda":
             torch.cuda.empty_cache()
@@ -720,6 +902,51 @@ def _load_model_from_checkpoint(
     return model
 
 
+def _merge_d04_and_tail_curves(d04_curve: dict[str, Any], tail_curve: dict[str, Any]) -> dict[str, Any]:
+    """Merge standard D-04 [0.05, 0.95] and tail [0.951, 0.9999] sweep summaries cleanly."""
+    taus = list(d04_curve["taus"]) + list(tail_curve["taus"])
+    smf1 = list(d04_curve["scene_macro_f1"]) + list(tail_curve["scene_macro_f1"])
+    prec = list(d04_curve["micro_precision"]) + list(tail_curve["micro_precision"])
+    rec = list(d04_curve["micro_recall"]) + list(tail_curve["micro_recall"])
+    f1 = list(d04_curve["micro_f1"]) + list(tail_curve["micro_f1"])
+    zf = None
+    if d04_curve["zero_fire_tile_fp_rate"] is not None and tail_curve["zero_fire_tile_fp_rate"] is not None:
+        zf = list(d04_curve["zero_fire_tile_fp_rate"]) + list(tail_curve["zero_fire_tile_fp_rate"])
+    arr = np.asarray(smf1, dtype=np.float64)
+    max_score = float(arr.max())
+    tied = [float(taus[i]) for i in range(len(taus)) if arr[i] >= max_score - 1e-12]
+    min_dist = min(abs(t - 0.50) for t in tied)
+    closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
+    best_tau = float(min(closest))
+    return {
+        "taus": taus,
+        "scene_macro_f1": smf1,
+        "micro_precision": prec,
+        "micro_recall": rec,
+        "micro_f1": f1,
+        "zero_fire_tile_fp_rate": zf,
+        "zero_fire_tile_valid_pixels": int(d04_curve["zero_fire_tile_valid_pixels"]),
+        "positive_scene_count": int(d04_curve["positive_scene_count"]),
+        "zero_fire_scene_count": int(d04_curve["zero_fire_scene_count"]),
+        "best_tau": best_tau,
+        "best_scene_macro_f1": float(max_score),
+    }
+
+
+def _extract_curve_point(curve: dict[str, Any], target_tau: float) -> dict[str, Any]:
+    taus = np.asarray(curve["taus"], dtype=np.float64)
+    idx = int(np.argmin(np.abs(taus - float(target_tau))))
+    zf_list = curve.get("zero_fire_tile_fp_rate")
+    return {
+        "threshold": float(taus[idx]),
+        "scene_macro_f1": float(curve["scene_macro_f1"][idx]),
+        "micro_precision": float(curve["micro_precision"][idx]),
+        "micro_recall": float(curve["micro_recall"][idx]),
+        "micro_f1": float(curve["micro_f1"][idx]),
+        "zero_fire_tile_fp_rate": float(zf_list[idx]) if zf_list is not None else None,
+    }
+
+
 def _generate_outer_train_oof_and_tune_threshold(
     *,
     outer_fold: int,
@@ -729,11 +956,12 @@ def _generate_outer_train_oof_and_tune_threshold(
     mean: np.ndarray,
     std: np.ndarray,
     cfg: dict[str, Any],
-    oof_parquet_path: Path,
+    oof_parquet_path: Path | None,
     repo_root: Path,
     batch_size: int,
     num_workers: int,
     use_amp: bool,
+    save_oof_parquet: bool = True,
 ) -> dict[str, Any]:
     """Stream `outer_train` through each patch's SINGLE held-out inner model for OOF + tau*."""
     inf_cfg = cfg["inference"]["oof_threshold_tuning"]
@@ -741,21 +969,33 @@ def _generate_outer_train_oof_and_tune_threshold(
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     amp_active = bool(use_amp and device.type == "cuda")
 
-    sampling_plan = plan_d03_patch_samples(
-        outer_train_records,
-        seed=seed,
-        outer_fold=outer_fold,
-        background_ratio_per_pos=20,
-        hard_clutter_fraction=0.50,
-    )
-    hard_offsets_map: dict[str, np.ndarray] = sampling_plan["hard_offsets_by_patch"]
-    ord_offsets_map: dict[str, np.ndarray] = sampling_plan["ord_offsets_by_patch"]
+    if save_oof_parquet:
+        sampling_plan = plan_d03_patch_samples(
+            outer_train_records,
+            seed=seed,
+            outer_fold=outer_fold,
+            background_ratio_per_pos=20,
+            hard_clutter_fraction=0.50,
+        )
+        hard_offsets_map: dict[str, np.ndarray] = sampling_plan["hard_offsets_by_patch"]
+        ord_offsets_map: dict[str, np.ndarray] = sampling_plan["ord_offsets_by_patch"]
+    else:
+        sampling_plan = {
+            "sampling_seed": seed + outer_fold,
+            "n_pos": 0,
+            "n_hard_clutter": 0,
+            "n_ordinary_bg": 0,
+        }
+        hard_offsets_map = {}
+        ord_offsets_map = {}
 
     sweeper = StreamingThresholdSweep(
         grid_min=float(inf_cfg["grid_min"]),
         grid_max=float(inf_cfg["grid_max"]),
         grid_steps=int(inf_cfg["grid_steps"]),
     )
+    tail_sweeper = StreamingThresholdSweep(taus_override=_WIDE_TAIL_TAUS)
+    oof_ap_meter = StreamingLogitFloat16AP()
 
     records_by_inner: dict[int, list[dict[str, Any]]] = {0: [], 1: [], 2: [], 3: []}
     rec_by_pid: dict[str, dict[str, Any]] = {}
@@ -790,7 +1030,7 @@ def _generate_outer_train_oof_and_tune_threshold(
             repo_root=repo_root,
             augment=False,
             balanced_sampling=False,
-            return_aux=True,
+            return_aux=bool(save_oof_parquet),
         )
         loader = DataLoader(
             ds,
@@ -814,23 +1054,38 @@ def _generate_outer_train_oof_and_tune_threshold(
 
                 masks_np = batch["mask"].numpy()
                 valids_np = batch["valid_mask"].numpy()
-                clutter_np = batch["hard_clutter_mask"].numpy()
+                clutter_np = batch["hard_clutter_mask"].numpy() if save_oof_parquet else None
                 patch_ids = batch["patch_id"]
                 tile_ids = batch["tile_id"]
-                cluster_ids = batch["cluster_id"]
+                cluster_ids = batch["cluster_id"] if save_oof_parquet else None
 
                 for i in range(len(patch_ids)):
                     pid = str(patch_ids[i])
                     tid = str(tile_ids[i])
-                    cid = str(cluster_ids[i])
                     z_hw = logits_np[i]
                     v_hw = valids_np[i]
                     gt_hw = masks_np[i] > 0.5
-                    clut_hw = clutter_np[i]
 
-                    dl_maps = compute_dl_spatial_from_logits(z_hw, v_hw)
-                    sweeper.add_patch(pid_or_tid := tid, gt_hw, dl_maps["p_dl"], v_hw)
-                    del pid_or_tid
+                    if save_oof_parquet:
+                        dl_maps = compute_dl_spatial_from_logits(z_hw, v_hw)
+                        p_hw = dl_maps["p_dl"]
+                    else:
+                        if v_hw.any() and not np.isfinite(z_hw[v_hw]).all():
+                            raise ValueError("Non-finite logits encountered on valid pixels during OOF")
+                        p_hw = expit(z_hw.astype(np.float64)).astype(np.float32)
+
+                    sweeper.add_patch(tid, gt_hw, p_hw, v_hw)
+                    tail_sweeper.add_patch(tid, gt_hw, p_hw, v_hw)
+                    if v_hw.any():
+                        oof_ap_meter.add_logits((gt_hw & v_hw)[v_hw], z_hw[v_hw])
+
+                    if not save_oof_parquet:
+                        oof_patches += 1
+                        continue
+
+                    assert clutter_np is not None and cluster_ids is not None
+                    cid = str(cluster_ids[i])
+                    clut_hw = clutter_np[i]
 
                     # Sample D-03 rows for this patch (100% pos + pre-selected hard/ordinary offsets)
                     pos_mask = v_hw & gt_hw
@@ -901,40 +1156,71 @@ def _generate_outer_train_oof_and_tune_threshold(
             torch.cuda.empty_cache()
         gc.collect()
 
-    tau_star, oof_scene_macro_f1 = sweeper.finalize()
+    d04_curve = sweeper.curve_summary()
+    tail_curve = tail_sweeper.curve_summary()
+    wide_curve = _merge_d04_and_tail_curves(d04_curve, tail_curve)
+    tau_star = float(d04_curve["best_tau"])
+    oof_scene_macro_f1 = float(d04_curve["best_scene_macro_f1"])
+    d04_at_tau = _extract_curve_point(d04_curve, tau_star)
+    wide_tau_star = float(wide_curve["best_tau"])
+    wide_at_tau = _extract_curve_point(wide_curve, wide_tau_star)
+    oof_pr_auc = oof_ap_meter.finalize()
 
-    oof_df = pd.concat(sampled_chunks, ignore_index=True)
-    for fname in DL_SPATIAL_FEATURE_NAMES:
-        if not np.isfinite(oof_df[fname].to_numpy()).all():
-            raise RuntimeError(f"Non-finite values in exported OOF feature {fname} for fold {outer_fold}")
+    if save_oof_parquet:
+        assert oof_parquet_path is not None
+        oof_df = pd.concat(sampled_chunks, ignore_index=True)
+        for fname in DL_SPATIAL_FEATURE_NAMES:
+            if not np.isfinite(oof_df[fname].to_numpy()).all():
+                raise RuntimeError(f"Non-finite values in exported OOF feature {fname} for fold {outer_fold}")
 
-    actual_pos = int((oof_df["stratum"] == "fire_pos").sum())
-    actual_hard = int((oof_df["stratum"] == "hard_swir_clutter").sum())
-    actual_ord = int((oof_df["stratum"] == "ordinary_background").sum())
-    if (
-        actual_pos != sampling_plan["n_pos"]
-        or actual_hard != sampling_plan["n_hard_clutter"]
-        or actual_ord != sampling_plan["n_ordinary_bg"]
-    ):
-        raise AssertionError(
-            f"D-03 sampled count mismatch on fold {outer_fold}: "
-            f"actual=({actual_pos}, {actual_hard}, {actual_ord}) vs "
-            f"planned=({sampling_plan['n_pos']}, {sampling_plan['n_hard_clutter']}, {sampling_plan['n_ordinary_bg']})"
-        )
+        actual_pos = int((oof_df["stratum"] == "fire_pos").sum())
+        actual_hard = int((oof_df["stratum"] == "hard_swir_clutter").sum())
+        actual_ord = int((oof_df["stratum"] == "ordinary_background").sum())
+        if (
+            actual_pos != sampling_plan["n_pos"]
+            or actual_hard != sampling_plan["n_hard_clutter"]
+            or actual_ord != sampling_plan["n_ordinary_bg"]
+        ):
+            raise AssertionError(
+                f"D-03 sampled count mismatch on fold {outer_fold}: "
+                f"actual=({actual_pos}, {actual_hard}, {actual_ord}) vs "
+                f"planned=({sampling_plan['n_pos']}, {sampling_plan['n_hard_clutter']}, {sampling_plan['n_ordinary_bg']})"
+            )
 
-    oof_parquet_path.parent.mkdir(parents=True, exist_ok=True)
-    oof_df.to_parquet(oof_parquet_path, index=False, compression="zstd")
+        oof_parquet_path.parent.mkdir(parents=True, exist_ok=True)
+        oof_df.to_parquet(oof_parquet_path, index=False, compression="zstd")
+        n_total_rows = int(len(oof_df))
+        parquet_bytes = int(oof_parquet_path.stat().st_size)
+        parquet_path_str: str | None = str(oof_parquet_path)
+    else:
+        actual_pos = 0
+        actual_hard = 0
+        actual_ord = 0
+        n_total_rows = 0
+        parquet_bytes = 0
+        parquet_path_str = None
 
     return {
-        "tau_star": float(tau_star),
-        "oof_scene_macro_f1": float(oof_scene_macro_f1),
+        "tau_star": tau_star,
+        "oof_scene_macro_f1": oof_scene_macro_f1,
+        "oof_micro_precision": d04_at_tau["micro_precision"],
+        "oof_micro_recall": d04_at_tau["micro_recall"],
+        "oof_micro_f1": d04_at_tau["micro_f1"],
+        "oof_zero_fire_tile_fp_rate": d04_at_tau["zero_fire_tile_fp_rate"],
+        "oof_pr_auc": float(oof_pr_auc) if oof_pr_auc is not None else None,
+        "wide_tau_star": wide_tau_star,
+        "wide_oof_scene_macro_f1": float(wide_curve["best_scene_macro_f1"]),
+        "wide_oof_micro_f1": wide_at_tau["micro_f1"],
+        "wide_oof_zero_fire_tile_fp_rate": wide_at_tau["zero_fire_tile_fp_rate"],
+        "d04_curve_summary": d04_curve,
+        "wide_curve_summary": wide_curve,
         "sampling_seed": int(sampling_plan["sampling_seed"]),
         "n_pos": actual_pos,
         "n_hard_clutter": actual_hard,
         "n_ordinary_bg": actual_ord,
-        "n_total_sampled_rows": int(len(oof_df)),
-        "oof_parquet_path": str(oof_parquet_path),
-        "oof_parquet_bytes": int(oof_parquet_path.stat().st_size),
+        "n_total_sampled_rows": n_total_rows,
+        "oof_parquet_path": parquet_path_str,
+        "oof_parquet_bytes": parquet_bytes,
         "inner_oof_counts": inner_oof_counts,
     }
 
@@ -1323,6 +1609,11 @@ def run_m2_pipeline(
     encoder_weights: str | None = "imagenet",
     val_every_n_epochs: int = 2,
     ablation: str | None = None,
+    experiment_tag: str | None = None,
+    save_oof_parquet: bool = True,
+    rich_val_metrics: bool = False,
+    checkpoint_metric: str = "val_f1_05",
+    extra_train_dataset_kwargs: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Execute full Phase 2 M2 training, inner-4-fold OOF extraction, evaluation, and cleanup."""
     if cfg is None:
@@ -1366,8 +1657,17 @@ def run_m2_pipeline(
     preds_dir = resolve_repo_path(paths_cfg["predictions_dir"], repo_root=repo_root)
     logs_dir = resolve_repo_path(paths_cfg["logs_dir"], repo_root=repo_root)
     features_dir = resolve_repo_path(paths_cfg["features_dir"], repo_root=repo_root)
-    db_path = resolve_repo_path(paths_cfg["registry_db"], repo_root=repo_root)
-    handoff_dir = (features_dir / "m2_handoff") if export_handoff else None
+    norm_db_path = resolve_repo_path(paths_cfg["registry_db"], repo_root=repo_root)
+    db_path = (
+        norm_db_path.parent / "phase_bc_experiments_registry.db"
+        if experiment_tag is not None
+        else norm_db_path
+    )
+    handoff_dir = (
+        (features_dir / (f"m2_handoff_{experiment_tag}" if experiment_tag is not None else "m2_handoff"))
+        if export_handoff
+        else None
+    )
 
     tables_dir.mkdir(parents=True, exist_ok=True)
     ckpt_dir.mkdir(parents=True, exist_ok=True)
@@ -1385,7 +1685,7 @@ def run_m2_pipeline(
     )
 
     # 1. Ensure fold-isolated normalization stats (15 rows) and patch index exist.
-    conn_check = init_registry(db_path)
+    conn_check = init_registry(norm_db_path)
     try:
         norm_rows_count = int(
             conn_check.execute(
@@ -1406,12 +1706,24 @@ def run_m2_pipeline(
     if ablation is not None:
         model_name = f"{model_name}_{ablation}"
     loss_name = str(cfg["loss"]["name"])
-    artifact_prefix = "m2" if ablation is None else f"m2_{ablation}"
-
-    fold_metrics_rel = f"outputs/tables/{artifact_prefix}_fold_metrics.csv"
-    fold_metrics_csv = resolve_repo_path(fold_metrics_rel, repo_root=repo_root)
-    summary_csv = tables_dir / f"{artifact_prefix}_summary.csv"
-    provenance_json = tables_dir / f"{artifact_prefix}_oof_provenance.json"
+    if experiment_tag is not None:
+        exp_tables_dir = tables_dir / "experiments"
+        exp_preds_dir = preds_dir / "experiments"
+        exp_tables_dir.mkdir(parents=True, exist_ok=True)
+        exp_preds_dir.mkdir(parents=True, exist_ok=True)
+        artifact_prefix = str(experiment_tag)
+        fold_metrics_rel = f"outputs/tables/experiments/{artifact_prefix}_fold_metrics.csv"
+        fold_metrics_csv = exp_tables_dir / f"{artifact_prefix}_fold_metrics.csv"
+        summary_csv = exp_tables_dir / f"{artifact_prefix}_summary.csv"
+        provenance_json = exp_tables_dir / f"{artifact_prefix}_oof_provenance.json"
+        active_preds_dir = exp_preds_dir
+    else:
+        artifact_prefix = "m2" if ablation is None else f"m2_{ablation}"
+        fold_metrics_rel = f"outputs/tables/{artifact_prefix}_fold_metrics.csv"
+        fold_metrics_csv = resolve_repo_path(fold_metrics_rel, repo_root=repo_root)
+        summary_csv = tables_dir / f"{artifact_prefix}_summary.csv"
+        provenance_json = tables_dir / f"{artifact_prefix}_oof_provenance.json"
+        active_preds_dir = preds_dir
     log_path = logs_dir / f"phase2_{artifact_prefix}_{config_hash[:8]}.log"
 
     fold_results: dict[int, dict[str, Any]] = {}
@@ -1423,6 +1735,10 @@ def run_m2_pipeline(
         print(line)
         log_lines.append(line)
         log_path.write_text("\n".join(log_lines) + "\n", encoding="utf-8")
+
+    def _make_run_id(fold_id: int) -> str:
+        prefix = f"{artifact_prefix}_" if experiment_tag is not None else "m2_"
+        return f"{prefix}{model_name}_fold{fold_id}_{config_hash[:8]}"
 
     # Pre-load any already-completed folds when resuming so partial `--folds` runs keep full tables.
     if resume:
@@ -1438,12 +1754,13 @@ def run_m2_pipeline(
             conn_res.close()
 
         for f_prev in range(num_outer_folds):
-            prev_run_id = f"m2_{model_name}_fold{f_prev}_{config_hash[:8]}"
+            prev_run_id = _make_run_id(f_prev)
             prev_done = ckpt_dir / f"{artifact_prefix}_{loss_name}_fold{f_prev}_done.json"
-            prev_oof = preds_dir / f"{artifact_prefix}_oof_dl_spatial_fold{f_prev}.parquet"
+            prev_oof = active_preds_dir / f"{artifact_prefix}_oof_dl_spatial_fold{f_prev}.parquet"
+            oof_ok = True if not save_oof_parquet else prev_oof.is_file()
             if (
                 prev_done.is_file()
-                and prev_oof.is_file()
+                and oof_ok
                 and db_completed_runs.get(prev_run_id) == config_hash
             ):
                 cached_prev = json.loads(prev_done.read_text(encoding="utf-8"))
@@ -1471,8 +1788,8 @@ def run_m2_pipeline(
 
     for idx_f, outer_fold in enumerate(target_folds):
         fold_done_json = ckpt_dir / f"{artifact_prefix}_{loss_name}_fold{outer_fold}_done.json"
-        oof_parquet = preds_dir / f"{artifact_prefix}_oof_dl_spatial_fold{outer_fold}.parquet"
-        run_id = f"m2_{model_name}_fold{outer_fold}_{config_hash[:8]}"
+        oof_parquet = active_preds_dir / f"{artifact_prefix}_oof_dl_spatial_fold{outer_fold}.parquet"
+        run_id = _make_run_id(outer_fold)
 
         if resume and outer_fold in fold_results:
             _log(f"Resuming: skipping already-completed outer fold {outer_fold}.")
@@ -1502,7 +1819,7 @@ def run_m2_pipeline(
 
         try:
             mean, std = load_fold_normalization_stats(
-                db_path, outer_fold, stat_profile=STAT_PROFILE_FUSIOKA_3BAND
+                norm_db_path, outer_fold, stat_profile=STAT_PROFILE_FUSIOKA_3BAND
             )
             inner_cluster_map = {
                 str(k): int(v) for k, v in manifest["inner_4fold_splits"][str(outer_fold)].items()
@@ -1581,6 +1898,9 @@ def run_m2_pipeline(
                     cool_target_temp_c=cool_target_temp_c,
                     val_every_n_epochs=val_every_n_epochs,
                     config_hash=config_hash,
+                    checkpoint_metric=checkpoint_metric,
+                    rich_val_metrics=rich_val_metrics,
+                    extra_train_dataset_kwargs=extra_train_dataset_kwargs,
                 )
                 inner_meta[str(inner_fold)] = m_info
 
@@ -1601,6 +1921,7 @@ def run_m2_pipeline(
                 batch_size=batch_size,
                 num_workers=num_workers,
                 use_amp=use_amp,
+                save_oof_parquet=save_oof_parquet,
             )
             tau_star = float(oof_res["tau_star"])
             _log(
@@ -1644,6 +1965,11 @@ def run_m2_pipeline(
                 "threshold_selection_method": "inner_cluster_4fold_oof_scene_macro_f1",
                 "tuning_split": "outer_train",
                 "oof_scene_macro_f1": oof_res["oof_scene_macro_f1"],
+                "oof_micro_f1": oof_res.get("oof_micro_f1"),
+                "oof_pr_auc": oof_res.get("oof_pr_auc"),
+                "oof_zero_fire_tile_fp_rate": oof_res.get("oof_zero_fire_tile_fp_rate"),
+                "wide_tau_star": oof_res.get("wide_tau_star"),
+                "wide_oof_scene_macro_f1": oof_res.get("wide_oof_scene_macro_f1"),
                 **{k: v for k, v in m.items() if k != "metric_contract_version"},
             }
             prov_entry = {

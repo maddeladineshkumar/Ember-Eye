@@ -175,8 +175,7 @@ def test_plan_d03_patch_samples_large_corpus_ratios() -> None:
     assert sum(len(v) for v in plan["ord_offsets_by_patch"].values()) == 1000
 
 
-def test_m2_pipeline_end_to_end_synthetic_and_resume(tmp_path: Path) -> None:
-    """Run full Phase 2 M2 pipeline on a synthetic 24-cluster mini-corpus (0 leakage, D-03, cleanup)."""
+def _setup_synthetic_m2_corpus(tmp_path: Path) -> tuple[dict[str, Any], Path, dict[str, Any], list[dict[str, Any]]]:
     cfg = load_config("configs/m2_unet.yaml")
     tiles = [
         "T12TUQ", "T16SCD", "T19FDA", "T20JQR", "T21LVK", "T21WXU",
@@ -289,6 +288,13 @@ def test_m2_pipeline_end_to_end_synthetic_and_resume(tmp_path: Path) -> None:
     cfg_tmp["datasets"]["fusioka_s2"]["expected_jointly_valid_patches"] = 52
     cfg_tmp["datasets"]["fusioka_s2"]["expected_mask1_fire_pixels"] = sum(r["fire_pixels"] for r in patch_rows)
     cfg_tmp["datasets"]["fusioka_seamlines"]["expected_patches"] = 2
+    return cfg_tmp, db_path, manifest, patch_rows
+
+
+def test_m2_pipeline_end_to_end_synthetic_and_resume(tmp_path: Path) -> None:
+    """Run full Phase 2 M2 pipeline on a synthetic 24-cluster mini-corpus (0 leakage, D-03, cleanup)."""
+    cfg_tmp, db_path, manifest, patch_rows = _setup_synthetic_m2_corpus(tmp_path)
+    tables_dir = Path(cfg_tmp["paths"]["tables_dir"])
 
     res = run_m2_pipeline(
         cfg_tmp,
@@ -433,3 +439,192 @@ def test_handoff_logit_and_prob_archive_precision_and_roundtrip(tmp_path: Path) 
     assert np.max(np.abs(lp["pa"] - p1)) <= 0.0005
     assert (lp["pb"] > 0.0).all()
     assert np.max(np.abs(lp["pb"] - p2) / p2) <= 0.07
+
+
+def test_audit_saved_m2_oof_threshold_sensitivity_and_leakage_guard(tmp_path: Path) -> None:
+    import json
+    import pandas as pd
+    from src.eval.phase_bc_experiments import (
+        audit_saved_m2_oof_threshold_sensitivity,
+        build_wide_threshold_grid,
+    )
+
+    grid = build_wide_threshold_grid()
+    assert abs(grid[0] - 0.05) < 1e-9
+    assert abs(grid[180] - 0.95) < 1e-9
+    assert abs(grid[-1] - 0.9999) < 1e-9
+    assert np.all(np.diff(grid) > 0)
+
+    tables_dir = tmp_path / "outputs/tables"
+    pred_dir = tmp_path / "outputs/predictions"
+    feat_dir = tmp_path / "data/features"
+    tables_dir.mkdir(parents=True)
+    pred_dir.mkdir(parents=True)
+    feat_dir.mkdir(parents=True)
+
+    # 5 tiles across folds 0 and 1, with 4 inner clusters inside fold 0 outer_train
+    patch_rows = [
+        {"patch_id": "p0", "tile_id": "T0", "cluster_id": "C0", "outer_fold": 0, "valid_pixels": 1000, "fire_pixels": 5, "sat_pixels": 0, "hard_clutter_pixels": 20, "ordinary_bg_pixels": 975},
+        {"patch_id": "p1", "tile_id": "T1", "cluster_id": "C1", "outer_fold": 1, "valid_pixels": 1000, "fire_pixels": 4, "sat_pixels": 0, "hard_clutter_pixels": 40, "ordinary_bg_pixels": 956},
+        {"patch_id": "p2", "tile_id": "T2", "cluster_id": "C2", "outer_fold": 2, "valid_pixels": 1000, "fire_pixels": 2, "sat_pixels": 0, "hard_clutter_pixels": 40, "ordinary_bg_pixels": 958},
+        {"patch_id": "p3", "tile_id": "T3", "cluster_id": "C3", "outer_fold": 3, "valid_pixels": 1000, "fire_pixels": 0, "sat_pixels": 0, "hard_clutter_pixels": 40, "ordinary_bg_pixels": 960},
+        {"patch_id": "p4", "tile_id": "T4", "cluster_id": "C4", "outer_fold": 4, "valid_pixels": 1000, "fire_pixels": 0, "sat_pixels": 0, "hard_clutter_pixels": 40, "ordinary_bg_pixels": 960},
+    ]
+    pd.DataFrame(patch_rows).to_csv(feat_dir / "fusioka_patch_index.csv", index=False)
+
+    logits = np.array([3.5, 3.2, 2.0, -4.0, -5.0, -6.0, 3.0, 2.8, -4.5, -5.5, 1.5, 1.2, -3.5, -4.5, -5.0, -6.0, -5.5, -6.5], dtype=np.float32)
+    probs = (1.0 / (1.0 + np.exp(-logits))).astype(np.float32)
+    oof_df = pd.DataFrame({
+        "patch_id": ["p1"]*6 + ["p2"]*4 + ["p3"]*4 + ["p4"]*4,
+        "tile_id": ["T1"]*6 + ["T2"]*4 + ["T3"]*4 + ["T4"]*4,
+        "cluster_id": ["C1"]*6 + ["C2"]*4 + ["C3"]*4 + ["C4"]*4,
+        "outer_fold": np.zeros(18, dtype=np.int8),
+        "inner_fold": np.array([0]*6 + [1]*4 + [2]*4 + [3]*4, dtype=np.int8),
+        "source_model_id": ["resnet18_unet_3band_fold0_inner0"]*6 + ["resnet18_unet_3band_fold0_inner1"]*4 + ["resnet18_unet_3band_fold0_inner2"]*4 + ["resnet18_unet_3band_fold0_inner3"]*4,
+        "row": np.arange(18, dtype=np.int16),
+        "col": np.arange(18, dtype=np.int16),
+        "label": np.array([1, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0], dtype=np.uint8),
+        "stratum": [
+            "fire_pos", "fire_pos", "fire_pos", "hard_swir_clutter", "hard_swir_clutter", "ordinary_background",
+            "fire_pos", "fire_pos", "hard_swir_clutter", "ordinary_background",
+            "fire_pos", "fire_pos", "hard_swir_clutter", "ordinary_background",
+            "hard_swir_clutter", "hard_swir_clutter", "ordinary_background", "ordinary_background",
+        ],
+        "p_dl": probs,
+        "dl_logit": logits,
+        "h_dl_entropy": np.full(18, 0.1, dtype=np.float32),
+        "p_dl_3x3_mean": probs,
+        "p_dl_9x9_max": probs,
+    })
+    pq_path = pred_dir / "m2_oof_dl_spatial_fold0.parquet"
+    oof_df.to_parquet(pq_path, index=False)
+
+    (tables_dir / "split_audit_fusioka_24c_5f_seed42_v1.json").write_text(json.dumps({
+        "passed": True,
+        "outer_train_test_tile_overlap_count": 0,
+        "outer_train_test_cluster_overlap_count": 0,
+        "locked_pairs_intact": True,
+        "split_manifest_id": "test_split_v1",
+    }), encoding="utf-8")
+    (tables_dir / "m2_oof_provenance.json").write_text(json.dumps({
+        "config_hash": "testhash",
+        "folds": {
+            "0": {
+                "zero_in_sample_predictions": True,
+                "zero_outer_test_in_oof": True,
+                "inner_models": {str(i): {"best_epoch": 10 + i, "best_val_f1_05": 0.8} for i in range(4)},
+                "oof_export": {
+                    "oof_parquet_path": str(pq_path),
+                    "n_pos": 7,
+                    "n_hard_clutter": 6,
+                    "n_ordinary_bg": 5,
+                    "n_total_sampled_rows": 18,
+                    "tau_star": 0.95,
+                    "oof_scene_macro_f1": 0.85,
+                    "inner_oof_counts": {
+                        "0": {"oof_sampled_rows": 6},
+                        "1": {"oof_sampled_rows": 4},
+                        "2": {"oof_sampled_rows": 4},
+                        "3": {"oof_sampled_rows": 4},
+                    },
+                },
+            }
+        },
+    }), encoding="utf-8")
+    pd.DataFrame([{"outer_fold": 0, "threshold": 0.95, "oof_scene_macro_f1": 0.85}]).to_csv(
+        tables_dir / "m2_fold_metrics.csv", index=False
+    )
+
+    rep = audit_saved_m2_oof_threshold_sensitivity(repo_root=tmp_path)
+    assert rep["ceiling_folds_at_0_95"] == [0]
+    assert (tables_dir / "experiments/phase_b1_m2_threshold_curves.csv").exists()
+    assert (tables_dir / "experiments/phase_b1_m2_threshold_summary.csv").exists()
+    assert (tables_dir / "phase_bc_experiment_log.json").exists()
+
+    # Leak an outer_test tile into OOF and verify leakage guard fails loudly
+    leaked_df = oof_df.copy()
+    leaked_df.loc[0, "tile_id"] = "T0"
+    leaked_df.to_parquet(pq_path, index=False)
+    with pytest.raises(AssertionError, match="leaked outer_test tiles"):
+        audit_saved_m2_oof_threshold_sensitivity(repo_root=tmp_path)
+
+
+def test_m2_streaming_experiment_parity_and_isolation(tmp_path: Path) -> None:
+    import sqlite3
+    import pandas as pd
+    from src.data.registry import audit_registry, connect_registry
+    from src.eval.phase_bc_experiments import run_m2_streaming_experiment
+
+    cfg_tmp, prod_db, _, _ = _setup_synthetic_m2_corpus(tmp_path)
+
+    # 1. Run isolated `run_m2_pipeline` on fold 0 (`val_f1_05`, rich metrics, no OOF parquet)
+    res_pipe = run_m2_pipeline(
+        cfg_tmp,
+        repo_root=tmp_path,
+        folds=[0],
+        resume=False,
+        epochs_override=2,
+        batch_size_override=8,
+        num_workers_override=0,
+        cooldown_inner_sec=0.0,
+        cooldown_outer_sec=0.0,
+        keep_checkpoints=False,
+        export_handoff=False,
+        export_external_handoff=False,
+        encoder_weights=None,
+        val_every_n_epochs=1,
+        experiment_tag="exp_ref",
+        save_oof_parquet=False,
+        rich_val_metrics=True,
+        checkpoint_metric="val_f1_05",
+    )
+    # Production DB must remain untouched by experimental runs
+    with sqlite3.connect(prod_db) as c_prod:
+        assert int(c_prod.execute("SELECT COUNT(*) FROM experiment_runs;").fetchone()[0]) == 0
+    exp_db = prod_db.parent / "phase_bc_experiments_registry.db"
+    assert exp_db.is_file()
+    assert not list((tmp_path / "outputs/predictions/experiments").glob("*.parquet"))
+
+    # 2. Run streaming multi-objective experiment (val_f1_05 + val_ap + val_scene_macro_f1_best) on fold 0
+    rep = run_m2_streaming_experiment(
+        experiment_id="TEST_B2_STREAM",
+        phase="B2",
+        decision_ref="D-10",
+        hypothesis="parity check",
+        artifact_prefix="test_b2",
+        objective_metrics=("val_f1_05", "val_ap", "val_scene_macro_f1_best"),
+        cfg=cfg_tmp,
+        repo_root=tmp_path,
+        folds=[0],
+        resume=False,
+        epochs_override=2,
+        batch_size_override=8,
+        num_workers_override=0,
+        cooldown_inner_sec=0.0,
+        cooldown_outer_sec=0.0,
+        encoder_weights=None,
+        val_every_n_epochs=1,
+    )
+    assert rep["status"] == "completed"
+    assert len(list((tmp_path / "outputs/checkpoints").glob("*.pth*"))) == 0
+
+    pipe_row = pd.read_csv(res_pipe["fold_metrics_csv"]).iloc[0]
+    stream_df = pd.read_csv(tmp_path / "outputs/tables/experiments/test_b2_fold_metrics.csv")
+    stream_f1_row = stream_df[stream_df["candidate"] == "val_f1_05"].iloc[0]
+
+    # Exact parity between incremental 4-inner streaming evaluation and full `run_m2_pipeline`
+    assert float(stream_f1_row["threshold"]) == pytest.approx(float(pipe_row["threshold"]), abs=1e-6)
+    assert float(stream_f1_row["oof_scene_macro_f1"]) == pytest.approx(float(pipe_row["oof_scene_macro_f1"]), abs=1e-6)
+    assert float(stream_f1_row["micro_f1"]) == pytest.approx(float(pipe_row["micro_f1"]), abs=1e-5)
+    assert float(stream_f1_row["scene_macro_f1"]) == pytest.approx(float(pipe_row["scene_macro_f1"]), abs=1e-5)
+    assert float(stream_f1_row["pr_auc"]) == pytest.approx(float(pipe_row["pr_auc"]), abs=1e-5)
+
+    curves_df = pd.read_csv(tmp_path / "outputs/tables/experiments/test_b2_oof_curves.csv")
+    assert curves_df["threshold"].nunique() == 232
+    epoch_df = pd.read_csv(tmp_path / "outputs/tables/experiments/test_b2_epoch_curves.csv")
+    assert len(epoch_df) == 8  # 4 inner folds x 2 epochs
+
+    with connect_registry(exp_db) as c_exp:
+        aud = audit_registry(c_exp, repo_root=tmp_path, require_empty_normalization_stats=False)
+        assert aud["running_experiment_runs"] == 0
+        assert aud["experiment_run_status_counts"]["completed"] == 4  # 1 from exp_ref + 3 from TEST_B2_STREAM

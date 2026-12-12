@@ -242,8 +242,12 @@ class TileStats:
 class TileMetricsAccumulator:
     """Accumulates patch-level D-04 confusion & size-bin stats grouped by `tile_id`."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, streaming_ap: bool = False) -> None:
         self.tiles: dict[str, TileStats] = {}
+        self.streaming_ap = bool(streaming_ap)
+        self._ap_meter: StreamingLogitFloat16AP | None = (
+            StreamingLogitFloat16AP() if self.streaming_ap else None
+        )
         self._y_chunks: list[np.ndarray] = []
         self._p_chunks: list[np.ndarray] = []
         self._tile_chunks: list[str] = []
@@ -286,9 +290,16 @@ class TileMetricsAccumulator:
 
         if probs is not None:
             if valid_b.any():
-                self._y_chunks.append((np.asarray(gt_mask)[valid_b] > 0).astype(np.uint8))
-                self._p_chunks.append(np.asarray(probs)[valid_b])
-                self._tile_chunks.append(tile_id)
+                if self.streaming_ap:
+                    assert self._ap_meter is not None
+                    self._ap_meter.add_probs(
+                        np.asarray(gt_mask)[valid_b] > 0,
+                        np.asarray(probs)[valid_b],
+                    )
+                else:
+                    self._y_chunks.append((np.asarray(gt_mask)[valid_b] > 0).astype(np.uint8))
+                    self._p_chunks.append(np.asarray(probs)[valid_b])
+                    self._tile_chunks.append(tile_id)
         return patch_res
 
     def evaluate_tiles(self, tile_subset: set[str] | None = None) -> dict[str, Any]:
@@ -358,7 +369,12 @@ class TileMetricsAccumulator:
             bin_metrics[f"fn_{b}"] = bt["fn"]
 
         pr_auc: float | None = None
-        if self._y_chunks:
+        if self.streaming_ap:
+            if tile_subset is not None:
+                raise ValueError("TileMetricsAccumulator(streaming_ap=True) requires tile_subset=None")
+            assert self._ap_meter is not None
+            pr_auc = self._ap_meter.finalize()
+        elif self._y_chunks:
             target_set = set(selected.keys())
             ys = [y for y, tid in zip(self._y_chunks, self._tile_chunks) if tid in target_set]
             ps = [p for p, tid in zip(self._p_chunks, self._tile_chunks) if tid in target_set]
@@ -499,19 +515,28 @@ class StreamingThresholdSweep:
         grid_min: float = 0.05,
         grid_max: float = 0.95,
         grid_steps: int = 181,
+        taus_override: Sequence[float] | np.ndarray | None = None,
     ) -> None:
-        if grid_steps < 1:
-            raise ValueError(f"grid_steps must be >= 1, got {grid_steps}")
-        if grid_min > grid_max:
-            raise ValueError(f"grid_min ({grid_min}) must be <= grid_max ({grid_max})")
-        raw_taus = np.linspace(grid_min, grid_max, grid_steps)
-        self.taus = np.array([float(round(float(t), 10)) for t in raw_taus], dtype=np.float64)
+        if taus_override is not None:
+            raw_arr = np.asarray(taus_override, dtype=np.float64).ravel()
+            if raw_arr.size < 1:
+                raise ValueError("taus_override must contain at least one threshold")
+            self.taus = np.array([float(round(float(t), 10)) for t in raw_arr], dtype=np.float64)
+            if self.taus.size > 1 and not np.all(np.diff(self.taus) > 0.0):
+                raise ValueError("taus_override must be strictly ascending")
+        else:
+            if grid_steps < 1:
+                raise ValueError(f"grid_steps must be >= 1, got {grid_steps}")
+            if grid_min > grid_max:
+                raise ValueError(f"grid_min ({grid_min}) must be <= grid_max ({grid_max})")
+            raw_taus = np.linspace(grid_min, grid_max, grid_steps)
+            self.taus = np.array([float(round(float(t), 10)) for t in raw_taus], dtype=np.float64)
         self._taus_by_dtype: dict[np.dtype, np.ndarray] = {
             np.dtype(np.float64): self.taus,
             np.dtype(np.float32): self.taus.astype(np.float32),
             np.dtype(np.float16): self.taus.astype(np.float16),
         }
-        self.grid_steps = int(grid_steps)
+        self.grid_steps = int(len(self.taus))
         self._pos_hist: dict[str, np.ndarray] = {}
         self._neg_hist: dict[str, np.ndarray] = {}
 
@@ -553,17 +578,46 @@ class StreamingThresholdSweep:
             taus_cmp = self.taus
             p_cmp = p_arr.astype(np.float64, copy=False)
 
-        bins = np.searchsorted(taus_cmp, p_cmp, side="right")
         n_bins = self.grid_steps + 1
         if tile_id not in self._pos_hist:
             self._pos_hist[tile_id] = np.zeros(n_bins, dtype=np.int64)
             self._neg_hist[tile_id] = np.zeros(n_bins, dtype=np.int64)
 
-        if y_vec.any():
-            self._pos_hist[tile_id] += np.bincount(bins[y_vec], minlength=n_bins)
-        neg_mask = ~y_vec
-        if neg_mask.any():
-            self._neg_hist[tile_id] += np.bincount(bins[neg_mask], minlength=n_bins)
+        has_pos = bool(y_vec.any())
+        ge_mask = p_cmp >= taus_cmp[0]
+        if not ge_mask.any():
+            if has_pos:
+                n_pos = int(y_vec.sum())
+                self._pos_hist[tile_id][0] += n_pos
+                self._neg_hist[tile_id][0] += int(p_arr.size - n_pos)
+            else:
+                self._neg_hist[tile_id][0] += int(p_arr.size)
+            return
+
+        if has_pos:
+            n_pos = int(y_vec.sum())
+            pos_hi = y_vec & ge_mask
+            n_pos_hi = int(pos_hi.sum())
+            if n_pos > n_pos_hi:
+                self._pos_hist[tile_id][0] += n_pos - n_pos_hi
+            if n_pos_hi > 0:
+                self._pos_hist[tile_id] += np.bincount(
+                    np.searchsorted(taus_cmp, p_cmp[pos_hi], side="right"),
+                    minlength=n_bins,
+                )
+        else:
+            n_pos = 0
+
+        neg_hi = (~y_vec) & ge_mask if has_pos else ge_mask
+        n_neg = int(p_arr.size - n_pos)
+        n_neg_hi = int(neg_hi.sum())
+        if n_neg > n_neg_hi:
+            self._neg_hist[tile_id][0] += n_neg - n_neg_hi
+        if n_neg_hi > 0:
+            self._neg_hist[tile_id] += np.bincount(
+                np.searchsorted(taus_cmp, p_cmp[neg_hi], side="right"),
+                minlength=n_bins,
+            )
 
     def finalize(self) -> tuple[float, float]:
         pos_tiles = [tid for tid in sorted(self._pos_hist) if int(self._pos_hist[tid].sum()) > 0]
@@ -589,3 +643,121 @@ class StreamingThresholdSweep:
         closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
         best_tau = min(closest)
         return float(best_tau), float(max_score)
+
+    def curve_summary(self) -> dict[str, Any]:
+        """Return full threshold curves (scene-macro F1, micro P/R/F1, zero-fire FPR) across the grid."""
+        pos_tiles = [tid for tid in sorted(self._pos_hist) if int(self._pos_hist[tid].sum()) > 0]
+        if not pos_tiles:
+            raise ValueError("Cannot compute threshold curve on a split with zero positive-fire scenes")
+        zero_tiles = [tid for tid in sorted(self._pos_hist) if int(self._pos_hist[tid].sum()) == 0]
+
+        macro_sum = np.zeros(self.grid_steps, dtype=np.float64)
+        tp_tot = np.zeros(self.grid_steps, dtype=np.int64)
+        fp_tot = np.zeros(self.grid_steps, dtype=np.int64)
+        fn_tot = np.zeros(self.grid_steps, dtype=np.int64)
+
+        for tid in pos_tiles:
+            ph = self._pos_hist[tid]
+            nh = self._neg_hist[tid]
+            total_pos = int(ph.sum())
+            tp = np.cumsum(ph[::-1])[::-1][1:]
+            fp = np.cumsum(nh[::-1])[::-1][1:]
+            fn = total_pos - tp
+            denom = 2 * tp + fp + fn
+            f1_vec = np.where(denom > 0, (2.0 * tp) / np.maximum(denom, 1), 1.0)
+            macro_sum += f1_vec
+            tp_tot += tp
+            fp_tot += fp
+            fn_tot += fn
+
+        zf_fp_tot = np.zeros(self.grid_steps, dtype=np.int64)
+        zf_valid = 0
+        for tid in zero_tiles:
+            nh = self._neg_hist[tid]
+            zf_valid += int(nh.sum())
+            zf_fp = np.cumsum(nh[::-1])[::-1][1:]
+            zf_fp_tot += zf_fp
+            fp_tot += zf_fp
+
+        macro_f1 = macro_sum / float(len(pos_tiles))
+        max_score = float(macro_f1.max())
+        tied = [float(self.taus[i]) for i in range(self.grid_steps) if macro_f1[i] >= max_score - 1e-12]
+        min_dist = min(abs(t - 0.50) for t in tied)
+        closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
+        best_tau = float(min(closest))
+
+        p_denom = tp_tot + fp_tot
+        r_denom = tp_tot + fn_tot
+        f1_denom = 2 * tp_tot + fp_tot + fn_tot
+        micro_precision = np.where(p_denom > 0, tp_tot / np.maximum(p_denom, 1), 0.0)
+        micro_recall = np.where(r_denom > 0, tp_tot / np.maximum(r_denom, 1), 0.0)
+        micro_f1 = np.where(f1_denom > 0, (2.0 * tp_tot) / np.maximum(f1_denom, 1), 1.0)
+        zf_fpr = (zf_fp_tot / float(zf_valid)) if zf_valid > 0 else None
+
+        return {
+            "taus": self.taus.tolist(),
+            "scene_macro_f1": macro_f1.tolist(),
+            "micro_precision": micro_precision.tolist(),
+            "micro_recall": micro_recall.tolist(),
+            "micro_f1": micro_f1.tolist(),
+            "zero_fire_tile_fp_rate": zf_fpr.tolist() if zf_fpr is not None else None,
+            "zero_fire_tile_valid_pixels": int(zf_valid),
+            "positive_scene_count": len(pos_tiles),
+            "zero_fire_scene_count": len(zero_tiles),
+            "best_tau": best_tau,
+            "best_scene_macro_f1": float(max_score),
+        }
+
+
+class StreamingLogitFloat16AP:
+    """Bounded-RAM (~1 MB) streaming Average Precision via monotonic float16 logit histogramming."""
+
+    def __init__(self, *, max_abs_logit: float = 64.0) -> None:
+        self.max_abs_logit = float(max_abs_logit)
+        self._pos_hist = np.zeros(65536, dtype=np.int64)
+        self._neg_hist = np.zeros(65536, dtype=np.int64)
+
+    def add_logits(self, y_bool: np.ndarray, logits: np.ndarray) -> None:
+        y_vec = np.asarray(y_bool, dtype=bool).ravel()
+        z_arr = np.asarray(logits, dtype=np.float32).ravel()
+        if y_vec.shape != z_arr.shape:
+            raise ValueError(f"Shape mismatch in StreamingLogitFloat16AP: {y_vec.shape} vs {z_arr.shape}")
+        if z_arr.size == 0:
+            return
+        if not np.isfinite(z_arr).all():
+            raise ValueError("Non-finite logits passed to StreamingLogitFloat16AP")
+
+        z_f16 = np.clip(z_arr, -self.max_abs_logit, self.max_abs_logit).astype(np.float16)
+        u = z_f16.view(np.uint16).copy()
+        u[u == 0x8000] = 0x0000  # canonicalize -0.0 to +0.0
+        is_neg = (u & np.uint16(0x8000)) != 0
+        key = np.where(is_neg, (~u) & np.uint16(0xFFFF), u ^ np.uint16(0x8000)).astype(np.int64)
+
+        if y_vec.any():
+            self._pos_hist += np.bincount(key[y_vec], minlength=65536)
+        neg_mask = ~y_vec
+        if neg_mask.any():
+            self._neg_hist += np.bincount(key[neg_mask], minlength=65536)
+
+    def add_probs(self, y_bool: np.ndarray, probs: np.ndarray) -> None:
+        p_arr = np.asarray(probs, dtype=np.float64).ravel()
+        if not np.isfinite(p_arr).all():
+            raise ValueError("Non-finite probabilities passed to StreamingLogitFloat16AP")
+        p_clip = np.clip(p_arr, 1e-25, 1.0 - 1e-15)
+        z = np.log(p_clip / (1.0 - p_clip)).astype(np.float32)
+        self.add_logits(y_bool, z)
+
+    def finalize(self) -> float | None:
+        n_pos = int(self._pos_hist.sum())
+        n_neg = int(self._neg_hist.sum())
+        if n_pos == 0 or n_neg == 0:
+            return None
+        pos_idx = np.nonzero(self._pos_hist > 0)[0]
+        tp_cum_desc = np.cumsum(self._pos_hist[::-1])[::-1]
+        fp_cum_desc = np.cumsum(self._neg_hist[::-1])[::-1]
+        tp_asc = tp_cum_desc[pos_idx][::-1].astype(np.float64)
+        fp_asc = fp_cum_desc[pos_idx][::-1].astype(np.float64)
+        recall_asc = tp_asc / float(n_pos)
+        prec_asc = tp_asc / np.maximum(tp_asc + fp_asc, 1.0)
+        recall_prev = np.r_[0.0, recall_asc[:-1]]
+        return float(np.sum((recall_asc - recall_prev) * prec_asc))

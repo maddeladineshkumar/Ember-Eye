@@ -1,0 +1,345 @@
+{
+  "arguments": {
+    "epochs": 40,
+    "outer_fold": 0,
+    "target_inner_fold": 0
+  },
+  "baseline_hashes": {
+    "m2": "834683611a2a081d",
+    "m4": "868103e4df50e0e0"
+  },
+  "candidate_hashes": {
+    "m2": "834683611a2a081d",
+    "m4": "868103e4df50e0e0"
+  },
+  "decision_ref": "D-15 (proposed)",
+  "deviations": "Paired same-pixel comparison evaluated on Fold 0 inner_fold=0 using pairwise leave-two-out sibling models (100% blind to target cluster, zero outer_test leakage).",
+  "experiment_id": "C5_M2_FEATURE_MISMATCH",
+  "fold_metrics": [
+    {
+      "corr": 0.9823137716891241,
+      "ens3_mean": 0.058485580429858346,
+      "feature": "p_dl",
+      "mae": 0.0038274250325900654,
+      "mean_diff_ens3_minus_single": 0.0021479017621564046,
+      "n_rows": 69828,
+      "rmse": 0.043405603675701204,
+      "single_mean": 0.056337678667701944,
+      "stratum": "ALL"
+    },
+    {
+      "corr": 0.9369106855894593,
+      "ens3_mean": -13.133872475640919,
+      "feature": "dl_logit",
+      "mae": 1.3725210798454326,
+      "mean_diff_ens3_minus_single": 0.025187623295041206,
+      "n_rows": 69828,
+      "rmse": 3.020578890049045,
+      "single_mean": -13.15906009893596,
+      "stratum": "ALL"
+    },
+    {
+      "corr": 0.6130209786953319,
+      "ens3_mean": 0.004560900975518048,
+      "feature": "h_dl_entropy",
+      "mae": 0.004598115423296136,
+      "mean_diff_ens3_minus_single": -0.0005246997683672373,
+      "n_rows": 69828,
+      "rmse": 0.04248319026649114,
+      "single_mean": 0.005085600743885286,
+      "stratum": "ALL"
+    },
+    {
+      "corr": 0.9904215869146321,
+      "ens3_mean": 0.05221203790606064,
+      "feature": "p_dl_3x3_mean",
+      "mae": 0.0037607407481364723,
+      "mean_diff_ens3_minus_single": 0.001937020147132058,
+      "n_rows": 69828,
+      "rmse": 0.02939039902522598,
+      "single_mean": 0.05027501775892858,
+      "stratum": "ALL"
+    },
+    {
+      "corr": 0.9986854834651263,
+      "ens3_mean": 0.06131393220088326,
+      "feature": "p_dl_9x9_max",
+      "mae": 0.0003234486325368843,
+      "mean_diff_ens3_minus_single": 0.00013913262222230377,
+      "n_rows": 69828,
+      "rmse": 0.012279472060159762,
+      "single_mean": 0.06117479957866095,
+      "stratum": "ALL"
+    },
+    {
+      "corr": 0.6785361516955425,
+      "ens3_mean": 0.9481038935052832,
+      "feature": "p_dl",
+      "mae": 0.061947909032213075,
+      "mean_diff_ens3_minus_single": 0.03472958792641462,
+      "n_rows": 4307,
+      "rmse": 0.17465413345343725,
+      "single_mean": 0.9133743055788686,
+      "stratum": "fire_pos"
+    },
+    {
+      "corr": 0.7372750975132562,
+      "ens3_mean": 16.254775520679082,
+      "feature": "dl_logit",
+      "mae": 6.930914661926548,
+      "mean_diff_ens3_minus_single": 5.850641660335496,
+      "n_rows": 4307,
+      "rmse": 10.393842185248305,
+      "single_mean": 10.404133860343586,
+      "stratum": "fire_pos"
+    },
+    {
+      "corr": 0.5462775060166039,
+      "ens3_mean": 0.07369693541807619,
+      "feature": "h_dl_entropy",
+      "mae": 0.07429638003085463,
+      "mean_diff_ens3_minus_single": -0.008601776064494693,
+      "n_rows": 4307,
+      "rmse": 0.1707454602316389,
+      "single_mean": 0.08229871148257088,
+      "stratum": "fire_pos"
+    },
+    {
+      "corr": 0.8722653165227497,
+      "ens3_mean": 0.8462882892598039,
+      "feature": "p_dl_3x3_mean",
+      "mae": 0.06087325043427756,
+      "mean_diff_ens3_minus_single": 0.031405936554259675,
+      "n_rows": 4307,
+      "rmse": 0.11829066933193708,
+      "single_mean": 0.8148823527055442,
+      "stratum": "fire_pos"
+    },
+    {
+      "corr": 0.8795035554816849,
+      "ens3_mean": 0.9906946727286069,
+      "feature": "p_dl_9x9_max",
+      "mae": 0.004519060940347073,
+      "mean_diff_ens3_minus_single": 0.0017177549768210968,
+      "n_rows": 4307,
+      "rmse": 0.045705856571444665,
+      "single_mean": 0.9889769177517858,
+      "stratum": "fire_pos"
+    },
+    {
+      "corr": 0.39534599040171103,
+      "ens3_mean": 1.3036821765596975e-05,
+      "feature": "p_dl",
+      "mae": 1.3155284763771517e-05,
+      "mean_diff_ens3_minus_single": 1.2310293814914817e-05,
+      "n_rows": 33417,
+      "rmse": 0.0023091186556855117,
+      "single_mean": 7.265279506821569e-07,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "corr": 0.2669749731502312,
+      "ens3_mean": -15.135533710051458,
+      "feature": "dl_logit",
+      "mae": 0.9930397206542557,
+      "mean_diff_ens3_minus_single": -0.529806273417409,
+      "n_rows": 33417,
+      "rmse": 1.326026339346523,
+      "single_mean": -14.605727436634048,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "corr": 0.38229674837553984,
+      "ens3_mean": 2.6303326159087543e-05,
+      "feature": "h_dl_entropy",
+      "mae": 2.731509807147018e-05,
+      "mean_diff_ens3_minus_single": 1.5722564590556388e-05,
+      "n_rows": 33417,
+      "rmse": 0.0037131533077643915,
+      "single_mean": 1.0580761568531156e-05,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "corr": 0.7810890961304955,
+      "ens3_mean": 1.673816687314727e-05,
+      "feature": "p_dl_3x3_mean",
+      "mae": 9.16651421822152e-06,
+      "mean_diff_ens3_minus_single": 2.772807015099425e-06,
+      "n_rows": 33417,
+      "rmse": 0.001144872949918585,
+      "single_mean": 1.3965359858047843e-05,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "corr": 0.8077077716581536,
+      "ens3_mean": 0.00012245816986677252,
+      "feature": "p_dl_9x9_max",
+      "mae": 6.272903243918807e-05,
+      "mean_diff_ens3_minus_single": 5.902476088408236e-05,
+      "n_rows": 33417,
+      "rmse": 0.0056861537140059145,
+      "single_mean": 6.343340898269012e-05,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "corr": 0.296397984074409,
+      "ens3_mean": 3.734567640404077e-07,
+      "feature": "p_dl",
+      "mae": 3.7941761171233386e-07,
+      "mean_diff_ens3_minus_single": -2.499389366852581e-07,
+      "n_rows": 32104,
+      "rmse": 1.1179682428523258e-06,
+      "single_mean": 6.233957007256657e-07,
+      "stratum": "ordinary_background"
+    },
+    {
+      "corr": 0.23708769944668928,
+      "ens3_mean": -14.993061157732036,
+      "feature": "dl_logit",
+      "mae": 1.021821086762583,
+      "mean_diff_ens3_minus_single": -0.1786498888870323,
+      "n_rows": 32104,
+      "rmse": 1.876540755535732,
+      "single_mean": -14.814411268845003,
+      "stratum": "ordinary_background"
+    },
+    {
+      "corr": 0.31876954440323024,
+      "ens3_mean": 5.822147475762572e-06,
+      "feature": "h_dl_entropy",
+      "mae": 5.292373311032543e-06,
+      "mean_diff_ens3_minus_single": -3.6221921471290567e-06,
+      "n_rows": 32104,
+      "rmse": 1.2399902906566799e-05,
+      "single_mean": 9.44433962289163e-06,
+      "stratum": "ordinary_background"
+    },
+    {
+      "corr": 0.994569642504229,
+      "ens3_mean": 1.0565092824170942e-05,
+      "feature": "p_dl_3x3_mean",
+      "mae": 3.6630306133156696e-06,
+      "mean_diff_ens3_minus_single": -3.1081733516904108e-06,
+      "n_rows": 32104,
+      "rmse": 0.00046130779730292067,
+      "single_mean": 1.367326617586135e-05,
+      "stratum": "ordinary_background"
+    },
+    {
+      "corr": 0.9772423098243584,
+      "ens3_mean": 0.00032441806686795614,
+      "feature": "p_dl_9x9_max",
+      "mae": 3.195737495920664e-05,
+      "mean_diff_ens3_minus_single": 1.0732358114477373e-05,
+      "n_rows": 32104,
+      "rmse": 0.0037487570611248497,
+      "single_mean": 0.0003136857087534787,
+      "stratum": "ordinary_background"
+    }
+  ],
+  "hardware": "cuda:NVIDIA GeForce RTX 4060 Laptop GPU:7.7GB",
+  "hypothesis": "Quantify single held-out inner-model vs multi-model ensemble M2 feature shift strictly on cluster-held-out Fold 0/inner_fold 0 pixels with 0 in-sample predictions, plus downstream M4 shift.",
+  "output_paths": [
+    "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/tables/experiments/phase_c5_distribution_comparison.csv",
+    "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/tables/experiments/phase_c5_paired_feature_mismatch.csv",
+    "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/tables/experiments/phase_c5_m4_prediction_shift.csv",
+    "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/tables/experiments/phase_c5_report.json"
+  ],
+  "phase": "C5",
+  "pooled_metrics": [
+    {
+      "flip_rate_0_50": 7.160451394855932e-05,
+      "gbdt_lib": "lightgbm",
+      "mae_p": 9.836099663464581e-05,
+      "mean_p_ens3": 0.06136585796334946,
+      "mean_p_single": 0.06130032050212429,
+      "n_rows": 69828,
+      "stratum": "ALL"
+    },
+    {
+      "flip_rate_0_50": 0.0,
+      "gbdt_lib": "lightgbm",
+      "mae_p": 0.00020472409520749072,
+      "mean_p_ens3": 0.967638871776678,
+      "mean_p_single": 0.9674678995507583,
+      "n_rows": 4307,
+      "stratum": "fire_pos"
+    },
+    {
+      "flip_rate_0_50": 5.9849777059580455e-05,
+      "gbdt_lib": "lightgbm",
+      "mae_p": 0.00011154052385050412,
+      "mean_p_ens3": 0.0018241211951035641,
+      "mean_p_single": 0.0017662323692956515,
+      "n_rows": 33417,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "flip_rate_0_50": 9.344629952653874e-05,
+      "gbdt_lib": "lightgbm",
+      "mae_p": 7.037301611740248e-05,
+      "mean_p_ens3": 0.001759215398263076,
+      "mean_p_single": 0.0016998613746718706,
+      "n_rows": 32104,
+      "stratum": "ordinary_background"
+    },
+    {
+      "flip_rate_0_50": 8.592541673827119e-05,
+      "gbdt_lib": "xgboost",
+      "mae_p": 6.881338049424812e-05,
+      "mean_p_ens3": 0.061738938093185425,
+      "mean_p_single": 0.06169268861413002,
+      "n_rows": 69828,
+      "stratum": "ALL"
+    },
+    {
+      "flip_rate_0_50": 0.0,
+      "gbdt_lib": "xgboost",
+      "mae_p": 0.0002487050951458514,
+      "mean_p_ens3": 0.9986985325813293,
+      "mean_p_single": 0.9984917640686035,
+      "n_rows": 4307,
+      "stratum": "fire_pos"
+    },
+    {
+      "flip_rate_0_50": 0.00011969955411916091,
+      "gbdt_lib": "xgboost",
+      "mae_p": 7.284688035724685e-05,
+      "mean_p_ens3": 0.0001948199060279876,
+      "mean_p_single": 0.00014959821419324726,
+      "n_rows": 33417,
+      "stratum": "hard_swir_clutter"
+    },
+    {
+      "flip_rate_0_50": 6.22975330176925e-05,
+      "gbdt_lib": "xgboost",
+      "mae_p": 4.0481059841113165e-05,
+      "mean_p_ens3": 9.972088446374983e-05,
+      "mean_p_single": 7.39514798624441e-05,
+      "n_rows": 32104,
+      "stratum": "ordinary_background"
+    }
+  ],
+  "resources": {
+    "elapsed_sec": 1160.04,
+    "train_timings_sec": {
+      "pair_01": 256.83,
+      "pair_02": 251.78,
+      "pair_12": 275.21,
+      "single_3cluster": 327.65
+    }
+  },
+  "seed": 42,
+  "selected_settings": {
+    "cost_estimate_pairwise_ensemble_oof": {
+      "estimated_full_5fold_pairwise_train_hours": 2.18,
+      "estimated_m4_oof_parquet_mb_retained": 21.0,
+      "measured_mean_pair_train_sec": 261.3,
+      "n_models_baseline_5x4": 20,
+      "n_models_pairwise_5x6": 30,
+      "notes": "Pairwise 6-model-per-fold scheme ({4 choose 2}=6, 3 held-out pair models per inner_fold) preserves 0 in-sample pixels cleanly and requires 30 M2 trainings (~50% extra compute) with zero increase in retained M2 OOF disk footprint."
+    }
+  },
+  "split_id": "fusioka_24c_5f_seed42_v1",
+  "status": "completed"
+}

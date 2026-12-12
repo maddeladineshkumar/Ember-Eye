@@ -164,4 +164,95 @@ All Phase 0 protocol decisions (`D-01`–`D-06`) were accepted on `2026-12-08` p
 
 ---
 
+## Proposed Pre-Registered Experiments (Phases B & C — Not Accepted Protocol Changes)
+
+These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMENT_PLAN.md](FINAL_RESULTS_IMPROVEMENT_PLAN.md) before execution. Marking an entry `proposed` authorizes controlled inner-fold evaluation and paired reporting only; it does **not** alter the accepted `D-01`–`D-09` baseline protocol or baseline config hashes unless separately approved in Phase D.
+
+### Proposed Screening & Acceptance Rule (Phases B & C)
+- **Inner-only selection requirement:** All checkpoint epochs, thresholds, loss variants, sampling adjustments, tree counts, sample weights, hyperparameters, and calibration choices are selected strictly from `outer_train` inner-cluster evidence (`inner_4fold_splits` / `inner_cluster_4fold_oof`). Outer-test folds are evaluated once per frozen candidate for paired reporting only (development CV estimates; prior outer-fold scores were previously inspected) and never rank or retune candidates. Seamlines and CalFire remain post-selection descriptive checks only.
+- **Proposed adoption bar (relative to paired baseline):**
+  - **Primary gain:** `>= +0.020` absolute mean inner `oof_scene_macro_f1` (Phase B full-population M2 OOF; Phase C HT-weighted M1/M4 OOF) across the 5 outer folds.
+  - **Guardrails:** mean inner `micro_f1 >= baseline - 0.010`, pooled inner `tiny_1_2px` IoU `>= baseline - 0.020` (for M2 full-pop OOF; inner AP `>= baseline - 0.005` for Phase C), and zero-fire tile FP rate `<= max(2.0 * baseline_zf_fpr, 2.0e-5)`. Any candidate failing a hard operational/integrity constraint (non-finite output, cluster leakage, >200 MB outputs, >2 GB features) is rejected immediately.
+
+### D-10 (Proposed) — Phase B1 Threshold Sensitivity & B2 M2 Checkpoint Objective
+- **ID and title:** D-10 — Phase B1 M2 Threshold Sensitivity Audit & B2 M2 Checkpoint Selection Objective
+- **Status:** proposed
+- **B1 Hypothesis & single change:** Verify saved M2 (`834683611a2a081d`) inner-cluster OOF provenance and investigate Fold 1 hitting the `0.95` grid ceiling without retraining. Determine whether saved D-03 sampled OOF Parquets (`m2_oof_dl_spatial_fold*.parquet`) resolve full-population threshold behavior above `0.95`, and add full-curve inner sweep persistence (`[0.05, 0.95]` and diagnostic `[0.05, 0.9999]`) to future M2 runs.
+- **B2 Hypothesis & single change:** Baseline `train_single_inner_model` selects `best_epoch` by validation `micro_f1@0.50` (causing 4/20 inner folds to peak early at epoch 12 even though `tau*` sits at `0.74–0.95`). Replacing `val_f1_05` with a threshold-independent objective (`val_ap` via bounded-RAM `float16`-logit AP) or a scene-macro-aligned objective (`val_scene_macro_f1_best` on `inner_val` over `[0.05, 0.95]`) is hypothesized to improve inner-cluster `oof_scene_macro_f1`.
+- **Fixed factors:** `ResNet18-UNet`, 3 bands `(B12, B11, B8A)`, ImageNet init, `FocalTverskyLoss`, `AdamW(lr=3e-4, wd=1e-4)`, CosineAnnealingLR (`40` epochs), `bs=8`, `D4` augmentations, `balanced_1pos_to_3bg_clutter`, `seed=42`, identical batch draws within one deterministic run per fold, `fusioka_24c_5f_seed42_v1`.
+- **Candidates:** `val_f1_05` (baseline reference), `val_ap`, `val_scene_macro_f1_best`.
+- **Inner selection rule & budget:** Select winner on 5-fold mean inner `oof_scene_macro_f1` + guardrails (`D-04` `[0.05, 0.95]` primary; also log diagnostic `[0.05, 0.9999]` inner curve). Estimated GPU time ~2.5 h, extra retained `outputs/` `< 25 MB` (temporary `.pth` deleted per fold; `export_handoff=False` during screening so `data/features/` stays `< 2 GB`).
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `src/eval/metrics.py`, `src/models/m2_unet.py`, `configs/m2_unet.yaml` (unchanged until Phase D freeze)
+- **Affected runs and required reruns:** Isolated experimental B2 runs (`outputs/tables/experiments/`); only if an M2 candidate is selected in Phase D will M2 OOF/handoff and downstream M4/Phase 4–6 be rebuilt.
+
+### D-11 (Proposed) — Phase B3 M2 Loss Ablation (`focal_tversky` vs `bce_plus_dice`)
+- **ID and title:** D-11 — Phase B3 M2 Loss Ablation (`bce_plus_dice` vs `focal_tversky`)
+- **Status:** proposed
+- **Hypothesis & single change:** Compare configured `bce_plus_dice` (`0.5 * BCE + 0.5 * Dice`) against baseline `focal_tversky` (`tversky_alpha=0.3, beta=0.7, gamma=0.75`). Test whether balanced BCE+Dice improves probability calibration, tiny-fire IoU, or scene-macro F1 under identical folds and training settings.
+- **Fixed factors:** Identical architecture, folds, seed `42`, optimizer, schedule, `40` epochs, `bs=8`, `D4` augmentations, patch sampler, `D-04` threshold tuning, checkpoint rule (matching B2 baseline `val_f1_05` for isolated single-factor comparison, while also recording `val_ap` and `val_scene_macro_f1` epoch curves).
+- **Inner selection rule & budget:** Evaluate full-population `outer_train` OOF `scene_macro_f1`, `micro_f1`, `AP`, `tiny/small/large` IoU, and `zero_fire_tile_fp_rate`. Estimated GPU time ~2 h, extra `outputs/` `~22 MB`.
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `configs/m2_unet.yaml` (`ablations.bce_plus_dice`), `src/models/m2_unet.py`
+- **Affected runs and required reruns:** Isolated `m2_bce_plus_dice_*` artifacts under `outputs/tables/experiments/` and `outputs/predictions/experiments/`.
+
+### D-12 (Proposed) — Phase B4/B5 M2 Training Settings & Size-Aware Sampling
+- **ID and title:** D-12 — Phase B4 Training Schedule / HParams & B5 Size-Aware Patch Sampling
+- **Status:** proposed
+- **Hypothesis & single change:**
+  - **B4 (conditioned on B2/B3 epoch curves):** Only if the full 40-epoch curves demonstrate systematic underfitting, LR instability, or late-epoch overfitting, pre-register and test a small candidate set for ONE training factor (e.g., `lr` or `weight_decay`).
+  - **B5 (conditioned on component-size audit):** Because `77/387` (`19.9%`) fire patches contain only `1–2 px` tiny components (`136` fire px = `0.71%` of `19,274` fire px) and batch Tversky/Dice loss weights pixels linearly, test `2x` training-only oversampling of tiny-containing fire patches (`neg_ratio=3` preserved, validation/test strictly natural).
+- **Fixed factors:** Architecture, folds, seed, loss, optimizer, `D-04` threshold sweep, `D-03` M1/M4 sampling untouched.
+- **Inner selection rule & budget:** 5-fold inner `oof_scene_macro_f1` + tiny-fire IoU + guardrails (~2 h GPU per run, `~22 MB` OOF if retained).
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `src/data/datasets.py`, `src/models/m2_unet.py`
+- **Affected runs and required reruns:** Isolated experimental artifacts only.
+
+### D-13 (Proposed) — Phase C1 LightGBM Row Bagging Activation (`subsample_freq`)
+- **ID and title:** D-13 — Phase C1 LightGBM Row Bagging (`subsample_freq` with `subsample: 0.8`)
+- **Status:** proposed
+- **Hypothesis & single change:** Both `configs/m1_tabular.yaml` and `configs/m4_hybrid.yaml` set LightGBM `subsample: 0.8` (`bagging_fraction: 0.8`), but saved `.txt` boosters confirm `bagging_freq: 0` (row bagging disabled in LightGBM 4.7.0). Enabling nonzero `subsample_freq` in `{1, 5}` (vs `0` baseline) may reduce variance across spatially clustered training pixels.
+- **Fixed factors:** `subsample: 0.8`, all other LightGBM parameters, XGBoost completely unchanged, D-03 sampled Parquet tables (`359f46fe4ef5c9cd` / `868103e4df50e0e0` feature stores), D-07 warmup/refit & HT objective, D-09 1,900-pt grid.
+- **Candidates:** `subsample_freq in {0 (baseline), 1, 5}` evaluated across M1 and M4 LightGBM.
+- **Inner selection rule & budget:** Select `subsample_freq` per stage by 5-fold mean inner `oof_ht_scene_macro_f1` (tie-break inner HT `AP` then HT `log_loss`), then evaluate the frozen candidate across all 5 outer folds (~20 min CPU).
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `src/models/tabular_gbdt.py` (logging effective parameters & isolated candidate runner); `configs/m1_tabular.yaml` & `configs/m4_hybrid.yaml` unchanged until Phase D.
+- **Affected runs and required reruns:** Isolated experimental LightGBM M1/M4 runs.
+
+### D-14 (Proposed) — Phase C2 Population-Aware GBDT Fitting & Weighted Tree Selection
+- **ID and title:** D-14 — Phase C2 Inverse-Inclusion Training Weights & Weighted Inner-Validation Tree Selection
+- **Status:** proposed
+- **Hypothesis & single change:**
+  - **C2a (Population-weighted training fit):** Unweighted `20:1` fits treat `hard_swir_clutter` (`w_hard ~ 803–1129`) and `ordinary_background` (`w_ord ~ 2672–3099`) equally against positives (`w_pos = 1.0`). Test `sample_weight` using actual per-stratum D-03 inverse inclusion weights (normalized/scaled cleanly if needed to preserve Hessian splitting stability with `min_child_weight`, keeping exact stratum ratios `1 : w_hard : w_ord`).
+  - **C2b (Weighted validation tree selection):** Keeping unweighted training fixed, test `eval_sample_weight` with actual HT stratum weights on `inner_val` monitoring `average_precision`/`aucpr` vs `binary_logloss`/`logloss` for `N_trees` selection.
+- **Fixed factors:** Feature schema (`13`/`18`), D-03 sampling, D-07 uniform-horizon OOF & HT `scene_macro_f1` threshold objective, D-09 1,900-pt grid.
+- **Inner selection rule & budget:** Inner HT `oof_ht_scene_macro_f1`, inner HT `AP`, inner HT `logloss`, and inner HT zero-fire FPR; ~15–20 min CPU per candidate.
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `src/models/tabular_gbdt.py`
+- **Affected runs and required reruns:** Isolated Phase C2 experimental tables/checkpoints.
+
+### D-15 (Proposed) — Phase C3 Bounded Tuning, C4 Calibration & C5 Feature-Mismatch Audit
+- **ID and title:** D-15 — Phase C3 Bounded GBDT Tuning, C4 Inner Calibration/Error Audit & C5 M2 OOF-vs-Ensemble Mismatch
+- **Status:** proposed
+- **Hypothesis & single change:**
+  - **C3:** Using inner-cluster curves from C1/C2, test one parameter family at a time with a small predeclared candidate set (e.g., regularization/complexity `min_child_samples`/`min_child_weight` or `num_leaves`/`max_depth` or `reg_lambda`).
+  - **C4:** Inspect inner-OOF reliability, PR, and stratified errors (`hard_swir_clutter`, `ordinary_background`, `sat_swir`, component size). Test inner-cluster post-hoc calibration (Platt/isotonic fitted on inner OOF only) as a separate candidate on HT `logloss`/`Brier`/`scene_macro_f1`.
+  - **C5:** Quantify the shift between single held-out inner-model M2 features vs 3/4-model-mean ensemble M2 features strictly on cluster-held-out rows (using blind pairwise `M2_{f,-{k,j}}` models on `inner_fold == k` inside `outer_train`) and estimate compute/storage cost of cross-fitted ensemble M2 features before deciding on any Phase D rebuild.
+- **Fixed factors:** Locked 18-feature M4 formulation (no residual/new feature schema), 24-cluster splits, D-03/D-07/D-09 rules.
+- **Owner and date:** Student project lead · proposed 2026-12-11
+- **Affected documents/configs:** `src/models/tabular_gbdt.py`, diagnostic scripts/outputs under `outputs/tables/experiments/`.
+
+### D-16 (Proposed) — Phase C3 Bounded L2 Leaf Regularization Sweep (`reg_lambda`)
+- **ID and title:** D-16 — Phase C3 Bounded L2 Regularization (`reg_lambda in {1.0, 10.0, 50.0}`) Across M1 and M4
+- **Status:** proposed
+- **Hypothesis & single change:** Inner-fold curves from C1, C2b, and C4 show that unbagged GBDTs overfit clustered training backgrounds (C1 bagging gain), stop early well below `n_estimators = 1000` (`231–298` trees under `val_unw_ap`, `354–491` under `val_ht_logloss`), and produce sharp tail predictions on `hard_swir_clutter`. Increasing leaf L2 regularization (`reg_lambda` in `{1.0 (baseline), 10.0, 50.0}` mapped identically to LightGBM `reg_lambda` and XGBoost `reg_lambda`) may damp extreme leaf weights and improve inner HT `scene_macro_f1` / `AP` / `logloss`.
+- **Fixed factors:** Config baselines (`configs/m1_tabular.yaml`, `configs/m4_hybrid.yaml`) including `subsample_freq: 0`, `num_leaves: 63`, `max_depth: 6`, `min_child_samples: 30`, `min_child_weight: 5.0`, `learning_rate: 0.03`, `n_estimators: 1000`, `D-03` sampling, `D-07` warmup/refit & HT objective, and `D-09` 1,900-pt grid.
+- **Candidates:** `reg_lambda_1_baseline` (`reg_lambda=1.0`), `reg_lambda_10` (`reg_lambda=10.0`), `reg_lambda_50` (`reg_lambda=50.0`) across M1 & M4 (`lightgbm`, `xgboost`).
+- **Inner selection rule & budget:** Run Stage A (inner 4-fold OOF only, ~18 min CPU, `< 2 GB` RSS); advance any candidate beating `reg_lambda_1_baseline` on 5-fold mean inner `oof_ht_scene_macro_f1` (tie-break inner HT `AP`, then HT `logloss`) to frozen Stage B outer evaluation (~30–60 min CPU depending on advancing subset).
+- **Owner and date:** Student project lead · proposed 2026-12-12
+- **Affected documents/configs:** `src/eval/phase_c_experiments.py` (`configs/*.yaml` unchanged until Phase D).
+- **Affected runs and required reruns:** Isolated `phase_c3_reg_lambda*` tables/logs only.
+
+---
+
 **Docs Navigation (03/13 · Track 1: Plan & Scope):** ← [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) · [Docs Hub](README.md) · **Next:** [PHASE_ROADMAP.md](PHASE_ROADMAP.md) →

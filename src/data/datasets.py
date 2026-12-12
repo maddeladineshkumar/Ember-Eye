@@ -111,8 +111,10 @@ def sample_balanced_epoch_patches(
     hard_clutter_fraction: float = 0.50,
     seed: int = 42,
     epoch: int = 0,
+    tiny_fire_patch_ids: Sequence[str] | set[str] | frozenset[str] | None = None,
+    tiny_fire_oversample_factor: int = 1,
 ) -> list[dict[str, Any]]:
-    """Sample `100%` valid fire patches + `3x` valid background/hard-SWIR clutter patches.
+    """Sample `100%` valid fire patches (with optional tiny-fire oversampling) + `3x` bg patches.
 
     Deterministic given `(patch_records, neg_ratio, hard_clutter_fraction, seed + epoch)`.
     """
@@ -120,6 +122,8 @@ def sample_balanced_epoch_patches(
         raise ValueError(f"neg_ratio must be >= 0, got {neg_ratio}")
     if not (0.0 <= hard_clutter_fraction <= 1.0):
         raise ValueError(f"hard_clutter_fraction must be in [0, 1], got {hard_clutter_fraction}")
+    if tiny_fire_oversample_factor < 1:
+        raise ValueError(f"tiny_fire_oversample_factor must be >= 1, got {tiny_fire_oversample_factor}")
 
     valid_records = sorted(
         (r for r in patch_records if int(r["valid_pixels"]) > 0),
@@ -131,10 +135,17 @@ def sample_balanced_epoch_patches(
     if not pos_records:
         raise ValueError("Cannot build balanced_1pos_to_3bg_clutter epoch with zero valid fire patches")
 
+    pos_sampled: list[dict[str, Any]] = list(pos_records)
+    if tiny_fire_oversample_factor > 1 and tiny_fire_patch_ids:
+        tiny_set = {str(pid) for pid in tiny_fire_patch_ids}
+        tiny_extras = [r for r in pos_records if str(r["patch_id"]) in tiny_set]
+        for _ in range(int(tiny_fire_oversample_factor) - 1):
+            pos_sampled.extend(tiny_extras)
+
     clutter_bg = [r for r in neg_records if int(r.get("hard_clutter_pixels", 0)) > 0]
     ordinary_bg = [r for r in neg_records if int(r.get("hard_clutter_pixels", 0)) == 0]
 
-    n_neg_target = min(int(neg_ratio) * len(pos_records), len(neg_records))
+    n_neg_target = min(int(neg_ratio) * len(pos_sampled), len(neg_records))
     n_clut_target = int(round(hard_clutter_fraction * n_neg_target))
     n_ord_target = n_neg_target - n_clut_target
 
@@ -149,7 +160,7 @@ def sample_balanced_epoch_patches(
         n_ord = n_ord_target
 
     rng = np.random.default_rng(int(seed) + int(epoch))
-    sampled: list[dict[str, Any]] = list(pos_records)
+    sampled: list[dict[str, Any]] = list(pos_sampled)
 
     if n_clut > 0:
         clut_idx = rng.choice(len(clutter_bg), size=n_clut, replace=False)
@@ -182,6 +193,8 @@ class FusiokaS2Dataset(Dataset):
         hard_clutter_fraction: float = 0.50,
         seed: int = 42,
         return_aux: bool = False,
+        tiny_fire_patch_ids: Sequence[str] | set[str] | frozenset[str] | None = None,
+        tiny_fire_oversample_factor: int = 1,
     ) -> None:
         if cfg is None:
             cfg = load_config()
@@ -213,6 +226,8 @@ class FusiokaS2Dataset(Dataset):
         self.hard_clutter_fraction = float(hard_clutter_fraction)
         self.seed = int(seed)
         self.return_aux = bool(return_aux)
+        self.tiny_fire_patch_ids = frozenset(str(p) for p in tiny_fire_patch_ids) if tiny_fire_patch_ids else None
+        self.tiny_fire_oversample_factor = int(tiny_fire_oversample_factor)
         self.epoch = 0
 
         if self.balanced_sampling:
@@ -222,6 +237,8 @@ class FusiokaS2Dataset(Dataset):
                 hard_clutter_fraction=self.hard_clutter_fraction,
                 seed=self.seed,
                 epoch=0,
+                tiny_fire_patch_ids=self.tiny_fire_patch_ids,
+                tiny_fire_oversample_factor=self.tiny_fire_oversample_factor,
             )
         else:
             self.active_records = list(self.all_records)
@@ -236,6 +253,8 @@ class FusiokaS2Dataset(Dataset):
                 hard_clutter_fraction=self.hard_clutter_fraction,
                 seed=self.seed,
                 epoch=self.epoch,
+                tiny_fire_patch_ids=self.tiny_fire_patch_ids,
+                tiny_fire_oversample_factor=self.tiny_fire_oversample_factor,
             )
 
     def __len__(self) -> int:

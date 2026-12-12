@@ -1,5 +1,7 @@
 # ConformalFire-MLDL — Final Project Report
 
+> **Historical Notice (Pre-D-09 Snapshot):** This document is a historical pre-D-09 report summarizing an earlier Phase 0–6 package (`M1` config hash `254305e72e6453fe`, `M4` config hash `3d5cb5acb8cd3517`, `M5a` `nested_v2` prior to `D-08`). Its Phase 3–6 results and recommendations (including Landsat-8 initialization) are **superseded** for current model selection and active planning. See [docs/FINAL_RESULTS_IMPROVEMENT_PLAN.md](../docs/FINAL_RESULTS_IMPROVEMENT_PLAN.md) and [docs/DECISIONS.md](../docs/DECISIONS.md) for current provenance and the active improvement workflow; this report will not be refreshed with new final results until Phase D.
+
 **Project:** Two-stage spatial deep learning and native-20 m SWIR physics stacking for Sentinel-2 active-fire segmentation, with empirical conformal triage and grouped TreeSHAP  
 **Report date:** 11 December 2026  
 **Scope:** Completed Phase 0–6 experiment package in this repository

@@ -19,6 +19,9 @@ import pyarrow.parquet as pq
 import tifffile
 import xgboost as xgb
 from scipy.ndimage import label as ndimage_label
+from sklearn.isotonic import IsotonicRegression
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import average_precision_score, brier_score_loss, log_loss
 
 from src.data.normalization import build_or_load_fusioka_patch_index
 from src.data.radiometry import extract_core_bands, process_fusioka_l1c, validate_label_values
@@ -421,6 +424,193 @@ def _make_xgb_classifier(
     return xgb.XGBClassifier(**kwargs)
 
 
+def build_ht_sample_weights(
+    y_train: np.ndarray,
+    strata: np.ndarray,
+    *,
+    w_hard: float,
+    w_ord: float,
+    mode: str = "none",
+) -> np.ndarray | None:
+    """Construct Horvitz-Thompson stratum weights for GBDT training/validation or return None."""
+    if mode == "none":
+        return None
+    y_arr = np.asarray(y_train, dtype=np.int32) > 0
+    s_arr = np.asarray(strata).astype(str)
+    w_raw = np.where(
+        y_arr,
+        1.0,
+        np.where(s_arr == "hard_swir_clutter", float(w_hard), float(w_ord)),
+    ).astype(np.float64)
+    if mode == "ht_raw":
+        return w_raw
+    if mode == "ht_mean1":
+        mean_w = float(np.mean(w_raw))
+        return w_raw / max(mean_w, 1e-12)
+    raise ValueError(f"Unsupported sample weight mode {mode!r}; expected 'none', 'ht_raw', or 'ht_mean1'")
+
+
+def extract_effective_gbdt_params(model: Any, gbdt_lib: str) -> dict[str, Any]:
+    """Extract effective fitted parameters directly from a trained LightGBM or XGBoost booster."""
+    if gbdt_lib == "lightgbm":
+        all_lines = model.booster_.model_to_string().splitlines()
+        param_start = next((i + 1 for i, ln in enumerate(all_lines) if ln.strip() == "parameters:"), 0)
+        booster_params: dict[str, str] = {}
+        for ln in all_lines[param_start:]:
+            s = ln.strip()
+            if s.startswith("[") and ":" in s and s.endswith("]"):
+                key, val = s[1:-1].split(":", 1)
+                booster_params[key.strip()] = val.strip()
+        return {
+            "sklearn_params": {k: v for k, v in model.get_params().items() if k != "callbacks"},
+            "booster_params": booster_params,
+        }
+    if gbdt_lib == "xgboost":
+        cfg_json = json.loads(model.get_booster().save_config())
+        return {
+            "sklearn_params": dict(model.get_params()),
+            "learner_train_param": cfg_json.get("learner", {}).get("gradient_booster", {}).get("tree_train_param", {}),
+        }
+    raise ValueError(f"Unsupported gbdt_lib {gbdt_lib!r}")
+
+
+def _fit_single_calibrator(
+    method: str,
+    p_raw: np.ndarray,
+    y_true: np.ndarray,
+    sample_weight: np.ndarray | None,
+) -> tuple[str, Any]:
+    """Fit a 1D probability calibrator strictly on training/inner-OOF rows."""
+    p_arr = np.clip(np.asarray(p_raw, dtype=np.float64), 1e-7, 1.0 - 1e-7)
+    y_arr = (np.asarray(y_true) > 0).astype(np.int32)
+    if np.unique(y_arr).size < 2:
+        return ("constant", float(np.average(y_arr, weights=sample_weight) if sample_weight is not None else np.mean(y_arr)))
+
+    if method in {"platt_ht", "platt_unw"}:
+        logits = np.log(p_arr / (1.0 - p_arr)).reshape(-1, 1)
+        lr = LogisticRegression(C=1e6, solver="lbfgs", max_iter=500)
+        lr.fit(logits, y_arr, sample_weight=sample_weight)
+        return ("platt", lr)
+    if method in {"isotonic_ht", "isotonic_unw"}:
+        iso = IsotonicRegression(y_min=1e-7, y_max=1.0 - 1e-7, out_of_bounds="clip")
+        iso.fit(p_arr, y_arr, sample_weight=sample_weight)
+        return ("isotonic", iso)
+    raise ValueError(f"Unsupported posthoc_calibration method {method!r}")
+
+
+def apply_posthoc_calibrator(calibrator_spec: tuple[str, Any] | None, probs: np.ndarray) -> np.ndarray:
+    """Apply a fitted Platt or Isotonic calibrator to predicted probability vectors."""
+    p_arr = np.asarray(probs, dtype=np.float64)
+    if calibrator_spec is None:
+        return p_arr
+    kind, obj = calibrator_spec
+    if kind == "constant":
+        out = np.full(p_arr.shape, float(obj), dtype=np.float64)
+    elif kind == "platt":
+        p_clip = np.clip(p_arr, 1e-7, 1.0 - 1e-7)
+        logits = np.log(p_clip / (1.0 - p_clip)).reshape(-1, 1)
+        out = obj.predict_proba(logits)[:, 1].astype(np.float64)
+    elif kind == "isotonic":
+        out = obj.predict(np.clip(p_arr, 0.0, 1.0)).astype(np.float64)
+    else:
+        raise ValueError(f"Unknown calibrator kind {kind!r}")
+    if not np.isfinite(out).all():
+        raise RuntimeError("Non-finite probabilities produced by post-hoc calibrator")
+    return np.clip(out, 0.0, 1.0)
+
+
+def compute_gbdt_oof_diagnostics(
+    y_true: np.ndarray,
+    probs: np.ndarray,
+    strata: np.ndarray,
+    tile_ids: np.ndarray,
+    *,
+    w_hard: float,
+    w_ord: float,
+    tau_star: float | None = None,
+) -> dict[str, Any]:
+    """Compute exact HT-weighted & stratified inner-OOF ranking, calibration, and reliability metrics."""
+    y_arr = (np.asarray(y_true) > 0).astype(np.int32)
+    p_arr = np.clip(np.asarray(probs, dtype=np.float64), 1e-12, 1.0 - 1e-12)
+    s_arr = np.asarray(strata).astype(str)
+    t_arr = np.asarray(tile_ids).astype(str)
+    w_ht = build_ht_sample_weights(y_arr, s_arr, w_hard=w_hard, w_ord=w_ord, mode="ht_raw")
+    assert w_ht is not None
+
+    ht_ap = float(average_precision_score(y_arr, p_arr, sample_weight=w_ht))
+    ht_ll = float(log_loss(y_arr, p_arr, sample_weight=w_ht, labels=[0, 1]))
+    ht_brier = float(brier_score_loss(y_arr, p_arr, sample_weight=w_ht))
+    unw_ap = float(average_precision_score(y_arr, p_arr))
+    unw_ll = float(log_loss(y_arr, p_arr, labels=[0, 1]))
+    unw_brier = float(brier_score_loss(y_arr, p_arr))
+
+    out: dict[str, Any] = {
+        "ht_ap": ht_ap,
+        "ht_logloss": ht_ll,
+        "ht_brier": ht_brier,
+        "ht_pos_prevalence": float(np.sum(w_ht * y_arr) / np.sum(w_ht)),
+        "ht_mean_pred": float(np.sum(w_ht * p_arr) / np.sum(w_ht)),
+        "unw_ap": unw_ap,
+        "unw_logloss": unw_ll,
+        "unw_brier": unw_brier,
+        "unw_pos_prevalence": float(np.mean(y_arr)),
+        "unw_mean_pred": float(np.mean(p_arr)),
+        "strata": {},
+        "reliability_bins": [],
+    }
+
+    for st_name in ("fire_pos", "hard_swir_clutter", "ordinary_background"):
+        m_st = s_arr == st_name
+        n_st = int(m_st.sum())
+        if n_st == 0:
+            continue
+        ps = p_arr[m_st]
+        st_rec: dict[str, Any] = {
+            "count": n_st,
+            "mean_prob": float(np.mean(ps)),
+            "median_prob": float(np.median(ps)),
+            "q95_prob": float(np.quantile(ps, 0.95)),
+            "max_prob": float(np.max(ps)),
+            "ge_0_50": int((ps >= 0.50).sum()),
+            "ge_0_95": int((ps >= 0.95).sum()),
+        }
+        if tau_star is not None:
+            st_rec["ge_tau_star"] = int((ps >= float(tau_star)).sum())
+            st_rec["rate_ge_tau_star"] = float(np.mean(ps >= float(tau_star)))
+        out["strata"][st_name] = st_rec
+
+    if tau_star is not None:
+        pred_tau = p_arr >= float(tau_star)
+        zf_fp_w = 0.0
+        zf_tot_w = 0.0
+        for tid in np.unique(t_arr):
+            mt = t_arr == tid
+            if not (y_arr[mt] > 0).any():
+                zf_tot_w += float(w_ht[mt].sum())
+                zf_fp_w += float(w_ht[mt & pred_tau].sum())
+        out["ht_zero_fire_tile_fp_rate"] = float(zf_fp_w / zf_tot_w) if zf_tot_w > 0.0 else None
+
+    edges = (0.0, 0.05, 0.15, 0.25, 0.40, 0.55, 0.70, 0.85, 0.95, 1.0001)
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        mb = (p_arr >= lo) & (p_arr < hi)
+        if not mb.any():
+            continue
+        w_sub = w_ht[mb]
+        out["reliability_bins"].append(
+            {
+                "bin_lo": float(lo),
+                "bin_hi": float(min(hi, 1.0)),
+                "n_sampled": int(mb.sum()),
+                "n_pos": int(y_arr[mb].sum()),
+                "mean_pred_unw": float(np.mean(p_arr[mb])),
+                "emp_pos_rate_unw": float(np.mean(y_arr[mb])),
+                "mean_pred_ht": float(np.sum(w_sub * p_arr[mb]) / np.sum(w_sub)),
+                "emp_pos_rate_ht": float(np.sum(w_sub * y_arr[mb]) / np.sum(w_sub)),
+            }
+        )
+    return out
+
+
 def _tune_and_refit_single_fold_model(
     *,
     stage: str,
@@ -434,9 +624,15 @@ def _tune_and_refit_single_fold_model(
     w_hard: float,
     w_ord: float,
     cfg: dict[str, Any],
-    ckpt_path: Path,
+    ckpt_path: Path | None,
     seed: int,
     xgb_fit_device: str = "cpu",
+    model_params_override: dict[str, Any] | None = None,
+    fit_sample_weight_mode: str = "none",
+    val_sample_weight_mode: str = "none",
+    val_selection_metric: str = "ap",
+    posthoc_calibration: str = "none",
+    save_checkpoint: bool = True,
 ) -> dict[str, Any]:
     """Tune `N_trees` and `tau*` strictly inside `outer_train` via `inner_cluster_4fold_oof`, then refit."""
     cv_cfg = cfg["cv_for_trees_and_threshold"]
@@ -466,7 +662,14 @@ def _tune_and_refit_single_fold_model(
             "expected 'horvitz_thompson_outer_train'."
         )
 
+    if val_selection_metric not in {"ap", "logloss"}:
+        raise ValueError(f"Unsupported val_selection_metric={val_selection_metric!r}; expected 'ap' or 'logloss'")
+    if posthoc_calibration not in {"none", "platt_ht", "isotonic_ht", "platt_unw", "isotonic_unw"}:
+        raise ValueError(f"Unsupported posthoc_calibration={posthoc_calibration!r}")
+
     model_params = dict(cfg["models"][gbdt_lib])
+    if model_params_override:
+        model_params.update(model_params_override)
     max_n_est = int(model_params["n_estimators"])
     patience = int(model_params["early_stopping_rounds"])
     warmup = int(cv_cfg.get("min_early_stopping_warmup_rounds", 100))
@@ -480,6 +683,13 @@ def _tune_and_refit_single_fold_model(
             f"Invalid threshold grid config: grid_min={grid_min}, grid_max={grid_max}, grid_steps={grid_steps}"
         )
 
+    w_fit_all = build_ht_sample_weights(
+        y_train, strata, w_hard=w_hard, w_ord=w_ord, mode=fit_sample_weight_mode
+    )
+    w_val_all = build_ht_sample_weights(
+        y_train, strata, w_hard=w_hard, w_ord=w_ord, mode=val_sample_weight_mode
+    )
+
     inner_details: dict[str, Any] = {}
     warmup_iters: list[int] = []
     raw_iters: list[int] = []
@@ -491,6 +701,8 @@ def _tune_and_refit_single_fold_model(
         if not tr_mask.any() or not va_mask.any():
             raise RuntimeError(f"Empty inner fold {k} in outer fold {outer_fold}")
         inner_seed = int(seed) + int(outer_fold) * 100 + int(k)
+        sw_tr = w_fit_all[tr_mask] if w_fit_all is not None else None
+        sw_va = w_val_all[va_mask] if w_val_all is not None else None
 
         if gbdt_lib == "lightgbm":
             evals_res: dict[str, Any] = {}
@@ -499,13 +711,16 @@ def _tune_and_refit_single_fold_model(
                 n_estimators=max_n_est,
                 random_state=inner_seed,
             )
-            clf.fit(
-                X_train[tr_mask],
-                y_train[tr_mask],
-                eval_X=X_train[va_mask],
-                eval_y=y_train[va_mask],
-                callbacks=[lgb.record_evaluation(evals_res)],
-            )
+            fit_kw: dict[str, Any] = {
+                "eval_X": X_train[va_mask],
+                "eval_y": y_train[va_mask],
+                "callbacks": [lgb.record_evaluation(evals_res)],
+            }
+            if sw_tr is not None:
+                fit_kw["sample_weight"] = sw_tr
+            if sw_va is not None:
+                fit_kw["eval_sample_weight"] = [sw_va]
+            clf.fit(X_train[tr_mask], y_train[tr_mask], **fit_kw)
             ap_curve = [float(x) for x in evals_res["valid_0"]["average_precision"]]
             ll_curve = [float(x) for x in evals_res["valid_0"]["binary_logloss"]]
         elif gbdt_lib == "xgboost":
@@ -517,52 +732,69 @@ def _tune_and_refit_single_fold_model(
                 early_stopping_rounds=None,
                 device=xgb_fit_device,
             )
-            clf.fit(
-                X_train[tr_mask],
-                y_train[tr_mask],
-                eval_set=[(X_train[va_mask], y_train[va_mask])],
-                verbose=False,
-            )
+            xgb_kw: dict[str, Any] = {
+                "eval_set": [(X_train[va_mask], y_train[va_mask])],
+                "verbose": False,
+            }
+            if sw_tr is not None:
+                xgb_kw["sample_weight"] = sw_tr
+            if sw_va is not None:
+                xgb_kw["sample_weight_eval_set"] = [sw_va]
+            clf.fit(X_train[tr_mask], y_train[tr_mask], **xgb_kw)
             res_dict = clf.evals_result()["validation_0"]
             ap_curve = [float(x) for x in res_dict["aucpr"]]
             ll_curve = [float(x) for x in res_dict["logloss"]]
         else:
             raise ValueError(f"Unsupported gbdt_lib {gbdt_lib!r}")
 
-        raw_it = raw_early_stop_iter(ap_curve, patience=patience, higher_is_better=True)
+        target_curve = ap_curve if val_selection_metric == "ap" else ll_curve
+        higher_is_better = val_selection_metric == "ap"
+        raw_it = raw_early_stop_iter(target_curve, patience=patience, higher_is_better=higher_is_better)
         wup_it = early_stop_after_warmup(
-            ap_curve, patience=patience, min_iter=warmup, higher_is_better=True
+            target_curve, patience=patience, min_iter=warmup, higher_is_better=higher_is_better
         )
         raw_iters.append(raw_it)
         warmup_iters.append(wup_it)
+        sample_steps = sorted(
+            {s for s in [1, 10, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, raw_it, wup_it, len(ap_curve)] if 1 <= s <= len(ap_curve)}
+        )
         inner_details[str(k)] = {
             "inner_fold": k,
             "n_train_rows": int(tr_mask.sum()),
             "n_val_rows": int(va_mask.sum()),
             "n_val_pos": int(y_train[va_mask].sum()),
+            "val_selection_metric": val_selection_metric,
             "raw_unguarded_best_iter": raw_it,
             "warmup_best_iter": wup_it,
             "val_ap_at_warmup_best_iter": ap_curve[wup_it - 1],
             "val_logloss_at_warmup_best_iter": ll_curve[wup_it - 1],
             "val_ap_at_raw_iter": ap_curve[raw_it - 1],
             "val_logloss_at_raw_iter": ll_curve[raw_it - 1],
+            "sampled_curve": [
+                {"iter": int(s), "ap": round(ap_curve[s - 1], 6), "logloss": round(ll_curve[s - 1], 6)}
+                for s in sample_steps
+            ],
         }
         del clf
 
     tuned_n_trees = max(1, int(round(float(np.mean(warmup_iters)))))
 
     # Step 2: Uniform-horizon OOF predictions at `tuned_n_trees` for tau* & M5a calibration
-    p_oof = np.empty(len(y_train), dtype=np.float64)
+    p_oof_raw = np.empty(len(y_train), dtype=np.float64)
     for k in range(4):
         tr_mask = inner_folds != k
         va_mask = inner_folds == k
         inner_seed = int(seed) + int(outer_fold) * 100 + int(k)
+        sw_tr = w_fit_all[tr_mask] if w_fit_all is not None else None
         if gbdt_lib == "lightgbm":
             clf = _make_lgbm_classifier(
                 model_params, n_estimators=tuned_n_trees, random_state=inner_seed
             )
-            clf.fit(X_train[tr_mask], y_train[tr_mask])
-            p_oof[va_mask] = clf.predict_proba(X_train[va_mask])[:, 1]
+            if sw_tr is not None:
+                clf.fit(X_train[tr_mask], y_train[tr_mask], sample_weight=sw_tr)
+            else:
+                clf.fit(X_train[tr_mask], y_train[tr_mask])
+            p_oof_raw[va_mask] = clf.predict_proba(X_train[va_mask])[:, 1]
         else:
             clf = _make_xgb_classifier(
                 model_params,
@@ -571,15 +803,38 @@ def _tune_and_refit_single_fold_model(
                 early_stopping_rounds=None,
                 device=xgb_fit_device,
             )
-            clf.fit(X_train[tr_mask], y_train[tr_mask], verbose=False)
+            if sw_tr is not None:
+                clf.fit(X_train[tr_mask], y_train[tr_mask], sample_weight=sw_tr, verbose=False)
+            else:
+                clf.fit(X_train[tr_mask], y_train[tr_mask], verbose=False)
             if xgb_fit_device != "cpu":
                 clf.set_params(device="cpu")
                 clf.get_booster().set_param({"device": "cpu"})
-            p_oof[va_mask] = clf.get_booster().inplace_predict(X_train[va_mask]).astype(np.float64)
+            p_oof_raw[va_mask] = clf.get_booster().inplace_predict(X_train[va_mask]).astype(np.float64)
         del clf
 
-    if not np.isfinite(p_oof).all():
+    if not np.isfinite(p_oof_raw).all():
         raise RuntimeError(f"Non-finite OOF probabilities for {stage} {gbdt_lib} fold {outer_fold}")
+
+    # Optional strictly out-of-fold inner post-hoc probability calibration (Phase C4)
+    calibrator_spec: tuple[str, Any] | None = None
+    if posthoc_calibration != "none":
+        p_oof = np.empty(len(y_train), dtype=np.float64)
+        use_ht_cal = posthoc_calibration.endswith("_ht")
+        w_cal_all = (
+            build_ht_sample_weights(y_train, strata, w_hard=w_hard, w_ord=w_ord, mode="ht_mean1")
+            if use_ht_cal
+            else None
+        )
+        for k in range(4):
+            tr_mask = inner_folds != k
+            va_mask = inner_folds == k
+            sw_cal = w_cal_all[tr_mask] if w_cal_all is not None else None
+            c_spec = _fit_single_calibrator(posthoc_calibration, p_oof_raw[tr_mask], y_train[tr_mask], sw_cal)
+            p_oof[va_mask] = apply_posthoc_calibrator(c_spec, p_oof_raw[va_mask])
+        calibrator_spec = _fit_single_calibrator(posthoc_calibration, p_oof_raw, y_train, w_cal_all)
+    else:
+        p_oof = p_oof_raw
 
     # Step 3: Tune tau* via Horvitz-Thompson stratum-weighted scene_macro_fire_f1 (D-07)
     tau_ht, oof_ht_macro_f1 = select_threshold_oof_weighted(
@@ -604,26 +859,42 @@ def _tune_and_refit_single_fold_model(
         grid_max=grid_max,
         grid_steps=grid_steps,
     )
+    oof_diag = compute_gbdt_oof_diagnostics(
+        y_train,
+        p_oof,
+        strata,
+        tile_ids,
+        w_hard=w_hard,
+        w_ord=w_ord,
+        tau_star=tau_ht,
+    )
 
     # Step 4: Final refit on all 4/4 outer_train sampled rows with tuned_n_trees
     refit_seed = int(seed) + int(outer_fold) * 100 + 99
-    ckpt_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_ckpt = ckpt_path.with_name(ckpt_path.stem + "_tmp" + ckpt_path.suffix)
-
+    ckpt_bytes = 0
+    ckpt_str = ""
     if gbdt_lib == "lightgbm":
         final_model = _make_lgbm_classifier(
             model_params, n_estimators=tuned_n_trees, random_state=refit_seed
         )
-        final_model.fit(X_train, y_train)
-        final_model.booster_.save_model(str(tmp_ckpt))
-        os.replace(tmp_ckpt, ckpt_path)
-        reloaded = lgb.Booster(model_file=str(ckpt_path))
-        probe_n = min(1000, len(X_train))
-        p_orig = final_model.predict_proba(X_train[:probe_n])[:, 1]
-        p_reld = reloaded.predict(X_train[:probe_n])
-        if np.max(np.abs(p_orig - p_reld)) > 1e-6:
-            raise RuntimeError(f"LightGBM checkpoint reload mismatch on {ckpt_path.name}")
-        del reloaded
+        if w_fit_all is not None:
+            final_model.fit(X_train, y_train, sample_weight=w_fit_all)
+        else:
+            final_model.fit(X_train, y_train)
+        if save_checkpoint and ckpt_path is not None:
+            ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_ckpt = ckpt_path.with_name(ckpt_path.stem + "_tmp" + ckpt_path.suffix)
+            final_model.booster_.save_model(str(tmp_ckpt))
+            os.replace(tmp_ckpt, ckpt_path)
+            reloaded = lgb.Booster(model_file=str(ckpt_path))
+            probe_n = min(1000, len(X_train))
+            p_orig = final_model.predict_proba(X_train[:probe_n])[:, 1]
+            p_reld = reloaded.predict(X_train[:probe_n])
+            if np.max(np.abs(p_orig - p_reld)) > 1e-6:
+                raise RuntimeError(f"LightGBM checkpoint reload mismatch on {ckpt_path.name}")
+            del reloaded
+            ckpt_bytes = int(ckpt_path.stat().st_size)
+            ckpt_str = str(ckpt_path)
     else:
         final_model = _make_xgb_classifier(
             model_params,
@@ -632,36 +903,54 @@ def _tune_and_refit_single_fold_model(
             early_stopping_rounds=None,
             device=xgb_fit_device,
         )
-        final_model.fit(X_train, y_train, verbose=False)
+        if w_fit_all is not None:
+            final_model.fit(X_train, y_train, sample_weight=w_fit_all, verbose=False)
+        else:
+            final_model.fit(X_train, y_train, verbose=False)
         if xgb_fit_device != "cpu":
             final_model.set_params(device="cpu")
             final_model.get_booster().set_param({"device": "cpu"})
-        final_model.save_model(str(tmp_ckpt))
-        os.replace(tmp_ckpt, ckpt_path)
-        reloaded_xgb = xgb.XGBClassifier()
-        reloaded_xgb.load_model(str(ckpt_path))
-        reloaded_xgb.set_params(device="cpu")
-        reloaded_xgb.get_booster().set_param({"device": "cpu"})
-        probe_n = min(1000, len(X_train))
-        p_orig = final_model.get_booster().inplace_predict(X_train[:probe_n])
-        p_reld = reloaded_xgb.get_booster().inplace_predict(X_train[:probe_n])
-        if np.max(np.abs(p_orig - p_reld)) > 1e-6:
-            raise RuntimeError(f"XGBoost checkpoint reload mismatch on {ckpt_path.name}")
-        del reloaded_xgb
+        if save_checkpoint and ckpt_path is not None:
+            ckpt_path.parent.mkdir(parents=True, exist_ok=True)
+            tmp_ckpt = ckpt_path.with_name(ckpt_path.stem + "_tmp" + ckpt_path.suffix)
+            final_model.save_model(str(tmp_ckpt))
+            os.replace(tmp_ckpt, ckpt_path)
+            reloaded_xgb = xgb.XGBClassifier()
+            reloaded_xgb.load_model(str(ckpt_path))
+            reloaded_xgb.set_params(device="cpu")
+            reloaded_xgb.get_booster().set_param({"device": "cpu"})
+            probe_n = min(1000, len(X_train))
+            p_orig = final_model.get_booster().inplace_predict(X_train[:probe_n])
+            p_reld = reloaded_xgb.get_booster().inplace_predict(X_train[:probe_n])
+            if np.max(np.abs(p_orig - p_reld)) > 1e-6:
+                raise RuntimeError(f"XGBoost checkpoint reload mismatch on {ckpt_path.name}")
+            del reloaded_xgb
+            ckpt_bytes = int(ckpt_path.stat().st_size)
+            ckpt_str = str(ckpt_path)
+
+    effective_params = extract_effective_gbdt_params(final_model, gbdt_lib)
 
     return {
         "model": final_model,
+        "calibrator": calibrator_spec,
         "p_oof": p_oof.astype(np.float32),
+        "p_oof_raw": p_oof_raw.astype(np.float32),
         "tau_star": float(tau_ht),
         "oof_ht_scene_macro_f1": float(oof_ht_macro_f1),
         "tau_unweighted_diagnostic": float(tau_unw_diag),
         "oof_unweighted_scene_macro_f1": float(oof_unw_macro_f1),
+        "oof_diagnostics": oof_diag,
+        "effective_params": effective_params,
+        "fit_sample_weight_mode": fit_sample_weight_mode,
+        "val_sample_weight_mode": val_sample_weight_mode,
+        "val_selection_metric": val_selection_metric,
+        "posthoc_calibration": posthoc_calibration,
         "tuned_n_trees": int(tuned_n_trees),
         "inner_warmup_best_iters": warmup_iters,
         "inner_raw_best_iters": raw_iters,
         "inner_details": inner_details,
-        "checkpoint_path": str(ckpt_path),
-        "checkpoint_bytes": int(ckpt_path.stat().st_size),
+        "checkpoint_path": ckpt_str,
+        "checkpoint_bytes": ckpt_bytes,
     }
 
 
@@ -671,6 +960,162 @@ def _predict_probs(model: Any, gbdt_lib: str, X: np.ndarray) -> np.ndarray:
     if gbdt_lib == "xgboost":
         return model.get_booster().inplace_predict(X)
     raise ValueError(f"Unsupported gbdt_lib {gbdt_lib!r}")
+
+
+def evaluate_models_on_outer_test(
+    models_spec: dict[Any, dict[str, Any]],
+    *,
+    outer_fold: int,
+    outer_test_valid_recs: Sequence[dict[str, Any]],
+    features_dir: Path,
+    m1_cols: Sequence[str],
+    m4_cols: Sequence[str],
+    core_indices: tuple[int, int, int],
+    scale: float,
+    r_floor: float,
+    nodata_dn: int,
+    sat_dn: int,
+    eps: float,
+    ratio_min: float,
+    ratio_max: float,
+    local_win: int,
+    eval_batch_size: int = 32,
+    use_cuda_median: bool = True,
+    handoff_dir: Path | None = None,
+    streaming_ap: bool = False,
+) -> dict[Any, TileMetricsAccumulator]:
+    """Stream all valid native 20 m pixels of an outer_test fold through >=1 GBDT models once."""
+    stages_needed = {str(spec["stage"]) for spec in models_spec.values()}
+    z_map: dict[str, np.ndarray] = {}
+    if "M4" in stages_needed:
+        active_handoff_dir = handoff_dir if handoff_dir is not None else (features_dir / "m2_handoff")
+        ot_pq = active_handoff_dir / f"outer_test_fold{outer_fold}_zdl_f16.parquet"
+        ot_idx = active_handoff_dir / f"outer_test_fold{outer_fold}_zdl_index.json"
+        if not ot_pq.is_file() or not ot_idx.is_file():
+            raise FileNotFoundError(
+                f"Missing Phase 2 M2 outer_test handoff for fold {outer_fold}: {ot_pq}"
+            )
+        z_map = load_handoff_logit_archive(ot_pq, ot_idx)
+        expected_pids = {str(r["patch_id"]) for r in outer_test_valid_recs}
+        if set(z_map.keys()) != expected_pids:
+            raise RuntimeError(
+                f"Phase 2 M2 handoff patch_id mismatch on outer fold {outer_fold}"
+            )
+
+    accumulators: dict[Any, TileMetricsAccumulator] = {
+        key: TileMetricsAccumulator(streaming_ap=streaming_ap) for key in models_spec
+    }
+    ordered_test = sorted(outer_test_valid_recs, key=lambda r: str(r["patch_id"]))
+    for b0 in range(0, len(ordered_test), eval_batch_size):
+        batch_recs = ordered_test[b0 : b0 + eval_batch_size]
+        rads = []
+        anns = []
+        for rec in batch_recs:
+            raw_img = tifffile.imread(rec["img_abs_path"])
+            core_dn = (
+                extract_core_bands(raw_img, core_indices)
+                if raw_img.shape[-1] != 3
+                else raw_img
+            )
+            rad = process_fusioka_l1c(
+                core_dn,
+                scale=scale,
+                reflectance_floor=r_floor,
+                nodata_dn=nodata_dn,
+                saturation_dn=sat_dn,
+            )
+            if rad.has_nan or rad.has_inf:
+                raise RuntimeError(f"Non-finite reflectance on outer_test {rec['patch_id']}")
+            ann_arr = tifffile.imread(rec["ann_abs_path"])
+            validate_label_values(
+                ann_arr, {0, 1}, expected_dtype=np.uint8, context=str(rec["patch_id"])
+            )
+            rads.append(rad)
+            anns.append(ann_arr)
+
+        phys_maps_batch = compute_batch_physics_and_texture_maps(
+            rads,
+            eps=eps,
+            ratio_clip_min=ratio_min,
+            ratio_clip_max=ratio_max,
+            local_contrast_window=local_win,
+            use_cuda=use_cuda_median,
+            gpu_batch_size=eval_batch_size,
+        )
+
+        x_m1_chunks: list[np.ndarray] = []
+        x_m4_chunks: list[np.ndarray] = []
+        patch_meta: list[tuple[str, str, np.ndarray, np.ndarray, int, Any]] = []
+
+        for rec, rad, ann_arr, pmap in zip(batch_recs, rads, anns, phys_maps_batch):
+            v_hw = rad.valid_mask
+            n_val = int(np.count_nonzero(v_hw))
+            pid = str(rec["patch_id"])
+            tid = str(rec["tile_id"])
+            if n_val == 0:
+                continue
+            if "M1" in stages_needed:
+                x_m1_chunks.append(build_feature_matrix_at_mask(pmap, v_hw, m1_cols))
+            if "M4" in stages_needed:
+                dl_map = compute_dl_spatial_from_logits(z_map[pid], v_hw)
+                merged_map = {**dl_map, **pmap}
+                x_m4_chunks.append(build_feature_matrix_at_mask(merged_map, v_hw, m4_cols))
+            gt_hw = ann_arr > 0
+            gt_v = gt_hw & v_hw
+            if gt_v.any():
+                gt_labels, n_gt = ndimage_label(gt_v, structure=STRUCT_8)
+                gt_areas = np.bincount(gt_labels.ravel(), minlength=n_gt + 1)
+                precomp = (gt_labels, n_gt, gt_areas)
+            else:
+                precomp = None
+            patch_meta.append((pid, tid, gt_hw, v_hw, n_val, precomp))
+
+        if not patch_meta:
+            continue
+
+        x_by_stage: dict[str, np.ndarray] = {}
+        if "M1" in stages_needed:
+            x_by_stage["M1"] = np.vstack(x_m1_chunks)
+        if "M4" in stages_needed:
+            x_by_stage["M4"] = np.vstack(x_m4_chunks)
+
+        for key, spec in models_spec.items():
+            stage = str(spec["stage"])
+            lib = str(spec["gbdt_lib"])
+            model = spec["model"]
+            tau_star = float(spec["tau_star"])
+            cal = spec.get("calibrator")
+            probs_flat = _predict_probs(model, lib, x_by_stage[stage])
+            if not np.isfinite(probs_flat).all():
+                raise RuntimeError(f"Non-finite outer_test predictions for {key} fold {outer_fold}")
+            if cal is not None:
+                probs_flat = apply_posthoc_calibrator(cal, probs_flat)
+            acc = accumulators[key]
+            off = 0
+            for pid, tid, gt_hw, v_hw, n_val, precomp in patch_meta:
+                p_slice = probs_flat[off : off + n_val]
+                off += n_val
+                p_hw = np.zeros(v_hw.shape, dtype=np.float32)
+                p_hw[v_hw] = p_slice.astype(np.float32, copy=False)
+                pred_hw = np.zeros(v_hw.shape, dtype=bool)
+                pred_hw[v_hw] = p_slice.astype(np.float64, copy=False) >= tau_star
+                acc.add_patch(
+                    tid,
+                    gt_hw,
+                    pred_hw,
+                    v_hw,
+                    probs=p_hw,
+                    precomputed_gt=precomp,
+                )
+            del probs_flat
+
+        del x_by_stage, x_m1_chunks, x_m4_chunks, rads, anns, phys_maps_batch
+
+    if z_map:
+        z_map.clear()
+        del z_map
+    gc.collect()
+    return accumulators
 
 
 def _collect_dir_size_mb(root: Path) -> float:
@@ -1584,137 +2029,36 @@ def run_phase3_tabular_pipeline(
             del base_oof_df, oof_probs_cols
             gc.collect()
 
-            # 3. Load Phase 2 M2 outer_test handoff logits (if M4 is active)
-            z_map: dict[str, np.ndarray] = {}
-            if "M4" in stages_norm:
-                handoff_dir = features_dir / "m2_handoff"
-                ot_pq = handoff_dir / f"outer_test_fold{outer_fold}_zdl_f16.parquet"
-                ot_idx = handoff_dir / f"outer_test_fold{outer_fold}_zdl_index.json"
-                if not ot_pq.is_file() or not ot_idx.is_file():
-                    raise FileNotFoundError(
-                        f"Missing Phase 2 M2 outer_test handoff for fold {outer_fold}: {ot_pq}"
-                    )
-                z_map = load_handoff_logit_archive(ot_pq, ot_idx)
-                expected_pids = {str(r["patch_id"]) for r in outer_test_valid_recs}
-                if set(z_map.keys()) != expected_pids:
-                    raise RuntimeError(
-                        f"Phase 2 M2 handoff patch_id mismatch on outer fold {outer_fold}"
-                    )
-
-            # 4. Stream ALL valid native 20 m pixels of untouched outer_test fold
-            accumulators: dict[tuple[str, str], TileMetricsAccumulator] = {
-                key: TileMetricsAccumulator() for key in trained_models
+            # 3-4. Evaluate trained (M1, M4) models across ALL valid native 20 m pixels of untouched outer_test
+            models_spec = {
+                (stage, lib): {
+                    "stage": stage,
+                    "gbdt_lib": lib,
+                    "model": tr_info["model"],
+                    "tau_star": tr_info["tau_star"],
+                    "calibrator": tr_info.get("calibrator"),
+                }
+                for (stage, lib), tr_info in trained_models.items()
             }
-
-            ordered_test = sorted(outer_test_valid_recs, key=lambda r: str(r["patch_id"]))
-            for b0 in range(0, len(ordered_test), eval_batch_size):
-                batch_recs = ordered_test[b0 : b0 + eval_batch_size]
-                rads = []
-                anns = []
-                for rec in batch_recs:
-                    raw_img = tifffile.imread(rec["img_abs_path"])
-                    core_dn = (
-                        extract_core_bands(raw_img, core_indices)
-                        if raw_img.shape[-1] != 3
-                        else raw_img
-                    )
-                    rad = process_fusioka_l1c(
-                        core_dn,
-                        scale=scale,
-                        reflectance_floor=r_floor,
-                        nodata_dn=nodata_dn,
-                        saturation_dn=sat_dn,
-                    )
-                    if rad.has_nan or rad.has_inf:
-                        raise RuntimeError(f"Non-finite reflectance on outer_test {rec['patch_id']}")
-                    ann_arr = tifffile.imread(rec["ann_abs_path"])
-                    validate_label_values(
-                        ann_arr, {0, 1}, expected_dtype=np.uint8, context=str(rec["patch_id"])
-                    )
-                    rads.append(rad)
-                    anns.append(ann_arr)
-
-                phys_maps_batch = compute_batch_physics_and_texture_maps(
-                    rads,
-                    eps=eps,
-                    ratio_clip_min=ratio_min,
-                    ratio_clip_max=ratio_max,
-                    local_contrast_window=local_win,
-                    use_cuda=use_cuda_median,
-                    gpu_batch_size=eval_batch_size,
-                )
-
-                # Stack valid pixels across batch for vectorized GBDT inference
-                x_m1_chunks: list[np.ndarray] = []
-                x_m4_chunks: list[np.ndarray] = []
-                patch_meta: list[tuple[str, str, np.ndarray, np.ndarray, int]] = []
-
-                for rec, rad, ann_arr, pmap in zip(batch_recs, rads, anns, phys_maps_batch):
-                    v_hw = rad.valid_mask
-                    n_val = int(np.count_nonzero(v_hw))
-                    pid = str(rec["patch_id"])
-                    tid = str(rec["tile_id"])
-                    if n_val == 0:
-                        continue
-                    if "M1" in stages_norm:
-                        x_m1_chunks.append(build_feature_matrix_at_mask(pmap, v_hw, m1_cols))
-                    if "M4" in stages_norm:
-                        dl_map = compute_dl_spatial_from_logits(z_map[pid], v_hw)
-                        merged_map = {**dl_map, **pmap}
-                        x_m4_chunks.append(build_feature_matrix_at_mask(merged_map, v_hw, m4_cols))
-                    patch_meta.append((pid, tid, ann_arr, v_hw, n_val))
-
-                if not patch_meta:
-                    continue
-
-                x_by_stage: dict[str, np.ndarray] = {}
-                if "M1" in stages_norm:
-                    x_by_stage["M1"] = np.vstack(x_m1_chunks)
-                if "M4" in stages_norm:
-                    x_by_stage["M4"] = np.vstack(x_m4_chunks)
-
-                # Predict each model on the batch and feed directly to its TileMetricsAccumulator
-                for (stage, lib), tr_info in trained_models.items():
-                    model = tr_info["model"]
-                    tau_star = float(tr_info["tau_star"])
-                    probs_flat = _predict_probs(model, lib, x_by_stage[stage])
-                    if not np.isfinite(probs_flat).all():
-                        raise RuntimeError(
-                            f"Non-finite outer_test predictions for {stage} {lib} fold {outer_fold}"
-                        )
-                    acc = accumulators[(stage, lib)]
-                    off = 0
-                    for pid, tid, ann_arr, v_hw, n_val in patch_meta:
-                        p_slice = probs_flat[off : off + n_val]
-                        off += n_val
-                        p_hw = np.zeros(v_hw.shape, dtype=np.float32)
-                        p_hw[v_hw] = p_slice.astype(np.float32, copy=False)
-                        pred_hw = np.zeros(v_hw.shape, dtype=bool)
-                        pred_hw[v_hw] = p_slice.astype(np.float64, copy=False) >= float(tau_star)
-                        gt_hw = ann_arr > 0
-                        gt_v = gt_hw & v_hw
-                        if gt_v.any():
-                            gt_labels, n_gt = ndimage_label(gt_v, structure=STRUCT_8)
-                            gt_areas = np.bincount(gt_labels.ravel(), minlength=n_gt + 1)
-                            precomp = (gt_labels, n_gt, gt_areas)
-                        else:
-                            precomp = None
-                        acc.add_patch(
-                            tid,
-                            gt_hw,
-                            pred_hw,
-                            v_hw,
-                            probs=p_hw,
-                            precomputed_gt=precomp,
-                        )
-                    del probs_flat
-
-                del x_by_stage, x_m1_chunks, x_m4_chunks, rads, anns, phys_maps_batch
-
-            if z_map:
-                z_map.clear()
-                del z_map
-            gc.collect()
+            accumulators = evaluate_models_on_outer_test(
+                models_spec,
+                outer_fold=outer_fold,
+                outer_test_valid_recs=outer_test_valid_recs,
+                features_dir=features_dir,
+                m1_cols=m1_cols,
+                m4_cols=m4_cols,
+                core_indices=core_indices,
+                scale=scale,
+                r_floor=r_floor,
+                nodata_dn=nodata_dn,
+                sat_dn=sat_dn,
+                eps=eps,
+                ratio_min=ratio_min,
+                ratio_max=ratio_max,
+                local_win=local_win,
+                eval_batch_size=eval_batch_size,
+                use_cuda_median=use_cuda_median,
+            )
 
             # 5. Evaluate outer_test metrics sequentially to bound peak RAM
             fold_prov_models: dict[str, Any] = {}

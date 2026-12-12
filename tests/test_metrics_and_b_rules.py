@@ -10,6 +10,8 @@ import tifffile
 from src.data.radiometry import extract_core_bands, process_fusioka_l1c
 from src.eval.metrics import (
     SIZE_BINS,
+    StreamingLogitFloat16AP,
+    StreamingThresholdSweep,
     TileMetricsAccumulator,
     combine_b_rules,
     compute_binary_metrics_from_counts,
@@ -264,3 +266,71 @@ def test_metrics_rejects_broadcasting_nonfinite_probs_and_float64_threshold_boun
 
     with pytest.raises(ValueError, match="Non-finite"):
         select_threshold_oof(["T1"], [gt_f64], [p_nan], [valid])
+
+
+def test_streaming_threshold_curve_summary_and_logit_f16_ap() -> None:
+    from scipy.special import expit
+    from sklearn.metrics import average_precision_score
+
+    rng = np.random.default_rng(2026)
+    sweeper = StreamingThresholdSweep(grid_min=0.10, grid_max=0.90, grid_steps=9)
+    y_t1 = np.array([1, 1, 0, 0], dtype=bool)
+    p_t1 = np.array([0.85, 0.45, 0.35, 0.05], dtype=np.float32)
+    y_tz = np.array([0, 0, 0, 0], dtype=bool)
+    p_tz = np.array([0.55, 0.25, 0.05, 0.01], dtype=np.float32)
+
+    sweeper.add_pixels("T1", y_t1, p_t1)
+    sweeper.add_pixels("TZ", y_tz, p_tz)
+    tau_fin, score_fin = sweeper.finalize()
+    curve = sweeper.curve_summary()
+    assert curve["best_tau"] == pytest.approx(tau_fin)
+    assert curve["best_scene_macro_f1"] == pytest.approx(score_fin)
+    assert len(curve["taus"]) == 9
+    assert curve["positive_scene_count"] == 1
+    assert curve["zero_fire_scene_count"] == 1
+    assert curve["zero_fire_tile_valid_pixels"] == 4
+    # At tau=0.50 (index 4): T1 TP=1,FP=0,FN=1; TZ FP=1 -> micro_P=1/2, micro_R=1/2, micro_F1=0.5, zf_fpr=0.25
+    assert curve["micro_precision"][4] == pytest.approx(0.5)
+    assert curve["micro_recall"][4] == pytest.approx(0.5)
+    assert curve["micro_f1"][4] == pytest.approx(0.5)
+    assert curve["zero_fire_tile_fp_rate"][4] == pytest.approx(0.25)
+
+    # StreamingLogitFloat16AP must match sklearn AP on float16-quantized logits to ~1e-12
+    z = rng.normal(loc=-2.0, scale=4.5, size=5000).astype(np.float32)
+    z[:10] = np.array([-64.0, -15.0, -0.0, 0.0, 0.001, 5.0, 12.0, 64.0, 3.0, 3.0], dtype=np.float32)
+    y = (rng.uniform(size=5000) < expit(z)).astype(bool)
+    y[8] = True
+    y[9] = False  # force exact tie at z=3.0
+
+    ap_acc = StreamingLogitFloat16AP()
+    ap_acc.add_logits(y[:2000], z[:2000])
+    ap_acc.add_logits(y[2000:], z[2000:])
+    ap_stream = ap_acc.finalize()
+    z_q = np.clip(z, -64.0, 64.0).astype(np.float16).astype(np.float64)
+    ap_sk = float(average_precision_score(y, expit(z_q)))
+    ap_exact = float(average_precision_score(y, expit(z.astype(np.float64))))
+    assert ap_stream == pytest.approx(ap_sk, abs=1e-12)
+    assert abs(ap_stream - ap_exact) < 5e-4
+
+    # Empty / single-class returns None
+    ap_empty = StreamingLogitFloat16AP()
+    ap_empty.add_logits(np.zeros(10, dtype=bool), np.zeros(10, dtype=np.float32))
+    assert ap_empty.finalize() is None
+
+    # TileMetricsAccumulator(streaming_ap=True) must match standard TileMetricsAccumulator closely with 0 buffered chunks
+    acc_std = TileMetricsAccumulator()
+    acc_stream = TileMetricsAccumulator(streaming_ap=True)
+    for k in range(4):
+        gt_k = np.zeros((16, 16), dtype=bool)
+        if k < 2:
+            gt_k[2:4, 2:4] = True
+        p_k = expit(rng.normal(loc=-2.0 + 4.0 * gt_k.astype(np.float32), scale=1.5)).astype(np.float32)
+        v_k = np.ones((16, 16), dtype=bool)
+        pred_k = p_k >= 0.5
+        acc_std.add_patch(f"T{k}", gt_k, pred_k, v_k, probs=p_k)
+        acc_stream.add_patch(f"T{k}", gt_k, pred_k, v_k, probs=p_k)
+    m_std = acc_std.evaluate_tiles()
+    m_stream = acc_stream.evaluate_tiles()
+    assert len(acc_stream._p_chunks) == 0 and len(acc_stream._y_chunks) == 0
+    assert m_stream["micro_f1"] == pytest.approx(m_std["micro_f1"], abs=1e-12)
+    assert abs(m_stream["pr_auc"] - m_std["pr_auc"]) < 5e-4

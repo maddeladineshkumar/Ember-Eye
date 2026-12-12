@@ -1288,3 +1288,310 @@ def test_phase3_comparison_rejects_mixed_config_hashes_and_labels_policy(tmp_pat
     m1_mixed.to_csv(tables_dir / "m1_fold_metrics.csv", index=False)
     with pytest.raises(ValueError, match="mixes multiple config_hashes"):
         build_phase3_comparison_tables(cfg=cfg, repo_root=tmp_path)
+
+
+def test_phase_c_weights_bagging_calibration_and_diagnostics() -> None:
+    from src.models.tabular_gbdt import (
+        apply_posthoc_calibrator,
+        build_ht_sample_weights,
+        compute_gbdt_oof_diagnostics,
+        extract_effective_gbdt_params,
+    )
+
+    rng = np.random.default_rng(7)
+    n = 400
+    X = rng.normal(size=(n, 5)).astype(np.float32)
+    y = (X[:, 0] + 0.3 * rng.normal(size=n) > 1.2).astype(np.int32)
+    y[:20] = 1
+    y[20:] = 0
+    strata = np.array(
+        ["fire_pos"] * 20 + ["hard_swir_clutter"] * 190 + ["ordinary_background"] * 190,
+        dtype=object,
+    )
+    inner_folds = np.array([i % 4 for i in range(n)], dtype=np.int32)
+    tile_ids = np.array([f"T{i % 4}" if (i % 4 != 3 or i >= 20) else "T0" for i in range(n)], dtype=object)
+
+    w_raw = build_ht_sample_weights(y, strata, w_hard=100.0, w_ord=300.0, mode="ht_raw")
+    w_mean1 = build_ht_sample_weights(y, strata, w_hard=100.0, w_ord=300.0, mode="ht_mean1")
+    assert w_raw is not None and w_mean1 is not None
+    assert w_raw[0] == 1.0 and w_raw[20] == 100.0 and w_raw[399] == 300.0
+    assert float(np.mean(w_mean1)) == pytest.approx(1.0, abs=1e-9)
+    assert float(w_mean1[20] / w_mean1[0]) == pytest.approx(100.0, rel=1e-9)
+    assert float(w_mean1[399] / w_mean1[20]) == pytest.approx(3.0, rel=1e-9)
+
+    cfg = load_config("configs/m1_tabular.yaml")
+    cfg["cv_for_trees_and_threshold"]["min_early_stopping_warmup_rounds"] = 5
+    cfg["cv_for_trees_and_threshold"]["grid_steps"] = 21
+    cfg["models"]["lightgbm"]["n_estimators"] = 12
+    cfg["models"]["lightgbm"]["early_stopping_rounds"] = 3
+    cfg["models"]["lightgbm"]["min_child_samples"] = 5
+    cfg["models"]["lightgbm"]["n_jobs"] = 2
+    cfg["models"]["xgboost"]["n_estimators"] = 12
+    cfg["models"]["xgboost"]["early_stopping_rounds"] = 3
+    cfg["models"]["xgboost"]["min_child_weight"] = 0.01
+    cfg["models"]["xgboost"]["n_jobs"] = 2
+
+    res_f0 = _tune_and_refit_single_fold_model(
+        stage="M1",
+        gbdt_lib="lightgbm",
+        outer_fold=0,
+        X_train=X,
+        y_train=y,
+        inner_folds=inner_folds,
+        tile_ids=tile_ids,
+        strata=strata,
+        w_hard=100.0,
+        w_ord=300.0,
+        cfg=cfg,
+        ckpt_path=None,
+        seed=42,
+        save_checkpoint=False,
+    )
+    res_f1 = _tune_and_refit_single_fold_model(
+        stage="M1",
+        gbdt_lib="lightgbm",
+        outer_fold=0,
+        X_train=X,
+        y_train=y,
+        inner_folds=inner_folds,
+        tile_ids=tile_ids,
+        strata=strata,
+        w_hard=100.0,
+        w_ord=300.0,
+        cfg=cfg,
+        ckpt_path=None,
+        seed=42,
+        model_params_override={"subsample_freq": 1},
+        val_sample_weight_mode="ht_mean1",
+        val_selection_metric="logloss",
+        posthoc_calibration="platt_ht",
+        save_checkpoint=False,
+    )
+    assert res_f0["effective_params"]["booster_params"]["bagging_freq"] == "0"
+    assert res_f1["effective_params"]["booster_params"]["bagging_freq"] == "1"
+    assert res_f1["calibrator"] is not None
+    assert np.isfinite(res_f1["p_oof"]).all()
+    assert res_f1["oof_diagnostics"]["ht_mean_pred"] < res_f0["oof_diagnostics"]["ht_mean_pred"]
+    assert len(res_f1["oof_diagnostics"]["reliability_bins"]) >= 1
+
+    # Verify XGBoost weighted validation + isotonic calibration path cleanly
+    res_xgb = _tune_and_refit_single_fold_model(
+        stage="M1",
+        gbdt_lib="xgboost",
+        outer_fold=0,
+        X_train=X,
+        y_train=y,
+        inner_folds=inner_folds,
+        tile_ids=tile_ids,
+        strata=strata,
+        w_hard=100.0,
+        w_ord=300.0,
+        cfg=cfg,
+        ckpt_path=None,
+        seed=42,
+        fit_sample_weight_mode="ht_mean1",
+        val_sample_weight_mode="ht_mean1",
+        val_selection_metric="logloss",
+        posthoc_calibration="isotonic_ht",
+        save_checkpoint=False,
+    )
+    cal_probs = apply_posthoc_calibrator(res_xgb["calibrator"], np.array([0.01, 0.5, 0.99]))
+    assert cal_probs.shape == (3,) and np.isfinite(cal_probs).all()
+    assert res_xgb["oof_diagnostics"]["ht_ap"] >= 0.0
+    eff_xgb = extract_effective_gbdt_params(res_xgb["model"], "xgboost")
+    assert "sklearn_params" in eff_xgb
+    # Verify C3 bounded reg_lambda override propagates to both LightGBM and XGBoost internals
+    res_lgb_reg = _tune_and_refit_single_fold_model(
+        stage="M1",
+        gbdt_lib="lightgbm",
+        outer_fold=0,
+        X_train=X,
+        y_train=y,
+        inner_folds=inner_folds,
+        tile_ids=tile_ids,
+        strata=strata,
+        w_hard=100.0,
+        w_ord=300.0,
+        cfg=cfg,
+        ckpt_path=None,
+        seed=42,
+        model_params_override={"reg_lambda": 10.0},
+        save_checkpoint=False,
+    )
+    assert float(res_lgb_reg["effective_params"]["booster_params"]["lambda_l2"]) == pytest.approx(10.0)
+    assert float(eff_xgb["sklearn_params"]["reg_lambda"]) == pytest.approx(1.0)
+    diag_check = compute_gbdt_oof_diagnostics(
+        y, res_xgb["p_oof"], strata, tile_ids, w_hard=100.0, w_ord=300.0, tau_star=res_xgb["tau_star"]
+    )
+    assert "fire_pos" in diag_check["strata"] and "hard_swir_clutter" in diag_check["strata"]
+
+
+def test_run_phase_c_gbdt_experiment_inner_selection_before_outer(tmp_path: Path) -> None:
+    from src.data.registry import connect_registry
+    from src.eval.phase_c_experiments import run_phase_c_gbdt_experiment
+
+    cfg_m1 = load_config("configs/m1_tabular.yaml")
+    cfg_m4 = load_config("configs/m4_hybrid.yaml")
+    tiles = [
+        "T12TUQ", "T16SCD", "T19FDA", "T20JQR", "T21LVK", "T21WXU",
+        "T22MEA", "T30PYB", "T30SUG", "T30UYC", "T35ULR", "T36LWL",
+        "T37MCM", "T37TEN", "T38SPA", "T39TWN", "T39UXT", "T43TGH",
+        "T43VED", "T47RPJ", "T49WFM", "T50TLK", "T52LFL", "T52VFQ",
+        "T52WES", "T55HGV",
+    ]
+    zero_fire = {"T19FDA", "T43TGH", "T21WXU", "T30PYB"}
+    tile_stats = [
+        {
+            "tile_id": t,
+            "fire_pixels": 0 if t in zero_fire else 6,
+            "fire_patches": 0 if t in zero_fire else 1,
+            "total_patches": 2,
+            "valid_patches": 2,
+            "jointly_valid_patches": 2,
+            "valid_pixels": 2 * 32 * 32,
+        }
+        for t in tiles
+    ]
+    manifest = build_fusioka_split_manifest(tile_stats, cfg_m4)
+    tables_dir = tmp_path / "outputs" / "tables"
+    export_split_artifacts(manifest, {"passed": True}, tables_dir)
+
+    fusioka_dir = tmp_path / "data" / "raw" / "fusioka_s2"
+    imgs_dir = fusioka_dir / "gdal_croped_full" / "imgs_256_with_nodata"
+    anns_dir = fusioka_dir / "gdal_croped_full" / "annotations"
+    imgs_dir.mkdir(parents=True)
+    anns_dir.mkdir(parents=True)
+
+    rng = np.random.default_rng(17)
+    patch_rows = []
+    for t in tiles:
+        for p_num in (1, 2):
+            arr = rng.integers(800, 1500, size=(32, 32, 6), dtype=np.uint16)
+            ann = np.zeros((32, 32), dtype=np.uint8)
+            if p_num == 1 and t not in zero_fire:
+                arr[8:10, 8:11, 5] = 24000
+                arr[8:10, 8:11, 4] = 11000
+                ann[8:10, 8:11] = 1
+            else:
+                arr[18:22, 18:22, 5] = 3500
+                arr[18:22, 18:22, 3] = 2400
+            stem = f"{t}_20200801T000000_20m_stack_p0000{p_num}"
+            tifffile.imwrite(imgs_dir / f"{stem}.tif", arr)
+            tifffile.imwrite(anns_dir / f"{t}_20200801T000000_20m_stack_maskf_p0000{p_num}.tif", ann)
+            patch_rows.append(
+                {
+                    "patch_id": stem,
+                    "dataset": "fusioka_s2",
+                    "tile_id": t,
+                    "cluster_id": manifest["tile_to_cluster"][t],
+                    "outer_fold": manifest["tile_to_fold"][t],
+                    "fire_pixels": int(ann.sum()),
+                    "valid_pixels": 32 * 32,
+                    "sat_pixels": 0,
+                    "has_nan": 0,
+                    "has_inf": 0,
+                }
+            )
+
+    db_path = tmp_path / "data" / "active_fire_registry.db"
+    conn = init_registry(db_path)
+    replace_patches(conn, patch_rows)
+    conn.close()
+
+    def _patch(c: dict) -> dict:
+        out = json.loads(json.dumps(c))
+        out["paths"]["fusioka_s2_dir"] = str(fusioka_dir)
+        out["paths"]["registry_db"] = str(db_path)
+        out["paths"]["features_dir"] = str(tmp_path / "data" / "features")
+        out["paths"]["outputs_dir"] = str(tmp_path / "outputs")
+        out["paths"]["checkpoints_dir"] = str(tmp_path / "outputs" / "checkpoints")
+        out["paths"]["predictions_dir"] = str(tmp_path / "outputs" / "predictions")
+        out["paths"]["tables_dir"] = str(tables_dir)
+        out["paths"]["figures_dir"] = str(tmp_path / "outputs" / "figures")
+        out["paths"]["logs_dir"] = str(tmp_path / "outputs" / "logs")
+        out["datasets"]["fusioka_s2"]["expected_patches"] = len(patch_rows)
+        out["datasets"]["fusioka_s2"]["expected_jointly_valid_patches"] = len(patch_rows)
+        out["datasets"]["fusioka_s2"]["expected_mask1_fire_pixels"] = sum(r["fire_pixels"] for r in patch_rows)
+        out["cv_for_trees_and_threshold"]["min_early_stopping_warmup_rounds"] = 4
+        out["cv_for_trees_and_threshold"]["grid_steps"] = 21
+        out["models"]["lightgbm"]["n_estimators"] = 10
+        out["models"]["lightgbm"]["early_stopping_rounds"] = 3
+        out["models"]["lightgbm"]["min_child_samples"] = 5
+        out["models"]["lightgbm"]["n_jobs"] = 2
+        return out
+
+    cfg_m1_t = _patch(cfg_m1)
+    cfg_m4_t = _patch(cfg_m4)
+
+    # Create synthetic M1 parquet for fold 0 using real feature schema
+    feat_dir = tmp_path / "data" / "features"
+    feat_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        [
+            {
+                **r,
+                "hard_clutter_pixels": 16,
+                "ordinary_bg_pixels": 1024 - 16 - r["fire_pixels"],
+                "img_rel_path": f"data/raw/fusioka_s2/gdal_croped_full/imgs_256_with_nodata/{r['patch_id']}.tif",
+                "ann_rel_path": f"data/raw/fusioka_s2/gdal_croped_full/annotations/{r['tile_id']}_20200801T000000_20m_stack_maskf_{r['patch_id'].split('_')[-1]}.tif",
+            }
+            for r in patch_rows
+        ]
+    ).to_csv(feat_dir / "fusioka_patch_index.csv", index=False)
+
+    f0_train = [r for r in patch_rows if r["outer_fold"] != 0]
+    in_map0 = manifest["inner_4fold_splits"]["0"]
+    rows_m1 = []
+    for r in f0_train:
+        in_f = int(in_map0[r["cluster_id"]])
+        n_fp = max(r["fire_pixels"], 0)
+        for px in range(n_fp):
+            d = {"patch_id": r["patch_id"], "tile_id": r["tile_id"], "cluster_id": r["cluster_id"],
+                 "outer_fold": 0, "inner_fold": in_f, "row": 8, "col": 8 + px, "label": 1, "stratum": "fire_pos"}
+            for c in M1_FEATURE_NAMES:
+                d[c] = float(rng.normal(2.0, 0.4))
+            rows_m1.append(d)
+        for st in ("hard_swir_clutter", "ordinary_background"):
+            for k in range(8):
+                d = {"patch_id": r["patch_id"], "tile_id": r["tile_id"], "cluster_id": r["cluster_id"],
+                     "outer_fold": 0, "inner_fold": in_f, "row": 18, "col": 18 + k, "label": 0, "stratum": st}
+                for c in M1_FEATURE_NAMES:
+                    d[c] = float(rng.normal(-1.0 if st == "ordinary_background" else 0.2, 0.5))
+                rows_m1.append(d)
+    pd.DataFrame(rows_m1).to_parquet(feat_dir / "m1_train_fold0.parquet", index=False)
+
+    cands = [
+        {"candidate_id": "base_f0", "stages": ["M1"], "gbdt_libs": ["lightgbm"], "model_params_override": {"lightgbm": {}}},
+        {"candidate_id": "bag_f1", "stages": ["M1"], "gbdt_libs": ["lightgbm"], "model_params_override": {"lightgbm": {"subsample_freq": 1}}},
+    ]
+    rep = run_phase_c_gbdt_experiment(
+        experiment_id="TEST_C1",
+        phase="C1",
+        decision_ref="D-13",
+        hypothesis="unit test",
+        artifact_prefix="test_c1",
+        candidates=cands,
+        baseline_candidate_id="base_f0",
+        repo_root=tmp_path,
+        folds=[0],
+        eval_outer_test=True,
+        cfg_m1=cfg_m1_t,
+        cfg_m4=cfg_m4_t,
+        eval_batch_size=8,
+        use_cuda_median=False,
+    )
+    assert rep["status"] == "completed"
+    assert (tables_dir / "experiments/test_c1_inner_selection.json").is_file()
+    sel = json.loads((tables_dir / "experiments/test_c1_inner_selection.json").read_text())
+    assert sel["selected_by_inner_only"] is True
+    assert sel["winners"]["M1__lightgbm"]["selected_candidate_id"] in {"base_f0", "bag_f1"}
+    assert rep["effective_param_samples"]["base_f0__M1__lightgbm"]["booster_params"]["bagging_freq"] == "0"
+    assert rep["effective_param_samples"]["bag_f1__M1__lightgbm"]["booster_params"]["bagging_freq"] == "1"
+
+    # Production DB untouched, isolated DB audited cleanly
+    with connect_registry(db_path) as c_prod:
+        assert int(c_prod.execute("SELECT COUNT(*) FROM experiment_runs;").fetchone()[0]) == 0
+    with connect_registry(tmp_path / "data/phase_bc_experiments_registry.db") as c_exp:
+        aud = audit_registry(c_exp, repo_root=tmp_path, require_empty_normalization_stats=False)
+        assert aud["running_experiment_runs"] == 0
+        assert aud["experiment_run_status_counts"]["completed"] == 2
