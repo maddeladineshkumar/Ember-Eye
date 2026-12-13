@@ -51,7 +51,7 @@ Browse the full reading order and ownership map in **[docs/README.md](docs/READM
 - **[DOWNLOADED_PAPERS.md](DOWNLOADED_PAPERS.md)** and **[UNAVAILABLE_OR_READ_ONLY_PAPERS.md](UNAVAILABLE_OR_READ_ONLY_PAPERS.md)** — Literature inventories. The ignored `papers/` and `EXTRA_RESEARCH/` folders they reference are absent here; the curated 13-paper set and [paper catalog](metadata/papers_catalog.json) / [summary](metadata/papers_summary.csv) are present.
 - Legacy `Sen2Fire` proposals/audits and abandoned drafts are cleanly archived under `archive/`.
 
-> **Workspace Status:** Phases 0 and 1 are **passed and closed**. Phase 1 verified the raw dataset inventory and counts, built the 24-cluster five-fold splits, populated the SQLite registry, and recomputed all five `B_RULES` baselines. The full test suite passed with 31 tests on 2026-12-08. Phase 2 is next.
+> **Workspace Status:** All phases (**Phases 0–6** and **Phases A–D**) are complete and verified under the frozen **`D-09` baseline** (`base` `d213602c8df6458c`, `M1` `359f46fe4ef5c9cd`, `M2` `834683611a2a081d`, `M4` `868103e4df50e0e0`, `M5` `6ff30bfae6e2380c`; `D-08`, `D-17`, `D-18`). Phase D verified the `>= 1,000 km` South America macro-regional holdout (`5,873.47 km`), audited Phase 4 Seamlines & CalFire provenance, refreshed `M5a` (`D-08` on `nested_v2` `D-09`, `empty_fraction == 0.0`) and `M5b` (`TreeSHAP` additivity `max residual 9.80e-6 <= 1e-4`), and rebuilt [Finished/FINAL_PROJECT_REPORT.md](Finished/FINAL_PROJECT_REPORT.md) with all closeout gates passing. Historical pre-`D-09` outputs remain preserved under `outputs/tables/historical_pre_d09/`.
 
 ---
 

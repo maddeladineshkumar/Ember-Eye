@@ -1,203 +1,219 @@
-# ConformalFire-MLDL — Final Project Report
+# ConformalFire-MLDL — Final Project Report (Phase D Closeout)
 
-> **Historical Notice (Pre-D-09 Snapshot):** This document is a historical pre-D-09 report summarizing an earlier Phase 0–6 package (`M1` config hash `254305e72e6453fe`, `M4` config hash `3d5cb5acb8cd3517`, `M5a` `nested_v2` prior to `D-08`). Its Phase 3–6 results and recommendations (including Landsat-8 initialization) are **superseded** for current model selection and active planning. See [docs/FINAL_RESULTS_IMPROVEMENT_PLAN.md](../docs/FINAL_RESULTS_IMPROVEMENT_PLAN.md) and [docs/DECISIONS.md](../docs/DECISIONS.md) for current provenance and the active improvement workflow; this report will not be refreshed with new final results until Phase D.
+- **Project:** *Two-Stage Spatial Deep Learning and Native `20 m` SWIR Physics Stacking with Non-Empty Conformal Triage and Disentangled `TreeSHAP` for Sentinel-2 Active-Fire Segmentation*
+- **Report date:** `13 December 2026`
+- **Package scope:** Phase D frozen baseline package (`D-09` retained under `D-17`) across Phases `0–6` and the `>= 1,000 km` macro-regional holdout
+- **Locked config hashes:** `base = d213602c8df6458c` · `M1 = 359f46fe4ef5c9cd` · `M2 = 834683611a2a081d` · `M4 = 868103e4df50e0e0` · `M5 = 6ff30bfae6e2380c` · `split_manifest_id = fusioka_24c_5f_seed42_v1` · `metric_contract_version = v1.0`
 
-**Project:** Two-stage spatial deep learning and native-20 m SWIR physics stacking for Sentinel-2 active-fire segmentation, with empirical conformal triage and grouped TreeSHAP  
-**Report date:** 11 December 2026  
-**Scope:** Completed Phase 0–6 experiment package in this repository
+---
 
-## 1. Executive summary
+## 1. Executive Summary
 
-ConformalFire-MLDL evaluates whether a spatial deep-learning model, combined with physical spectral features and tabular machine learning, can segment active-fire pixels in Sentinel-2 imagery while preserving strict geographic separation between training and test data.
+`ConformalFire-MLDL` tests whether pairing an out-of-fold spatial deep-learning model (`M2`, 3-band `ResNet18-UNet`) with `8` saturation-safe SWIR physics features and `5` native-`20 m` local contrast/texture features in tabular `LightGBM`/`XGBoost` (`M4`) improves Sentinel-2 active-fire segmentation under strict geographic cluster separation, out-of-distribution (OOD) shift, empirical uncertainty triage (`M5a`), and grouped attribution (`M5b`).
 
-The project completed data checks, five-fold cluster-disjoint evaluation, the DL and ML model ladder, zero-shot Seamlines and CalFire checks, empirical uncertainty triage, and grouped TreeSHAP/feature-group ablations. The strongest current segmenter is **M2, a three-band ResNet18 U-Net**. It achieved a fold-mean F1 of **0.7868 ± 0.1250** and pooled F1 of **0.8144**. The hybrid **M4** did not beat M2 on thresholded F1: LightGBM achieved fold-mean F1 **0.5816 ± 0.0819** and XGBoost **0.5423 ± 0.1360**. M4 XGBoost did achieve the highest fold-mean PR-AUC (**0.8628**), suggesting useful ranking signal despite weak precision at the selected threshold.
+Following completion of Phases `A–C` under corrected inner-selection evidence gates (`D-17`), **no candidate passed the predeclared `>= +0.020` inner screening bar**, so the locked **`D-09` baseline** is retained unchanged for Phase D verification:
 
-**Conclusion:** The architecture is technically feasible and the DL stage works well. The current results do not establish that the ML+DL fusion improves segmentation quality over DL alone. The main model-selection choice supported by the evidence is to retain M2 as the current reference segmenter, retain M1 and M4 as evaluated ML/hybrid models, and describe M5a/M5b as empirical uncertainty and explanation analyses. Any new hybrid should be tested against this baseline on the same strict folds.
+1. **Primary five-fold benchmark (`Fusioka S2`, development CV estimates):** **M2 (`ResNet18-UNet`)** is the strongest thresholded binary segmenter, reaching fold-mean micro F1 **`0.7868 ± 0.1250`**, scene-macro F1 **`0.6691 ± 0.0302`**, pooled F1 **`0.8144`**, pooled IoU **`0.6870`**, and zero-fire tile FP rate **`1.41 × 10⁻⁷`** (`17` FP pixels across `107.1M` valid zero-fire pixels). Expanding the `M1`/`M4` threshold grid in `D-09` (`[0.05, 0.9999]`, `1,900` points) substantially raised `M4` and `M1` thresholded scores relative to the superseded `D-07` (`<= 0.95`) baseline (`M4` XGBoost micro F1 `0.5423 → 0.6986`, pooled F1 `0.7037`; `M4` LightGBM `0.5816 → 0.6788`; `M1` LightGBM `0.4976 → 0.6898`), with **M4 XGBoost achieving the highest ranking AP (`0.8571 ± 0.0773`)** and **highest fold-mean tiny (`1–2 px`) IoU (`0.1827`)** while still trailing `M2` on micro/scene-macro F1 and IoU. Because pre-`D-09` outer-fold scores were inspected before `D-09`, these five-fold CV figures must be treated as **development CV estimates**, not untouched final test estimates.
+2. **Macro-regional `>= 1,000 km` sensitivity check (`22-vs-4` South America holdout, executed once):** At `min_haversine_km = 5,873.47 km`, single-pass retraining strictly inside the `22` non-South-America tiles confirmed the same primary hierarchy on the untouched `4` South America holdout tiles (`104,912,780` valid px, `4,354` GT fire px): **M2** achieved **`0.9009`** micro F1 / **`0.7982`** scene-macro F1 / **`0.9507`** AP / `0` zero-fire FPs; **M4 LightGBM** led tiny `1–2 px` IoU (**`0.2842`**) and reached **`0.8514`** micro F1 / `0` zero-fire FPs; **M1 XGBoost** reached **`0.8317`** micro F1 / **`0.9057`** AP.
+3. **Zero-shot external tracks (`Fusioka Seamlines` & `CalFire S2-25Fires`):** On `Seamlines` (`1,278` patches, `83,623,905` valid px), **M2** achieved the lowest commission rate (**`1.06 × 10⁻⁶`**, `88.6` FP px/fold), followed by `M4` XGBoost (`1.28 × 10⁻⁵`) and `M4` LightGBM (`1.68 × 10⁻⁵`), both cleanly suppressing false alarms relative to `M1` (`2.73–3.27 × 10⁻⁵`). On `CalFire`, **M2** led both the `432`-chip distributed SWIR rule-mask agreement (`0.6773` F1, `0.7654` AP) and the strictly separate `233`-chip analyst review (`0.8567` chip agreement, `0.8437` component overlap agreement).
+4. **Refreshed `M5a` & `M5b`:** Full-population `D-08` conformal triage on the separate fixed-40-epoch `nested_v2` `D-09` `M4` package guaranteed **`empty_fraction == 0.0`** across all `120` SQLite conformal audits (`pixel_20m`, `patch_256`, `cluster_scene_macro`, `Seamlines`, `CalFire`) while exposing large empty-to-review escalation on difficult folds (`Fold 2/3`) and shifted CalFire imagery (`99.3%–99.9%` review chips), reinforcing that results are **empirical spatial diagnostics with zero finite-sample or OOD coverage guarantees**. Matched `D-09` `M5b` verified **`TreeSHAP` log-odds additivity (`max residual = 9.800 × 10⁻⁶ <= 1e-4` across 80 checks)**, showing `M4` retains `49%–52%` SWIR + contrast attribution alongside `dl_spatial` (`50.6%` LightGBM, `47.9%` XGBoost) and drops `-0.0617` AP (XGBoost) when `dl_spatial` is removed under Leave-One-Group-Out retraining.
 
-## 2. Project objective and data
+**Scientific conclusion:** The `DL + ML` hybrid is technically feasible, mathematically well-calibrated on ranking AP and tiny-core recall, and substantially stronger at OOD seamline commission control than standalone pixel GBDTs (`M1`). However, under locked `D-09` settings and strict cluster-disjoint evaluation, **hybrid tabular stacking (`M4`) does not outperform standalone Stage-1 spatial DL (`M2`) on primary thresholded segmentation F1/IoU or zero-shot CalFire transfer**, so `M2` remains the strongest thresholded segmenter in this study while `M1` and `M4` serve as reference baselines for tiny-fire sensitivity, commission control, triage, and physics-vs-DL attribution.
 
-The primary task is active-fire **segmentation**, predicting fire/not-fire at each valid 20 m pixel. The primary Sentinel-2 inputs are **B12, B11, and B8A**. The project preserves raw SWIR radiometry above reflectance 1.0, derives the saturation flag before normalization, excludes invalid pixels, and does not coarsen the native 20 m grid.
+---
 
-| Dataset / track | Verified project scope | Use in this project |
-|---|---:|---|
-| Fusioka Sentinel-2 | 12,584 patches; 26 tiles grouped into 24 spatial clusters | Primary five-fold cluster-disjoint training and evaluation |
-| Fusioka Seamlines | 1,278 patches | Held-out zero-shot false-alarm / OOD evaluation |
-| CalFire S2-25Fires | 2,148 total chips; 432 designated test chips; 233 analyst-reviewed test chips | Held-out zero-shot evaluation; rule-mask and analyst-review results reported separately |
+## 2. Dataset Provenance & Radiometric Contract
 
-The Fusioka split keeps clusters disjoint between outer folds, including the two locked nearby/shared-swath tile pairs. The evaluation manifest and split audit are in `outputs/tables/split_manifest_fusioka_24c_5f_seed42_v1.json` and `outputs/tables/split_audit_fusioka_24c_5f_seed42_v1.json`.
+All core models operate strictly on shared 3-band native **`20 m`** Sentinel-2 inputs **`(B12, B11, B8A)`** with zero `160 m` block coarsening, discrete `D4` dihedral augmentations only (`0°/90°/180°/270°` + H/V flips), pre-scaling `valid_mask = ∧(dn != 0)` and `sat_swir` extraction, unclipped `float32` L1C reflectance (`max(dn / 10000.0, 0.0)`), and `eps = 1e-8` denominator guards (`ratios ∈ [0.0, 100.0]`).
 
-### Dataset and label cautions
+| Dataset | Role in Protocol | Verified Counts (`dataset_manifest.csv`) | Radiometry & Mask Contract |
+|---|---|---|---|
+| **Fusioka Sentinel-2** (*IEEE J-STARS* 2024) | Primary 5-fold development CV & `22-vs-4` macro holdout | `12,584` patches (`11,983` `max > 0`, `11,978` jointly valid across 3 core bands), `26` MGRS tiles, `24` clusters, `19,274` fire px across `741,372,707` valid px (`387` positive patches; `4` zero-fire tiles) | `uint16` L1C; `sat_swir`: `dn_B11==65535 \| dn_B12==65535 \| (R_B11>=1.0 & R_B12>=1.0)` (`2,835` sat px); `83,332,317` nodata px masked |
+| **Fusioka Seamlines** (*IEEE GRSL* 2024) | Held-out OOD commission audit (zero fine-tuning) | `1,278` patches (`83,623,905` valid px, `131,103` nodata px, `716` sat px, `0` GT fire px) | `uint16` L1C; evaluated across all `1,278` patches for FP rates & connected-component noise |
+| **CalFire S2-25Fires** (*Data in Brief* 2026) | Held-out zero-shot transfer (never mixed in training) | `2,148` total chips (`432` designated test chips across `Slater`, `Hopkins`, `Windy`, `CALDWELL` = `113,245,630` valid px; **`233` analyst-reviewed test chips** = `55` hand-pos, `178` hand-neg, `1,008` components) | `uint8` stretched L2A mapped via `[0..0.60, 0..0.50, 0..0.45]`; `uint8==255` saturation; `ignore==255` masked (`578` test px); **rule-mask pixel agreement strictly separated from `233`-chip/component analyst review** |
 
-- CalFire rule-mask metrics measure agreement with a distributed SWIR-derived mask; they are not independent human pixel-ground-truth scores.
-- CalFire analyst agreement is reported only at reviewed chip and connected-component units supported by the annotations.
-- Seamlines is an OOD false-alarm audit, not a fully labeled independent fire-segmentation benchmark.
-- The five-fold Fusioka result is the primary quantitative comparison. External tracks answer different questions and are not pooled with it.
+The 24-cluster 5-fold manifest (`outputs/tables/split_audit_fusioka_24c_5f_seed42_v1.json`) keeps `{T52WES, T52VFQ}` (`C_SIBERIA_52`, `223.05 km`) locked in Fold 4 and `{T39TWN, T39UXT}` (`C_CASPIAN_39`, `509.83 km`, shared swath `20200823T072619`) locked in Fold 0, with zero train/test cluster overlap (`0` overlaps) and zero NaN/Inf across raw patches (`data/active_fire_registry.db`) and fold-isolated Parquets (`1,211.1 MB < 2,048 MB`).
 
-## 3. Evaluated architecture and model selection
+---
 
-The project follows this model flow:
+## 3. Architecture, `D-09` Baseline Freeze & Phases B–C Selection Audit
 
 ```text
-Sentinel-2 B12, B11, B8A at 20 m
-                 │
-                 ├── B_RULES: Kato, Liu, Murphy, Voting, Intersection
-                 ├── M1: spectral/texture features → LightGBM or XGBoost
-                 └── M2: ResNet18 U-Net → spatial fire probabilities
-                                      │
-                                      └── OOF spatial features + SWIR/texture
-                                                   ↓
-                                      M4: LightGBM or XGBoost hybrid
-                                                   ↓
-                               M5a: empirical conformal review triage
-                               M5b: grouped TreeSHAP and LOGO ablation
+Sentinel-2 (B12, B11, B8A) at native 20 m
+   ├── B_RULES: Kato, Liu, Murphy, Voting, Intersection [hash d213602c8df6458c]
+   ├── M1 (13 feats): 8 SWIR physics + 5 15×15 local contrast/edges → LGBM / XGB [hash 359f46fe4ef5c9cd]
+   └── M2: 3-band ResNet18-UNet (Focal-Tversky, D4) [hash 834683611a2a081d]
+            │  (5 dl_spatial feats: inner-cluster 4-fold OOF for outer_train; 4-model mean for test/OOD)
+            ▼
+       M4 (18 feats): M2 dl_spatial + M1 SWIR physics & texture → LGBM / XGB [hash 868103e4df50e0e0]
+            ├── M5a: Non-empty 3-way Conformal Triage ({0}, {0,1} Review, {1}) on nested_v2 [hash 6ff30bfae6e2380c]
+            └── M5b: Disentangled 3-Group TreeSHAP (log-odds atol ≤ 1e-4) + LOGO ΔAP (M1 vs. M4)
 ```
 
-| Stage | Architecture / role | Selection status |
-|---|---|---|
-| B_RULES | Five classical spectral-rule baselines | Completed on the same primary folds |
-| M1 | 13-feature native-20 m physics/texture GBDT; LightGBM and XGBoost | Completed; pure-ML reference |
-| M2 | 3-band ResNet18 U-Net; inner-fold OOF features for stacking | Completed; strongest current thresholded segmenter |
-| M4 | 18-feature fusion of M2 spatial outputs, SWIR physics, and local texture; LightGBM and XGBoost | Completed; useful ranking signal, weaker thresholded F1 than M2 |
-| B_DAFDM | Optional DAFDM-inspired VGG16/EFPM/ECA adaptation | Not a matched reproduction and not included in the completed numeric model comparison |
-| M5a | Non-empty three-way empirical conformal triage | Completed on the separately identified `nested_v2` M4 package |
-| M5b | Grouped TreeSHAP and retrained Leave-One-Group-Out ablation | Completed on matched Phase 3 M1/M4 packages |
+- **Protocol Decisions `D-07`–`D-09` & Feature-Generation Distinction:** Stage-2 GBDTs use `20:1` Horvitz-Thompson stratum weighting (`D-03`), `100`-round early-stopping warmup (`D-07`), and `1,900`-point `[0.05, 0.9999]` inner-OOF weighted scene-macro F1 threshold selection (`D-09`). M4 training Parquets use single held-out inner-fold M2 OOF predictions, while outer-test/OOD inference uses the 4-model inner-fold M2 ensemble mean (explicitly tracked in provenance).
+- **Phases B–C Ablation Audit (`D-10`–`D-17`, Zero Candidates Adopted):** After fixing a zero-fire inclusion discrepancy in an exploratory B/C sweep helper (`D-17`), recomputing all Phase B (`B1` threshold rerun, `B2` checkpoint criterion `+0.0032`, `B3` `bce_plus_dice` hash `8abde764c98def20` `+0.0027`, `B4` epoch check, `B5` `2×` tiny oversampling `+0.0103`) and Phase C inner-only ablations (`C1` sampling freq max `+0.0056`, `C2a`/`C2b` sample/val weighting max `+0.0113` failing AP guardrails, `C3` `reg_lambda` failing guardrails, `C4` calibration `cal_none` won all 4 learners) showed **no candidate passed the pre-registered `>= +0.020` inner `oof_ht_scene_macro_f1` bar and AP guardrails**. Therefore, **`D-09` was retained unchanged**.
+- **Exploratory & Pilot Boundaries:** Earlier pre-fix Stage B outer outputs in `outputs/tables/experiments/` carry `EXPLORATORY_STAGE_B_NOTICE.md` under the retired sweep metric and are excluded from model selection. `C5` (`C5_M2_FEATURE_MISMATCH`) remains bounded strictly as a **Fold 0 / inner-fold 0 pilot** (`69,828` held-out pixels, `4,307` `fire_pos`; `dl_logit` +`5.851` mean shift between 4-model ensemble and single-model OOF on `fire_pos`, downstream M4 `mae_p <= 9.84 × 10⁻⁵`). Optional `B_DAFDM` was omitted (`not_implemented_optional_baseline`).
 
-All learned primary models use the same five outer folds. Stage-1 predictions used as M4 training features are out-of-fold within outer-train. External datasets are evaluation-only. The documented M2 stack has a feature-generation distinction: a training row uses a single held-out inner-fold M2 prediction, while outer-test/OOD features use the four-model mean. This is disclosed in the provenance and remains an important follow-up for a revised fusion experiment.
+---
 
-## 4. Procedure completed
+## 4. Primary Five-Fold Results (`Fusioka S2`, Development CV Estimates)
 
-| Phase | Work completed | Main evidence / outcome |
-|---|---|---|
-| 0 — Readiness and protocol | Environment and protocol checks; decision records and experiment contracts | Preflight record and locked project decisions |
-| 1 — Data and splits | Dataset inventory, radiometric checks, registry initialization, 24-cluster/five-fold construction, leakage audit, rule baselines | Dataset manifest, split manifest/audit, B_RULES tables |
-| 2 — Spatial DL | Trained M2 across five outer folds; generated inner-fold OOF features and four-model outer-test handoffs | `m2_fold_metrics.csv`, `m2_summary.csv`, M2 OOF provenance |
-| 3 — ML and hybrid CV | Built fold-isolated 13-feature M1 and 18-feature M4 stores; trained both GBDT libraries; compared against rules and M2 | Primary comparison, per-fold metrics, paired deltas, provenance |
-| 4 — External evaluation | Zero-shot Seamlines and CalFire evaluation; separated rule-mask and analyst-review evidence | Seamlines false-alarm tables and CalFire rule/analyst tables |
-| 5 — Empirical triage | Marginal and class-Mondrian modes at α = 0.05 and 0.10; empty sets routed to Review | 10 runs, 120 conformal audit rows; `empty_fraction = 0` by routing rule |
-| 6 — Explanation and closeout | M1/M4 grouped TreeSHAP, additivity checks, LOGO group ablations, collinearity disclosure, registry/storage cleanup | 70 M5b records; maximum additivity residual `1.5017e-5`; storage gate recorded as passed |
+All learned models and classical rules were scored identically across `741,372,707` valid pixels (`19,274` GT fire pixels; `D-04`/`D-07`/`D-09` metric contract `v1.0`). Because prior pre-`D-09` outer-fold outputs were inspected before `D-09`, treat these scores as **development CV estimates**.
 
-The repository closeout record reports that the full verification suite passed during Phase 6. It was not rerun solely to prepare this handoff. The phase evidence and provenance remain in the original `outputs/` and registry locations.
+| Model | Hash | Precision | Recall | Fold-Mean Micro F1 ± SD | Fold-Mean IoU | Scene-Macro F1 ± SD | Fold-Mean AP ± SD | Pooled F1 | Pooled IoU | Tiny (`1–2 px`) IoU | Zero-Fire FP Rate |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Rule: Kato | `d213602c` | 0.9699 | 0.2351 | 0.3735 ± 0.1008 | 0.2332 | 0.2788 ± 0.0369 | — | 0.3908 | 0.2428 | 0.0135 | `5.39e-7` |
+| Rule: Liu | `d213602c` | 0.5543 | 0.7997 | 0.6459 ± 0.1011 | 0.4835 | 0.5984 ± 0.1014 | — | 0.6482 | 0.4795 | 0.1314 | `2.88e-5` |
+| Rule: Murphy | `d213602c` | 0.6520 | 0.8276 | 0.7220 ± 0.1067 | 0.5733 | 0.6309 ± 0.0809 | — | 0.7371 | 0.5837 | 0.1757 | `3.82e-6` |
+| Rule: Voting | `d213602c` | 0.6661 | 0.7927 | 0.7171 ± 0.1140 | 0.5685 | 0.6247 ± 0.0963 | — | 0.7317 | 0.5769 | 0.1788 | `2.90e-6` |
+| Rule: Intersect | `d213602c` | **0.9794** | 0.2195 | 0.3541 ± 0.0980 | 0.2184 | 0.2628 ± 0.0374 | — | 0.3711 | 0.2278 | 0.0134 | `1.33e-7` |
+| **M1 LightGBM** | `359f46fe` | 0.6245 | **0.8732** | 0.6898 ± 0.1468 | 0.5429 | 0.6361 ± 0.1038 | 0.8117 ± 0.1079 | 0.6737 | 0.5079 | 0.1726 | `6.53e-6` |
+| **M1 XGBoost** | `359f46fe` | 0.6011 | 0.8249 | 0.6555 ± 0.1533 | 0.5039 | 0.6197 ± 0.1024 | 0.8104 ± 0.0978 | 0.6276 | 0.4573 | 0.1355 | `5.92e-6` |
+| **M2 ResNet18-UNet** | `83468361` | 0.8436 | 0.7661 | **0.7868 ± 0.1250** | **0.6615** | **0.6691 ± 0.0302** | 0.8364 ± 0.1353 | **0.8144** | **0.6870** | 0.1556 | **`1.41e-7`** |
+| **M4 LightGBM** | `868103e4` | 0.6282 | 0.8535 | 0.6788 ± 0.1336 | 0.5261 | 0.6119 ± 0.1215 | 0.8149 ± 0.1462 | 0.6631 | 0.4960 | 0.1814 | `3.72e-6` |
+| **M4 XGBoost** | `868103e4` | 0.6260 | 0.8598 | 0.6986 ± 0.0738 | 0.5407 | 0.6249 ± 0.1114 | **0.8571 ± 0.0773** | 0.7037 | 0.5428 | **0.1827** | `2.00e-6` |
 
-## 5. Primary five-fold results
+- **Thresholds & Tree Counts (`D-09` vs `D-04`):** `M2` selected fold thresholds `[0.74, 0.95, 0.945, 0.905, 0.82]` (`0.872` mean). Under `D-09`, `M1` selected mean thresholds `0.9920` (`298.0` trees, LGBM) / `0.9885` (`239.4` trees, XGB); `M4` selected `0.9866` (`239.0` trees, LGBM) / `0.9922` (`230.8` trees, XGB).
+- **Size-Stratified Trade-off:** `M2` dominates large (`> 10 px`) and medium (`3–10 px`) fires (fold-mean IoU `0.7574` and `0.4511`; `pooled` `0.7885` and `0.4424`). By contrast, `M4` XGBoost (`0.1827` tiny IoU, `0.5534` pooled tiny recall) and `M4` LightGBM (`0.1814` tiny IoU, `0.5789` pooled tiny recall) improve over `M2` on average single/double-pixel (`1–2 px`) IoU (`0.1556`) and tiny recall (`0.2201` pooled) via native-`20 m` SWIR physics cues, while incurring higher background FP counts (`12,067` / `14,655` vs. `2,902`).
 
-Values below are the **mean of the five outer-fold metrics**, except columns explicitly marked pooled. F1 and IoU are thresholded segmentation metrics. PR-AUC measures ranking quality and does not by itself establish a good binary operating point.
+![Phase 3 primary CV comparison](figures/phase3_primary_cv_comparison.png)
+![Phase 3 size-stratified and fold-variability results](figures/phase3_size_stratified_and_fold_variability.png)
 
-| Model | Precision | Recall | Fold-mean F1 ± SD | Fold-mean IoU | Fold-mean PR-AUC | Pooled F1 | Pooled IoU |
+---
+
+## 5. Macro-Regional `>= 1,000 km` Sensitivity Analysis (South America Holdout)
+
+Executed **once** after freezing `D-09` (`outputs/tables/macro_regional_summary.csv`, `macro_regional_provenance.json`):
+- **Geographic separation:** `min_haversine_km = 5,873.47 km >= 1,000 km`.
+- **Partition membership:**
+  - **Training region (`20` clusters, `22` tiles, `10,287` valid patches, `636,459,927` valid px, `14,920` fire px):** `T12TUQ`, `T16SCD`, `T21WXU`, `T30PYB`, `T30SUG`, `T30UYC`, `T35ULR`, `T36LWL`, `T37MCM`, `T37TEN`, `T38SPA`, `T39TWN`, `T39UXT`, `T43TGH`, `T43VED`, `T47RPJ`, `T49WFM`, `T50TLK`, `T52LFL`, `T52VFQ`, `T52WES`, `T55HGV`. Train-region normalization (`B12, B11, B8A`): mean `[0.17212, 0.25074, 0.30647]`, std `[0.12756, 0.14956, 0.17407]`.
+  - **Holdout region (`4` South America clusters/tiles, `1,936` total / `1,691` valid patches, `104,912,780` valid px, `4,354` fire px):** `T19FDA` (`0` fire px, zero-fire), `T20JQR` (`401` fire px), `T21LVK` (`3,662` fire px), `T22MEA` (`291` fire px). All fitting, inner-4-fold M2 OOF, `20:1` sampling, tree tuning, and threshold search remained confined inside the 22-tile training region.
+
+| Model | Hash | Trees / `tau*` | Precision | Recall | Micro F1 | Micro IoU | Scene-Macro F1 | AP | Tiny (`1–2 px`) IoU | `T19FDA` Zero-Fire FP |
+|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Rule: Kato | `d213602c` | — | **0.9862** | 0.3121 | 0.4742 | 0.3108 | 0.4158 | — | 0.0545 | `0` (`0.0`) |
+| Rule: Liu | `d213602c` | — | 0.6597 | 0.8020 | 0.7240 | 0.5673 | 0.6647 | — | 0.1577 | `26` (`8.88e-7`) |
+| Rule: Murphy | `d213602c` | — | 0.7249 | 0.8695 | 0.7906 | 0.6538 | 0.7187 | — | 0.1770 | `10` (`3.42e-7`) |
+| Rule: Voting | `d213602c` | — | 0.7153 | 0.8165 | 0.7625 | 0.6162 | 0.7055 | — | 0.1749 | `10` (`3.42e-7`) |
+| Rule: Intersect | `d213602c` | — | 0.9848 | 0.2832 | 0.4399 | 0.2820 | 0.3909 | — | 0.0545 | `0` (`0.0`) |
+| **M2 ResNet18-UNet** | `83468361` | `tau*=0.935` | 0.9038 | 0.8980 | **0.9009** | **0.8197** | **0.7982** | **0.9507** | 0.1965 | **`0` (`0.0`)** |
+| **M1 LightGBM** | `359f46fe` | `167` / `0.9924` | 0.8534 | 0.7797 | 0.8149 | 0.6877 | 0.7540 | 0.8748 | 0.2825 | `1` (`3.42e-8`) |
+| **M1 XGBoost** | `359f46fe` | `287` / `0.9984` | 0.8677 | 0.7986 | 0.8317 | 0.7119 | 0.7659 | 0.9057 | 0.2626 | **`0` (`0.0`)** |
+| **M4 LightGBM** | `868103e4` | `150` / `0.9889` | 0.8186 | 0.8870 | 0.8514 | 0.7413 | 0.7564 | 0.8526 | **0.2842** | **`0` (`0.0`)** |
+| **M4 XGBoost** | `868103e4` | `296` / `0.9964` | 0.7794 | **0.9022** | 0.8363 | 0.7186 | 0.7376 | 0.8986 | 0.2294 (`rec=0.7429`) | `5` (`1.71e-7`) |
+
+**Holdout limitations:** This test covers only `4` South America MGRS tiles (`3` fire-bearing, `1` zero-fire), with `T19FDA` and `T20JQR` sharing swath `20200827T141049`, and `T21LVK` dominating positive fire count (`3,662 / 4,354` px). It validates cross-continental robustness qualitatively as a sensitivity check and was not used to adjust any model or threshold.
+
+![Phase D macro-regional sensitivity comparison](figures/phase_d_macro_regional_comparison.png)
+
+---
+
+## 6. Zero-Shot External Evaluation (`Seamlines` & `CalFire`)
+
+All 25 frozen Phase 3 fold checkpoints and exact `D-09` thresholds (`max |Δtau| = 0.0`) were verified cleanly against `outputs/tables/phase4_provenance.json` without refitting or recalibration.
+
+### 6.1 Fusioka Seamlines OOD Commission (`1,278` Patches, `83,623,905` Valid Pixels)
+
+| Model | Mean FP Pixels / Fold | Mean FP Rate (`± SD`) | FP per `1M` Valid px | Mean FP Patches (`/ 1,278`) | Mean Sat FP px |
+|---|---:|---:|---:|---:|---:|
+| Rule: Intersection (`d213602c`) | 8.0 | `9.57 × 10⁻⁸` | 0.10 | 7.0 | 0.0 |
+| Rule: Kato (`d213602c`) | 12.0 | `1.43 × 10⁻⁷` | 0.14 | 9.0 | 0.0 |
+| **M2 ResNet18-UNet (`83468361`)** | **88.6 ± 30.5** | **`1.06 × 10⁻⁶ ± 3.65 × 10⁻⁷`** | **1.06** | **15.8** | **0.0** |
+| **M4 XGBoost (`868103e4`)** | 1,071.6 ± 929.7 | `1.28 × 10⁻⁵ ± 1.11 × 10⁻⁵` | 12.81 | 210.4 | 0.4 |
+| **M4 LightGBM (`868103e4`)** | 1,401.2 ± 1,026.7 | `1.68 × 10⁻⁵ ± 1.23 × 10⁻⁵` | 16.76 | 236.8 | 1.0 |
+| **M1 XGBoost (`359f46fe`)** | 2,282.2 ± 2,312.2 | `2.73 × 10⁻⁵ ± 2.76 × 10⁻⁵` | 27.29 | 475.8 | 0.4 |
+| **M1 LightGBM (`359f46fe`)** | 2,732.6 ± 2,274.8 | `3.27 × 10⁻⁵ ± 2.72 × 10⁻⁵` | 32.68 | 566.0 | 1.0 |
+| Rule: Voting / Murphy / Liu (`d213602c`) | 2,694 / 3,094 / 5,675 | `3.22e-5` / `3.70e-5` / `6.79e-5` | 32.2 / 37.0 / 67.9 | 667 / 677 / 1,278 | 0.0 |
+
+`M2` suppresses Seamlines sensor-edge false positives by ~`12×–16×` relative to `M4` and ~`26×–31×` relative to `M1`, while `M4` cuts commission by `~2×` relative to `M1`. Because Seamlines has zero positive labels, this evaluates OOD commission only.
+
+### 6.2 CalFire `S2-25Fires` (Rule-Mask vs. Analyst-Review Kept Separate)
+
+`CalFire` maps stretched `uint8` L2A pixels (`[0..0.60, 0..0.50, 0..0.45]`) and keeps two fundamentally different reference tracks completely separate:
+
+| Model | Rule-Mask F1 (`432` Test Chips) | Rule-Mask IoU | Rule-Mask AP | Sat Rule-Mask F1 | Analyst Chip Agreement (`233` Chips) | Analyst Chip F1 (`55+ / 178-`) | Analyst Component Agreement (`1,008` Comp.) |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Murphy rule | 0.652 | 0.828 | 0.7220 ± 0.1067 | 0.5733 | — | 0.7371 | 0.5837 |
-| M1 LightGBM | 0.339 | 0.969 | 0.4976 ± 0.0543 | 0.3326 | 0.8117 | 0.4854 | 0.3204 |
-| M1 XGBoost | 0.370 | 0.952 | 0.5179 ± 0.0924 | 0.3539 | 0.7954 | 0.4905 | 0.3249 |
-| **M2 ResNet18 U-Net** | **0.844** | **0.766** | **0.7868 ± 0.1250** | **0.6615** | 0.8364 | **0.8144** | **0.6870** |
-| M4 LightGBM | 0.420 | 0.978 | 0.5816 ± 0.0819 | 0.4139 | 0.8149 | 0.5706 | 0.3992 |
-| M4 XGBoost | 0.387 | 0.978 | 0.5423 ± 0.1360 | 0.3811 | **0.8628** | 0.5009 | 0.3341 |
+| **M2 ResNet18-UNet** | **0.6773 ± 0.0566** | **0.5141** | **0.7654** | **0.7353** | **0.8567 ± 0.0262** | **0.7615** | **0.8437 ± 0.0389** |
+| **M4 LightGBM** | 0.6274 ± 0.0914 | 0.4622 | 0.7174 | 0.7229 | 0.6601 ± 0.1890 | 0.6072 | 0.6759 ± 0.1708 |
+| **M4 XGBoost** | 0.5850 ± 0.1954 | 0.4331 | 0.7417 | 0.6502 | 0.6137 ± 0.1655 | 0.5698 | 0.5650 ± 0.2418 |
+| **M1 LightGBM** | 0.5073 ± 0.2210 | 0.3622 | 0.7185 | 0.5597 | 0.6455 ± 0.1702 | 0.5909 | 0.5815 ± 0.2596 |
+| **M1 XGBoost** | 0.4501 ± 0.2227 | 0.3128 | 0.6759 | 0.4496 | 0.6936 ± 0.1949 | 0.6349 | 0.5786 ± 0.2918 |
+| Distributed Rule Mask | *(1.0000 ref)* | *(1.0000 ref)* | — | — | 0.8970 | 0.8182 | 0.7388 |
 
-![Phase 3 primary cross-validation comparison](figures/phase3_primary_cv_comparison.png)
+Rule-mask F1 reflects pixel agreement against the distributed hotmap SWIR heuristic across `113,245,630` valid pixels (`71,451` heuristic fire px; `55,433` SWIR-saturated), not human pixel truth. Analyst agreement reflects only the reviewed `233`-chip subset (`chip recall = 0.967–1.000` across learned models vs. `0.369–0.591` unconfirmed positive chip rate).
 
-### Interpretation
-
-- **M2 is the current best segmenter on the primary folds.** It leads the learned models in F1, IoU, and precision/recall balance.
-- **M4 XGBoost has the highest PR-AUC**, but its selected point has very high recall and low precision. It is not currently the best binary fire-mask model.
-- **M4 LightGBM threshold search is at its upper limit:** the average selected threshold is 0.949, and the configured maximum is 0.95. A revised, versioned run should search higher using inner-training data only. This is a real tuning limitation, not proof that a higher threshold will solve all hybrid errors.
-- The current M2 size-stratified fold-mean IoU is 0.1556 for 1–2-pixel fires, 0.4511 for 3–10-pixel fires, and 0.7574 for fires larger than 10 pixels. Tiny fires remain difficult for all models.
-- Fold variation is material, especially for M2 and M4 XGBoost. Report the fold spread alongside any single pooled score.
-
-The full primary table and per-fold measurements are copied into [`tables/`](tables/README.md).
-
-![Phase 3 fire-size and fold-variability results](figures/phase3_size_stratified_and_fold_variability.png)
-
-## 6. External results
-
-### Seamlines
-
-On the 1,278 held-out Seamlines patches, the reported false-positive pixel rates were:
-
-| Model | Seamlines false-positive rate |
-|---|---:|
-| M2 ResNet18 U-Net | **1.06 × 10⁻⁶** |
-| M4 LightGBM | 5.26 × 10⁻⁵ |
-| M4 XGBoost | 6.30 × 10⁻⁵ |
-| M1 LightGBM | 1.25 × 10⁻⁴ |
-
-This supports M2 as the strongest model in this particular commission-control audit. It does not establish overall OOD segmentation accuracy because the Seamlines set is used here as a false-alarm audit.
-
-![Phase 4 Seamlines commission and CalFire transfer diagnostics](figures/phase4_seamlines_commission_and_calfire_transfer.png)
-
-### CalFire
-
-The 432-chip distributed rule-mask track and 233-chip analyst review are intentionally separated.
-
-| Model | Rule-mask F1 on 432 test chips | Analyst chip agreement | Analyst component agreement |
-|---|---:|---:|---:|
-| M2 ResNet18 U-Net | **0.6773** | **0.8567** | **0.8437** |
-| M4 LightGBM | 0.3789 | 0.4240 | 0.3011 |
-| M1 LightGBM | — | 0.4137 | 0.1811 |
-
-Rule-mask F1 means agreement with the distributed algorithmic mask. Analyst agreement describes chip/component overlap on the reviewed subset; it is not a pixel-level human-ground-truth score. These CalFire results favor M2 among the evaluated models, but they do not replace the primary Fusioka CV comparison.
-
+![Phase 4 Seamlines commission and CalFire transfer](figures/phase4_seamlines_commission_and_calfire_transfer.png)
 ![Phase 4 CalFire incident and saturation diagnostics](figures/phase4_calfire_incident_and_saturation_diagnostics.png)
 
-## 7. Phase 5 — empirical uncertainty triage
+---
 
-M5a completed marginal and class-Mondrian triage at α = 0.05 and 0.10. Empty raw boundary sets were routed to the `{fire, background}` review set, so the final `empty_fraction` is zero by construction. The raw-empty rate is retained in the audit outputs.
+## 7. Phase 5 — Refreshed Empirical Non-Empty Conformal Triage (`M5a`)
 
-**Important scope note:** the clean Phase 5 package uses the separate fixed-40-epoch `nested_v2` M4 rebuild, not the Phase 3 M4 checkpoints used for the primary comparison and Phase 6. Its metrics must not be presented as if all phases used a single identical M4 model package.
+Following `D-08` (`quantile_method = "higher"`, `cfg_m5 = 6ff30bfae6e2380c`), `M5a` was rebuilt cleanly across all five folds (`nested_v2` under frozen `D-09` `M2 = 834683611a2a081d` and `M4 = 868103e4df50e0e0`, verified by `conformal --audit-only --source clean_nested_v2` across `591.9M–607.2M` valid `outer_train` pixels per fold, zero leakage). Empty boundary predictions (`∅`) are deterministically routed to `{0, 1}` Review so **`empty_fraction == 0.0` across all 120 `conformal_audit` rows**.
 
-The results are empirical diagnostics under spatial dependence and distribution shift. They do **not** establish a finite-sample coverage guarantee or an OOD guarantee. The CalFire review fractions also indicate that triage may send many cases—including negatives—to review, so `empty_fraction = 0` alone is not evidence of operational efficiency.
+**Model-package distinction (`nested_v2` vs. Phase 3 `D-09`):** `M5a` uses the separate `nested_v2` fixed-40-epoch nested `M4` rebuild (`micro F1 = 0.7786` LGBM / `0.6858` XGB; `AP = 0.8599` / `0.8441`, `outputs/tables/m5_clean_v2/nested_v2_vs_baseline_comparison.csv`) rather than the Phase 3 early-stopped `D-09` `M4` checkpoints used in Phases 3, 4, and 6 (`0.6788` / `0.6986`). These packages must not be conflated.
 
-![Phase 5 conformal triage diagnostics](figures/phase5_m5a_triage_diagnostics.png)
+| Dataset / Track (`pixel_20m` or Analyst) | Model (`nested_v2`) | Mode (`α`) | Empirical Coverage | Empirical Fire Coverage | `{0}` Safe Fraction | `{0,1}` Review (`= Raw Empty`) | `{1}` Fire Fraction | Mean Set Size | Empty Fraction |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Fusioka CV (`pixel_20m`) | `M4 LightGBM` | `marginal (0.05 / 0.10)` | `0.999994` | `0.999953` | `0.5943 ± 0.5426` | `0.4057 ± 0.5426` | `1.48e-5` | `1.4057` | **`0.0`** |
+| Fusioka CV (`pixel_20m`) | `M4 LightGBM` | `mondrian (0.05 / 0.10)` | `0.999966 / 0.999978` | `0.999953` | `0.5943 ± 0.5426` | `0.4057 / 0.4057` | `5.57e-5 / 3.76e-5` | `1.4057` | **`0.0`** |
+| Fusioka CV (`pixel_20m`) | `M4 XGBoost` | `marginal (0.05 / 0.10)` | `0.9999997` | `0.999933` | `0.7861 / 0.7770` | `0.2139 / 0.2230` | `3.73e-6` | `1.2139 / 1.2230` | **`0.0`** |
+| Fusioka CV (`pixel_20m`) | `M4 XGBoost` | `mondrian (0.05 / 0.10)` | `0.999965 / 0.999978` | `0.999933` | `0.7861 / 0.7770` | `0.2138 / 0.2230` | `5.92e-5 / 4.62e-5` | `1.2138 / 1.2230` | **`0.0`** |
+| Fusioka CV (`patch_256` / `macro`) | Both (`M4`) | `all` | `0.99996–0.9999996` | `0.99950–0.99997` | `0.594–0.788` | `0.212–0.406` | `≤ 5.8e-5` | `1.212–1.406` | **`0.0`** |
+| Seamlines (`pixel_20m`) | `M4 LGBM / XGB` | `mondrian (0.05)` | *(no human GT)* | — | `0.5982 / 0.7923` | `0.4018 / 0.2077` | `3.49e-5 / 3.68e-5` | `1.4018 / 1.2077` | **`0.0`** |
+| CalFire Rule Mask (`pixel_20m`) | `M4 LGBM / XGB` | `mondrian (0.05)` | `0.9974 / 0.9969` | `0.9998 / 0.99996` | `0.5339 / 0.7046` | `0.4630 / 0.2917` | `0.0031 / 0.0037` | `1.4630 / 1.2917` | **`0.0`** |
 
-## 8. Phase 6 — grouped TreeSHAP and group ablations
+- **Operational triage takeaway & disclaimer:** Across `patch_256` Fusioka chips (`mondrian α = 0.05`), `77.1%` (`LGBM`) and `85.8%` (`XGB`) trigger review and `12.6%` / `13.7%` emit `{1}` confident fire (`raw_empty_rate = 1.000` on Folds 2/3 for `LGBM` and Fold 2 for `XGB`, where unscaled background `1 - p` exceeds small `q_hat_0`). On CalFire `233`-chip analyst review, **`{1 or Review}` catches `100%` of the 55 hand-positive chips (`recall = 1.0`)**, but `99.6%–99.9%` of hand-negative chips trigger `{0,1}` review escalation (`all_safe` negative specificity `0.0045` / `0.0011`; `{1}` chip agreement `0.5348–0.8266`, `{1}` F1 `0.2599–0.5544`). **No finite-sample coverage guarantee (spatial pixel correlation) or out-of-region distribution-shift guarantee is claimed** (`coverage_claim = empirical_only_spatial_dependence`).
 
-TreeSHAP was evaluated for M1 and M4 in raw log-odds, using both LightGBM and XGBoost. It covered at least 16,744 stratified samples per stage/library package. All 80 additivity checks passed; the maximum absolute residual was **1.5017 × 10⁻⁵**, below the `1 × 10⁻⁴` criterion. Cross-group collinearity was disclosed, so SHAP share should be read as model attribution under correlated inputs rather than isolated causal importance.
+![Phase 5 M5a triage diagnostics](figures/phase5_m5a_triage_diagnostics.png)
 
-Selected five-fold Leave-One-Group-Out (LOGO) mean changes, computed as **ablated minus base**:
+---
 
-| Model | Removed feature group | Δ PR-AUC | Δ micro F1 | Reading |
-|---|---|---:|---:|---|
-| M4 XGBoost | `dl_spatial` | −0.0674 | −0.0243 | Removing DL features reduced average precision ranking quality |
-| M4 XGBoost | `swir_physics` | −0.0201 | −0.0438 | Removing SWIR reduced both ranking quality and F1 |
-| M4 XGBoost | `local_contrast_texture` | +0.0118 | +0.0072 | Removing texture slightly improved the five-fold means |
-| M4 LightGBM | `dl_spatial` | −0.0032 | −0.0840 | DL removal reduced F1, while average PR-AUC change was small |
-| M4 LightGBM | `swir_physics` | +0.0055 | −0.0995 | F1 declined, while average PR-AUC changed slightly upward |
-| M4 LightGBM | `local_contrast_texture` | −0.0150 | −0.0485 | Removing texture reduced both average metrics |
-| M1 LightGBM | `swir_physics` | −0.0494 | −0.0456 | SWIR physics was important to this pure-ML model |
+## 8. Phase 6 — Refreshed `M5b` Disentangled `TreeSHAP` & LOGO Ablation
 
-The effect of texture is learner-dependent, so the project does not support removing it universally. The ablation does support retaining DL and SWIR information in the hybrid comparisons, while motivating a focused reduced-feature retrain.
+Refreshed directly on the frozen **`D-09` Phase 3 `M1` (`359f46fe4ef5c9cd`) and `M4` (`868103e4df50e0e0`) checkpoints** (`outputs/tables/phase6_m5b_provenance.json`, `completed_at = 2026-12-13T08:25:19Z`; note its embedded informational `m5a_clean_rebuild_package` metadata block reflects the earlier `nested_v2` snapshot on disk prior to `M5a` finalization, without touching `M5b` models or data):
+- **Additivity audit (`tree_path_dependent`, raw log-odds):** Evaluated on `16,853` (`M1 LGBM`), `17,131` (`M1 XGB`), `16,725` (`M4 LGBM`), and `16,616` (`M4 XGB`) stratified held-out pixels. All `80/80` checks passed `atol = 1e-4` with global max absolute residual **`9.800 × 10⁻⁶`**.
+- **Pure-physics `M1` vs. hybrid `M4` attribution shares (`all_stratified_samples`):**
+  - **M1 LightGBM / XGBoost (`dl_spatial = N/A`):** `swir_physics` carries **`71.41% ± 4.64%`** / **`69.76% ± 4.42%`**, and `local_contrast_texture` carries **`28.59%`** / **`30.24%`**.
+  - **M4 LightGBM / XGBoost:** `dl_spatial` carries **`50.59%`** / **`47.85%`** (`p_dl_9x9_max` leads at `41.43%` / `36.20%` overall), while `swir_physics` (`28.23%` / `29.46%`) and `local_contrast_texture` (`21.18%` / `22.69%`) retain `49.4%–52.2%` combined attribution (`swir_nir_diff_12_8a` `11.20%` / `11.05%`, `ratio_12_8a_local_contrast_15x15` `7.71%` / `7.27%`).
+- **Collinearity disclosure:** Cross-group `VIF` reaches `7.51` on `fusioka_cv_test` (`R² = 0.867` predicting `dl_logit` from the 13 SWIR/texture features) and `8.70` on sampled `outer_train` (`p_dl_3x3_mean`), meaning `TreeSHAP` splits marginal credit across correlated spatial-DL and SWIR/contrast predictors.
 
-![Phase 6 grouped TreeSHAP comparison](figures/phase6_m5b_treeshap_m1_vs_m4.png)
+### Five-Fold Retrained Leave-One-Group-Out (LOGO) Impacts (`ablated - base`)
 
+| Base Model (`D-09`) | Removed Group | Base AP | Ablated AP | `ΔAP` Mean (`± SD`) | `ΔMicro F1` Mean | `ΔTiny (1–2 px) IoU` | Interpretation |
+|---|---|---:|---:|---:|---:|---:|---|
+| `M1 LightGBM` | `swir_physics` | `0.8117` | `0.7623` | **`−0.0494 ± 0.1307`** | `−0.0618` | `−0.0569` | Pure-physics ranking and tiny cores depend heavily on `swir_physics` |
+| `M1 LightGBM` | `local_contrast_texture` | `0.8117` | `0.8217` | `+0.0101 ± 0.0709` | `+0.0288` | `−0.0040` | Texture adds tiny-core detail but slightly hurts `M1` mean F1/AP |
+| `M1 XGBoost` | `swir_physics` | `0.8104` | `0.7784` | **`−0.0320 ± 0.0205`** | `−0.0369` | `−0.0168` | Consistent unique drop across folds when removing `swir_physics` |
+| `M1 XGBoost` | `local_contrast_texture` | `0.8104` | `0.8167` | `+0.0063 ± 0.0367` | `+0.0489` | `+0.0307` | Removing texture improves `M1 XGBoost` thresholds & tiny IoU |
+| `M4 LightGBM` | `dl_spatial` | `0.8149` | `0.8117` | `−0.0032 ± 0.0711` | `+0.0110` | `−0.0088` | Under `D-09`, `M4 LGBM` tiny IoU drops without DL, while mean F1 is near `M1` |
+| `M4 LightGBM` | `swir_physics` | `0.8149` | `0.8205` | `+0.0055 ± 0.0578` | `+0.0059` | `+0.0053` | Correlated `dl_spatial` + texture largely compensate for SWIR in `M4 LGBM` |
+| `M4 LightGBM` | `local_contrast_texture` | `0.8149` | `0.7999` | **`−0.0150 ± 0.0276`** | `−0.0146` | **`−0.0211`** | Removing texture consistently lowers `M4 LightGBM` AP, F1, and tiny IoU |
+| `M4 XGBoost` | `dl_spatial` | `0.8571` | `0.7954` | **`−0.0617 ± 0.0417`** | **`−0.0513`** | **`−0.0388`** | Largest unique group contribution: `dl_spatial` drives `M4 XGBoost` AP/F1/tiny IoU |
+| `M4 XGBoost` | `swir_physics` | `0.8571` | `0.8427` | **`−0.0144 ± 0.0427`** | `−0.0368` | `+0.0090` | `swir_physics` retains positive unique AP & F1 signal even with `dl_spatial` |
+| `M4 XGBoost` | `local_contrast_texture` | `0.8571` | `0.8746` | `+0.0175 ± 0.0610` | `−0.0102` | `+0.0080` | Texture hurts `M4 XGBoost` AP mean slightly, unlike `M4 LightGBM` |
+
+![Phase 6 TreeSHAP M1 and M4 comparison](figures/phase6_m5b_treeshap_m1_vs_m4.png)
 ![Phase 6 LOGO ablation and collinearity diagnostics](figures/phase6_m5b_logo_ablation_and_collinearity.png)
 
-## 9. Comparison with published work
+---
 
-| Work | Reported result | How it relates to this project |
-|---|---|---|
-| Fusioka et al., IEEE GRSL 2024 | Fine-tuned U-Net: F1 **88.4 ± 3%**, mIoU **79.3 ± 5%**, precision 91.6%, recall 85.6% | Same Sentinel-2 active-fire dataset family and core B12/B11/B8A bands. Their U-Net was pretrained on 22,097 Landsat-8 patches and fine-tuned on Sentinel-2. Their five-fold protocol is patch-based and does not establish the same 24-cluster geographic holdout used here. This is a useful reference, not a strict apples-to-apples score comparison. [Paper](https://doi.org/10.1109/LGRS.2024.3443775) |
-| Gao et al., IEEE JSTARS 2025 (DAFDM) | F1 **93.21%**, IoU **87.28%** on Landsat-8 | Different sensor/dataset and protocol. It is not a direct target score for this Sentinel-2 result. The local B_DAFDM config is an adaptation pending a matched source architecture/protocol, not a reproduced result. [Paper](https://doi.org/10.1109/JSTARS.2025.3545114) |
+## 9. Comparison With Published Reference Context & Limitations
 
-Our M2 fold-mean F1 is 78.7% and pooled F1 is 81.4%, below the Fusioka paper’s reported 88.4%. The difference plausibly reflects both **evaluation difficulty** (cluster-disjoint geographic testing) and **training setup** (our ImageNet-initialized M2 versus their Landsat-fire-pretrained and Sentinel-fine-tuned U-Net). The current runs do not isolate the contribution of each factor, so the report does not assign a precise number of F1 points to either one.
+- **Fusioka et al. (*IEEE GRSL* 2024):** Reported `88.4 ± 3%` F1 and `79.3 ± 5%` mIoU with Landsat-pretrained/Sentinel-fine-tuned U-Net using patch-level random CV (without 24-cluster geographic isolation). Our ImageNet-initialized 3-band `M2` (`78.68%` development fold-mean F1, `81.44%` pooled F1) operates under strict `24`-cluster spatial holdout and ImageNet initialization; those two differences are not decomposed numerically.
+- **Gao et al. (*IEEE J-STARS* 2025, DAFDM):** Reported `93.21%` F1 / `87.28%` IoU on Landsat-8 data. Different sensor, labels, and split protocol; optional local `B_DAFDM` is excluded/unimplemented (`not_implemented_optional_baseline`) and not claimed as a reproduced score.
 
-## 10. Limitations and follow-up priorities
+### Key Scientific & Protocol Limitations
 
-These do not invalidate the completed results, but they limit the strength and scope of claims:
+1. **Development CV disclosure:** Five-fold Fusioka CV metrics under `D-09` are development estimates because prior outer-fold scores were inspected prior to grid expansion (`[0.05, 0.9999]`), even though `D-09` was subsequently retained without re-selection under `D-17`.
+2. **Macro-regional single-holdout scope:** Covers only `4` South America tiles with shared-swath coupling (`T19FDA`/`T20JQR`). It provides directional reassurance, not a multi-continent statistical guarantee.
+3. **OOF vs. 4-model ensemble shift (`C5` pilot):** `M4` trains on single-model inner-fold M2 OOF features but infers on 4-model ensemble means; Fold-0/inner-0 pilot quantified `+5.851` `dl_logit` shift on positives (`<= 9.84 × 10⁻⁵` downstream probability shift).
+4. **Conformal package difference & review volume:** `M5a` evaluates `nested_v2` `M4` (not `phase3_gbdt` checkpoints) and triggers high `{0,1}` review volume under Folds `2–3` and CalFire distribution shift (`empty_fraction = 0.0` by construction; no finite-sample or OOD coverage guarantee).
+5. **Learner-dependent texture effects:** Removing `local_contrast_texture` helps `M4 XGBoost` AP (`+0.0175`) and `M1` micro F1 while hurting `M4 LightGBM` (`−0.0150` AP, `−0.0211` tiny IoU), so feature pruning is non-universal.
 
-1. **Macro-regional holdout not executed.** The assigned South America sensitivity split exists, but a separate 22-vs-4 regional retraining was not completed.
-2. **M4 threshold ceiling.** The primary M4 threshold grid stops at 0.95 and LightGBM selects 0.949 on average. A versioned inner-fold-only search above 0.95 is needed before finalizing its best operating point.
-3. **OOF/inference feature mismatch.** M4 meta-training rows use single held-out M2 predictions; outer-test/OOD rows use a four-model mean. A revised hybrid should make these feature distributions more comparable without allowing leakage.
-4. **Phase 5 model-package difference.** M5a uses `nested_v2`; Phase 3 and Phase 6 use the matched primary package. Compare those analyses only with this provenance visible.
-5. **DAFDM not reproduced.** Do not quote the Landsat-8 DAFDM paper result as a result from this project or call the local adaptation a faithful reproduction.
-6. **No guarantee of a higher score from retraining.** The current F1 is the honest cluster-disjoint result. A fair next experiment is to retain the same spatial folds and test fire-specific Landsat initialization, a complete inner-fold threshold search, the configured BCE+Dice M2 ablation, and a calibrated/residual M4 fusion.
+---
 
-Recommended next model-selection sequence:
+## 10. Verification & Artifact Locations
 
-1. Keep the existing M2 ImageNet initialization as the fixed reference.
-2. Train the same M2 architecture with fire-specific Landsat initialization on the same leakage-free folds, using only fold-training data for fitting and inner-fold validation for decisions.
-3. Expand M4 threshold tuning above 0.95 within outer-train; do not use outer-test or external data to select a threshold.
-4. Rebuild M4 with better-matched cross-fitted M2 features and compare full 18-feature against a reduced texture ablation.
-5. Compare all candidates on the same folds and report F1, IoU, PR-AUC, precision, recall, size-stratified IoU, and external tracks with their distinct evaluation units.
-
-## 11. Figures and evidence
-
-The copied figures are in [`figures/`](figures/README.md). Curated CSVs are in [`tables/`](tables/README.md). The original provenance and detailed outputs remain under `outputs/tables/`, `outputs/figures/`, `outputs/predictions/`, and `outputs/checkpoints/`.
-
-This report summarizes saved evidence. It does not overwrite source outputs, and it does not claim a newly rerun experiment or a new verification suite.
+- Curated tables and provenance live in [`tables/`](tables/README.md) (`44` synced CSV/JSON files) and plots in [`figures/`](figures/README.md) (`8` synced PNG figures).
+- Raw source files (`outputs/tables/`, `outputs/figures/`, `outputs/checkpoints/`, `outputs/predictions/`, `data/features/`, `data/active_fire_registry.db`) pass all dataset-count, zero-leakage, NaN/Inf, `M5a`/`M5b` audit gates, storage budgets (`outputs/ < 200 MB`, `outputs/logs/ < 5 MB`, `data/features/ < 2 GB`), registry checks (`0` stale `running` rows), and the full `pytest` + `git diff --check` suite closed out at Phase D.

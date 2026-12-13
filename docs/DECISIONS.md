@@ -176,7 +176,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-10 (Proposed) — Phase B1 Threshold Sensitivity & B2 M2 Checkpoint Objective
 - **ID and title:** D-10 — Phase B1 M2 Threshold Sensitivity Audit & B2 M2 Checkpoint Selection Objective
-- **Status:** proposed
+- **Status:** completed (screening rejected; `D-09` retained — see `D-17`)
 - **B1 Hypothesis & single change:** Verify saved M2 (`834683611a2a081d`) inner-cluster OOF provenance and investigate Fold 1 hitting the `0.95` grid ceiling without retraining. Determine whether saved D-03 sampled OOF Parquets (`m2_oof_dl_spatial_fold*.parquet`) resolve full-population threshold behavior above `0.95`, and add full-curve inner sweep persistence (`[0.05, 0.95]` and diagnostic `[0.05, 0.9999]`) to future M2 runs.
 - **B2 Hypothesis & single change:** Baseline `train_single_inner_model` selects `best_epoch` by validation `micro_f1@0.50` (causing 4/20 inner folds to peak early at epoch 12 even though `tau*` sits at `0.74–0.95`). Replacing `val_f1_05` with a threshold-independent objective (`val_ap` via bounded-RAM `float16`-logit AP) or a scene-macro-aligned objective (`val_scene_macro_f1_best` on `inner_val` over `[0.05, 0.95]`) is hypothesized to improve inner-cluster `oof_scene_macro_f1`.
 - **Fixed factors:** `ResNet18-UNet`, 3 bands `(B12, B11, B8A)`, ImageNet init, `FocalTverskyLoss`, `AdamW(lr=3e-4, wd=1e-4)`, CosineAnnealingLR (`40` epochs), `bs=8`, `D4` augmentations, `balanced_1pos_to_3bg_clutter`, `seed=42`, identical batch draws within one deterministic run per fold, `fusioka_24c_5f_seed42_v1`.
@@ -188,7 +188,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-11 (Proposed) — Phase B3 M2 Loss Ablation (`focal_tversky` vs `bce_plus_dice`)
 - **ID and title:** D-11 — Phase B3 M2 Loss Ablation (`bce_plus_dice` vs `focal_tversky`)
-- **Status:** proposed
+- **Status:** completed (screening rejected; `D-09` retained — see `D-17`)
 - **Hypothesis & single change:** Compare configured `bce_plus_dice` (`0.5 * BCE + 0.5 * Dice`) against baseline `focal_tversky` (`tversky_alpha=0.3, beta=0.7, gamma=0.75`). Test whether balanced BCE+Dice improves probability calibration, tiny-fire IoU, or scene-macro F1 under identical folds and training settings.
 - **Fixed factors:** Identical architecture, folds, seed `42`, optimizer, schedule, `40` epochs, `bs=8`, `D4` augmentations, patch sampler, `D-04` threshold tuning, checkpoint rule (matching B2 baseline `val_f1_05` for isolated single-factor comparison, while also recording `val_ap` and `val_scene_macro_f1` epoch curves).
 - **Inner selection rule & budget:** Evaluate full-population `outer_train` OOF `scene_macro_f1`, `micro_f1`, `AP`, `tiny/small/large` IoU, and `zero_fire_tile_fp_rate`. Estimated GPU time ~2 h, extra `outputs/` `~22 MB`.
@@ -198,7 +198,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-12 (Proposed) — Phase B4/B5 M2 Training Settings & Size-Aware Sampling
 - **ID and title:** D-12 — Phase B4 Training Schedule / HParams & B5 Size-Aware Patch Sampling
-- **Status:** proposed
+- **Status:** completed (B4 curve-saturated; B5 screening rejected; `D-09` retained — see `D-17`)
 - **Hypothesis & single change:**
   - **B4 (conditioned on B2/B3 epoch curves):** Only if the full 40-epoch curves demonstrate systematic underfitting, LR instability, or late-epoch overfitting, pre-register and test a small candidate set for ONE training factor (e.g., `lr` or `weight_decay`).
   - **B5 (conditioned on component-size audit):** Because `77/387` (`19.9%`) fire patches contain only `1–2 px` tiny components (`136` fire px = `0.71%` of `19,274` fire px) and batch Tversky/Dice loss weights pixels linearly, test `2x` training-only oversampling of tiny-containing fire patches (`neg_ratio=3` preserved, validation/test strictly natural).
@@ -210,7 +210,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-13 (Proposed) — Phase C1 LightGBM Row Bagging Activation (`subsample_freq`)
 - **ID and title:** D-13 — Phase C1 LightGBM Row Bagging (`subsample_freq` with `subsample: 0.8`)
-- **Status:** proposed
+- **Status:** completed under corrected inner recomputation (`eval_outer_test=False`; screening rejected; `D-09` retained; pre-fix Stage B preserved exploratory-only — see `D-17`)
 - **Hypothesis & single change:** Both `configs/m1_tabular.yaml` and `configs/m4_hybrid.yaml` set LightGBM `subsample: 0.8` (`bagging_fraction: 0.8`), but saved `.txt` boosters confirm `bagging_freq: 0` (row bagging disabled in LightGBM 4.7.0). Enabling nonzero `subsample_freq` in `{1, 5}` (vs `0` baseline) may reduce variance across spatially clustered training pixels.
 - **Fixed factors:** `subsample: 0.8`, all other LightGBM parameters, XGBoost completely unchanged, D-03 sampled Parquet tables (`359f46fe4ef5c9cd` / `868103e4df50e0e0` feature stores), D-07 warmup/refit & HT objective, D-09 1,900-pt grid.
 - **Candidates:** `subsample_freq in {0 (baseline), 1, 5}` evaluated across M1 and M4 LightGBM.
@@ -221,7 +221,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-14 (Proposed) — Phase C2 Population-Aware GBDT Fitting & Weighted Tree Selection
 - **ID and title:** D-14 — Phase C2 Inverse-Inclusion Training Weights & Weighted Inner-Validation Tree Selection
-- **Status:** proposed
+- **Status:** completed under corrected inner recomputation (`eval_outer_test=False`; C2a & C2b screening rejected; `D-09` retained; pre-fix Stage B preserved exploratory-only — see `D-17`)
 - **Hypothesis & single change:**
   - **C2a (Population-weighted training fit):** Unweighted `20:1` fits treat `hard_swir_clutter` (`w_hard ~ 803–1129`) and `ordinary_background` (`w_ord ~ 2672–3099`) equally against positives (`w_pos = 1.0`). Test `sample_weight` using actual per-stratum D-03 inverse inclusion weights (normalized/scaled cleanly if needed to preserve Hessian splitting stability with `min_child_weight`, keeping exact stratum ratios `1 : w_hard : w_ord`).
   - **C2b (Weighted validation tree selection):** Keeping unweighted training fixed, test `eval_sample_weight` with actual HT stratum weights on `inner_val` monitoring `average_precision`/`aucpr` vs `binary_logloss`/`logloss` for `N_trees` selection.
@@ -233,7 +233,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-15 (Proposed) — Phase C3 Bounded Tuning, C4 Calibration & C5 Feature-Mismatch Audit
 - **ID and title:** D-15 — Phase C3 Bounded GBDT Tuning, C4 Inner Calibration/Error Audit & C5 M2 OOF-vs-Ensemble Mismatch
-- **Status:** proposed
+- **Status:** completed under corrected evidence gates (`C4` corrected inner recomputation completed, screening rejected; `C5` bounded strictly to Fold 0 / inner-fold 0 pilot; `C3` executed per `D-16` — see `D-17`)
 - **Hypothesis & single change:**
   - **C3:** Using inner-cluster curves from C1/C2, test one parameter family at a time with a small predeclared candidate set (e.g., regularization/complexity `min_child_samples`/`min_child_weight` or `num_leaves`/`max_depth` or `reg_lambda`).
   - **C4:** Inspect inner-OOF reliability, PR, and stratified errors (`hard_swir_clutter`, `ordinary_background`, `sat_swir`, component size). Test inner-cluster post-hoc calibration (Platt/isotonic fitted on inner OOF only) as a separate candidate on HT `logloss`/`Brier`/`scene_macro_f1`.
@@ -244,7 +244,7 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 
 ### D-16 (Proposed) — Phase C3 Bounded L2 Leaf Regularization Sweep (`reg_lambda`)
 - **ID and title:** D-16 — Phase C3 Bounded L2 Regularization (`reg_lambda in {1.0, 10.0, 50.0}`) Across M1 and M4
-- **Status:** proposed
+- **Status:** completed under corrected inner recomputation (`eval_outer_test=False`; screening rejected; `D-09` retained; pre-fix Stage B preserved exploratory-only — see `D-17`)
 - **Hypothesis & single change:** Inner-fold curves from C1, C2b, and C4 show that unbagged GBDTs overfit clustered training backgrounds (C1 bagging gain), stop early well below `n_estimators = 1000` (`231–298` trees under `val_unw_ap`, `354–491` under `val_ht_logloss`), and produce sharp tail predictions on `hard_swir_clutter`. Increasing leaf L2 regularization (`reg_lambda` in `{1.0 (baseline), 10.0, 50.0}` mapped identically to LightGBM `reg_lambda` and XGBoost `reg_lambda`) may damp extreme leaf weights and improve inner HT `scene_macro_f1` / `AP` / `logloss`.
 - **Fixed factors:** Config baselines (`configs/m1_tabular.yaml`, `configs/m4_hybrid.yaml`) including `subsample_freq: 0`, `num_leaves: 63`, `max_depth: 6`, `min_child_samples: 30`, `min_child_weight: 5.0`, `learning_rate: 0.03`, `n_estimators: 1000`, `D-03` sampling, `D-07` warmup/refit & HT objective, and `D-09` 1,900-pt grid.
 - **Candidates:** `reg_lambda_1_baseline` (`reg_lambda=1.0`), `reg_lambda_10` (`reg_lambda=10.0`), `reg_lambda_50` (`reg_lambda=50.0`) across M1 & M4 (`lightgbm`, `xgboost`).
@@ -252,6 +252,43 @@ These entries pre-register candidate experiments under [FINAL_RESULTS_IMPROVEMEN
 - **Owner and date:** Student project lead · proposed 2026-12-12
 - **Affected documents/configs:** `src/eval/phase_c_experiments.py` (`configs/*.yaml` unchanged until Phase D).
 - **Affected runs and required reruns:** Isolated `phase_c3_reg_lambda*` tables/logs only.
+
+### D-17 — `sweep_weighted_threshold_grid` Metric-Contract Fix & Phase B/C Inner-Only Adoption Outcome (`D-09` Retained)
+- **ID and title:** D-17 — Weighted Threshold Sweep Metric-Contract Remediation & Phase B/C Corrected Inner Audit (`D-09` Retained)
+- **Status:** accepted (metric-contract bugfix & audit closeout; no change to locked `D-09` model protocol)
+- **Decision & fix:** Fixed `src/eval/phase_bc_experiments.py::sweep_weighted_threshold_grid`, which previously set zero-fire tile F1 to `1.0` or `0.0` and averaged it into `weighted_scene_macro_f1`. Updated it to compute HT-weighted F1 over fire-bearing tiles (`y_arr > 0`) only, exclude zero-fire tiles from `weighted_scene_macro_f1`, continue reporting zero-fire false alarms separately (`weighted_zf_fp_rate`, `weighted_zf_fp_weight`, `zero_fire_tile_fp_pixels`, `zero_fire_tile_fp_rate`, `n_pos_tiles`, `n_zero_tiles`), preserve the D-04 tie rule (`1e-12`, closest to `0.50`, min), match `select_threshold_oof_weighted` on `D-09` (`[0.05, 0.9999]` / `1,900` points), and explicitly raise `ValueError` on evaluation sets with zero positive-fire tiles. Audited sibling utilities (`src/eval/metrics.py::sweep_threshold_grid`, `StreamingThresholdSweep`, `TileMetricsAccumulator`, and `src/models/tabular_gbdt.py::select_threshold_oof_weighted`): all already averaged positive-fire tiles only and raised `ValueError` when none existed. Added regression test `test_sweep_weighted_threshold_grid_excludes_zero_fire_tiles_and_matches_d09` in `tests/test_metrics_and_b_rules.py`.
+- **Corrected Phase B audit (`B1` rerun; `B2`–`B5` positive-tile verified):**
+  - **B1 (`audit_saved_m2_oof_threshold_sensitivity`):** Rerun under fixed sweep (`outputs/tables/experiments/phase_b1_m2_threshold_{summary.csv,curves.csv,provenance.json}`). Saved full-population D-04 thresholds remain `[0.74, 0.95, 0.945, 0.905, 0.82]` (`oof_scene_macro_f1` `[0.6862, 0.6904, 0.6988, 0.6660, 0.6597]`); corrected sampled HT `d04_ht_sampled_smf1` is `[0.902423, 0.906326, 0.814914, 0.783897, 0.815290]`. Does not alter M2 probability features; no M2/M4 retraining required.
+  - **B2 (`val_f1_05` vs `val_ap` vs `val_scene_macro_f1_best`):** 5-fold mean inner `oof_scene_macro_f1`: `0.6792` vs `0.6754` vs `0.6824` (`+0.0032 < +0.020`). Paired outer CV: `0.7903`/`0.6717`/`0.8494`, `0.7961`/`0.6784`/`0.8546`, `0.7991`/`0.6798`/`0.8465` (micro F1 / scene-macro F1 / AP).
+  - **B3 (`bce_plus_dice`, hash `8abde764c98def20`):** Inner `0.6819` (`+0.0027 < +0.020`); outer CV `0.7989` micro F1 / `0.6736` scene-macro F1 / `0.8557` AP, `iou_tiny=0.1860`.
+  - **B4 (40-epoch curves):** Epochs 36–40 delta `-0.0004` (B2) and `-0.0001` (B3) scene-macro F1; saturation confirmed, no B4 hyperparameter sweep justified.
+  - **B5 (`2x` tiny oversampling):** Inner `0.6896` (`+0.0103 < +0.020`); outer CV `0.8011` micro F1 / `0.6814` scene-macro F1 / `0.8598` AP / `0.2136` `iou_tiny` (`0.8274` pooled F1).
+- **Corrected Phase C inner-only recomputation (`eval_outer_test=False`, `outputs/tables/experiments/phase_c{1,2a,2b,3,4}_corrected_inner_*` & `outputs/tables/phase_bc_experiment_log.json`):**
+  - Note on viewed Stage B outputs: Earlier pre-fix Stage B artifacts (`phase_c1_row_bagging_outer_*`, `phase_c2a_stage_b_*`, `phase_c2b_stage_b_*`, `phase_c3_stage_b_*`) are preserved unmodified and labeled exploratory under the pre-fix sweep in `outputs/tables/experiments/EXPLORATORY_STAGE_B_NOTICE.md` and `outputs/tables/phase_bc_experiment_log.json`; they were excluded from candidate selection and no new Stage B outer runs were launched. Runtime-capped Phase C `max_n_jobs=4` hashes during recomputation were `M1` `84c4704e315aecdb` and `M4` `5f5195c25354a743`.
+  - **C1 (`subsample_freq in {0, 1, 5}`):** `M1 LGBM` `0.8477 -> 0.8530` (`+0.0053` at `freq=1`), `M4 LGBM` `0.8391 -> 0.8446` (`+0.0056` at `freq=1`). `passes_screening_adoption_bar == False`.
+  - **C2a (`fit_unweighted`, `fit_ht_raw`, `fit_ht_mean1`):** Baseline won `M1 LGBM` (`0.8477`), `M1 XGB` (`0.8494`; weighted XGB `0.1412` / `0.0`), and `M4 XGB` (`0.8362`; weighted XGB `0.1715` / `0.0`, with corrected `wide_oof_ht_scene_macro_f1=0.0` on `fit_ht_mean1`); `M4 LGBM` `fit_ht_mean1` (`0.8479`, `+0.0088`) failed the AP guardrail (`0.8021`, `-0.0061`). `passes_screening_adoption_bar == False`.
+  - **C2b (`val_unw_ap`, `val_ht_ap`, `val_ht_logloss`):** `M1 XGB` baseline won (`0.8494`); `M1 LGBM` `val_ht_ap` (`0.8529`, `+0.0052`), `M4 LGBM` `val_ht_ap` (`0.8417`, `+0.0027`), and `M4 XGB` `val_ht_logloss` (`0.8475`, `+0.0113`) all failed the AP guardrail (`-0.0184` to `-0.0297`). `passes_screening_adoption_bar == False`.
+  - **C3 (`reg_lambda in {1.0, 10.0, 50.0}`):** Baseline `1.0` won `M1 LGBM` (`0.8477`) and `M1 XGB` (`0.8494`); `M4 LGBM` (`0.8392` at `10`, `0.8415` at `50` [failed AP guardrail]) and `M4 XGB` (`0.8395` at `10` [failed AP guardrail], `0.8364` at `50`) never exceeded `+0.0033`. `passes_screening_adoption_bar == False`.
+  - **C4 (`cal_none` vs `platt_unw`, `platt_ht`, `isotonic_ht`):** `cal_none_baseline` won all 4 families (`0.8477`, `0.8494`, `0.8391`, `0.8362`); all post-hoc calibrators scored lower (`0.7054–0.8339`) and failed guardrails. `passes_screening_adoption_bar == False`.
+  - **C5 (`C5_M2_FEATURE_MISMATCH`):** Explicitly bounded as a **Fold 0 / inner-fold 0 pilot only** (`69,828` held-out pixels, `4,307` `fire_pos` px); not a 5-fold general result. On `fire_pos`, mean `p_dl` shifted `0.9134 -> 0.9481` (`dl_logit` `10.404 -> 16.255`, `+5.851`, `rmse=10.394`), while downstream M4 prediction shift remained small (`LGBM mae_p=9.84e-5, flip@0.5=7.16e-5`; `XGB mae_p=6.88e-5, flip@0.5=8.59e-5`); estimated full 5-fold 30-model pairwise cost `~2.18 GPU hours`, `0 MB` extra retained OOF disk.
+- **Outcome & remaining gaps:** Retain the **locked `D-09` baseline** (`base` `d213602c8df6458c`, `M1` `359f46fe4ef5c9cd`, `M2` `834683611a2a081d`, `M4` `868103e4df50e0e0`); keep `configs/*.yaml` unchanged. **Phases B and C are closed under corrected evidence gates; Phase D remains outstanding** (final package freeze, single execution of the `>= 1,000 km` macro-regional holdout, fresh `D-08` `M5a` conformal triage + `M5b` grouped TreeSHAP refresh on final `D-09` hashes, and final update of `Finished/FINAL_PROJECT_REPORT.md`).
+- **Owner and date:** Student project lead · accepted 2026-12-12
+- **Affected documents/configs:** `src/eval/phase_bc_experiments.py`, `src/eval/phase_c_experiments.py`, `tests/test_metrics_and_b_rules.py`, `outputs/tables/phase_bc_experiment_log.json`, `outputs/tables/experiments/EXPLORATORY_STAGE_B_NOTICE.md`, `outputs/tables/experiments/phase_b1_*`, `outputs/tables/experiments/phase_c*_corrected_inner_*`, `docs/DECISIONS.md`, `docs/IMPLEMENTATION_PLAN.md`, `docs/PHASE_ROADMAP.md`, `docs/README.md`, `docs/FINAL_RESULTS_IMPROVEMENT_PLAN.md` (`configs/*.yaml` unchanged).
+
+---
+
+### D-18 — Phase D Frozen Package Verification, Macro-Regional Sensitivity Check, `M5a`/`M5b` Refresh & Final Closeout
+- **ID and title:** D-18 — Phase D Frozen `D-09` Package Verification, Macro-Regional Holdout, `M5a`/`M5b` Refresh & Closeout
+- **Status:** accepted (Phase D closeout complete; zero model/config/protocol modifications to frozen `D-09`)
+- **Decision and exact value:**
+  - **Frozen package verified without changes:** `base = d213602c8df6458c`, `M1 = 359f46fe4ef5c9cd`, `M2 = 834683611a2a081d`, `M4 = 868103e4df50e0e0`, `M5 = 6ff30bfae6e2380c` (`split_manifest_id = fusioka_24c_5f_seed42_v1`, `metric_contract_version = "v1.0"`).
+  - **Macro-regional `>= 1,000 km` sensitivity check (executed once via `src.eval.macro_regional`):** Confined normalization, inner-4-fold `M2` OOF, `20:1` sampling, tree tuning, and threshold search strictly within the `22` non-South-America training tiles (`20` clusters, `10,287` valid patches, `14,920` fire px) and evaluated once zero-shot on the `4` South America holdout tiles (`{T19FDA, T20JQR, T21LVK, T22MEA}`, `min_haversine_km = 5,873.47 km >= 1,000.0 km`, `104,912,780` valid px, `4,354` fire px). Outcomes (`M2` `0.9009` F1 / `0.9507` AP / `0` T19FDA FP; `M4` LGBM `0.8514` F1 / `0.2842` tiny IoU / `0` FP; `M1` XGB `0.8317` F1 / `0.9057` AP) recorded in `outputs/tables/macro_regional_*` and `outputs/figures/phase_d_macro_regional_comparison.png`, with single-region and shared-swath (`20200827T141049` on `T19FDA`/`T20JQR`) limitations reported and zero post-hoc retuning.
+  - **External Phase 4 verification:** Verified exact frozen `D-09` hashes and thresholds (`phase4_external --dry-run-provenance`: `status = provenance_verified`, `0.00` threshold diff across 25 active runs) and reused exact `Seamlines` (`1,278` patches) and separated `CalFire` rule-mask (`432` chips) vs. analyst-review (`233` chips, `1,008` components) artifacts.
+  - **Refreshed `M5a` (`D-08` rank on `nested_v2` `D-09`):** Rebuilt clean Folds `0–4` (`src.uq_xai.clean_rebuild`, `audit_clean_nested_provenance` `can_proceed = true`) and finalized `120` `conformal_audit` rows under `quantile_method = "higher"` (`empty_fraction == 0.0` across all `pixel_20m`/`patch_256`/`cluster_scene_macro`/external tracks, `claim_finite_sample_coverage = False`, `claim_out_of_region_guarantee = False`), retaining `nested_v2` distinction disclosure (`outputs/tables/m5_clean_v2/nested_v2_vs_baseline_comparison.csv`). Historical pre-`D-08`/`D-09` M5a summaries preserved compactly in `outputs/tables/historical_pre_d09/`.
+  - **Refreshed `M5b` (matched `D-09` `M1`/`M4` checkpoints):** Evaluated `src.uq_xai.grouped_shap` on exact frozen `phase3_gbdt` checkpoints (`16,853`/`17,131`/`16,725`/`16,616` pixels), passing all `80` `<= 1e-4` raw log-odds additivity checks (`max residual = 9.800e-6`), preserving `dl_spatial = N/A` for `M1`, and logging `70` M5b runs (`20` TreeSHAP + `50` LOGO ΔAP). Historical pre-`D-09` M5b summaries preserved compactly in `outputs/tables/historical_pre_d09/`.
+  - **Final closeout:** Rebuilt `Finished/FINAL_PROJECT_REPORT.md` + `44` tables + `8` figures cleanly from verified artifacts (disclosing development CV status and calling `pr_auc` **AP** in prose); passed Parquet finiteness (`31` files, `0` NaN/Inf), SQLite integrity (`210` completed, `0` stale `running`), storage budgets (`122.96 MB < 200 MB` outputs, `0.123 MB < 5 MB` logs, `1,269.96 MB < 2,048 MB` features), `94/94` `pytest`, and clean `git diff --check`.
+- **Owner and date:** Student project lead · accepted 2026-12-13
+- **Affected documents/configs:** `src/eval/macro_regional.py`, `tests/test_macro_regional.py`, `outputs/tables/macro_regional_*`, `outputs/figures/phase_d_macro_regional_comparison.png`, `outputs/tables/phase5_m5a_*`, `outputs/tables/m5_clean_v2/`, `outputs/tables/phase6_m5b_*`, `outputs/figures/phase5_m5a_triage_diagnostics.png`, `outputs/figures/phase6_m5b_*.png`, `outputs/tables/historical_pre_d09/`, `Finished/*`, `README.md`, `docs/*.md` (`configs/*.yaml` unchanged).
 
 ---
 

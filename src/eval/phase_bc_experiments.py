@@ -209,70 +209,174 @@ def sweep_weighted_threshold_grid(
     sample_weights: np.ndarray,
     grid: Sequence[float] | np.ndarray,
 ) -> dict[str, Any]:
-    """Evaluate weighted micro & scene-macro metrics over an arbitrary ascending threshold grid."""
+    """Evaluate HT-weighted micro & positive-tile-only scene-macro metrics over a threshold grid.
+
+    Matches accepted D-04 / D-07 rules:
+      - `weighted_scene_macro_f1` averages HT-weighted per-tile F1 over fire-bearing tiles only.
+      - Zero-fire tiles are excluded from `weighted_scene_macro_f1` and reported separately via
+        `weighted_zf_fp_rate`, `weighted_zf_fp_weight`, `zero_fire_tile_fp_pixels`, and
+        `zero_fire_tile_fp_rate`.
+      - Raises ValueError if the evaluation set contains zero positive-fire tiles.
+      - Tie-breaking: max weighted_scene_macro_f1 within `1e-12`, closest to `0.50`, then lowest tau.
+    """
     t_arr = np.asarray(tile_ids).astype(str)
     y_arr = np.asarray(labels, dtype=np.int8) > 0
     p_arr = np.asarray(probs, dtype=np.float64)
     w_arr = np.asarray(sample_weights, dtype=np.float64)
     taus = np.asarray(grid, dtype=np.float64)
 
+    if not (t_arr.shape == y_arr.shape == p_arr.shape == w_arr.shape):
+        raise ValueError("Mismatched array shapes passed to sweep_weighted_threshold_grid")
+    if t_arr.size == 0:
+        raise ValueError("Empty arrays passed to sweep_weighted_threshold_grid")
+    if taus.ndim != 1 or taus.size == 0:
+        raise ValueError("Empty or non-1D threshold grid passed to sweep_weighted_threshold_grid")
+    if not (np.isfinite(p_arr).all() and np.isfinite(w_arr).all() and np.isfinite(taus).all()):
+        raise ValueError("Non-finite arrays passed to sweep_weighted_threshold_grid")
+    if bool((w_arr < 0.0).any()):
+        raise ValueError("Negative sample_weights passed to sweep_weighted_threshold_grid")
+
     uniq_tiles, tile_inv = np.unique(t_arr, return_inverse=True)
     n_tiles = len(uniq_tiles)
-    tile_pos_w = np.bincount(tile_inv, weights=np.where(y_arr, w_arr, 0.0), minlength=n_tiles)
-    pos_tile_mask = tile_pos_w > 0.0
+    tile_pos_count = np.bincount(tile_inv, weights=y_arr.astype(np.float64), minlength=n_tiles)
+    pos_tile_mask = tile_pos_count > 0.0
     zero_tile_mask = ~pos_tile_mask
     n_pos_tiles = int(pos_tile_mask.sum())
     n_zero_tiles = int(zero_tile_mask.sum())
+    if n_pos_tiles == 0:
+        raise ValueError("Cannot sweep weighted threshold grid on an evaluation set with zero positive-fire tiles")
 
+    zero_pixel_mask = zero_tile_mask[tile_inv]
+    zero_valid_w = float(w_arr[zero_pixel_mask].sum()) if n_zero_tiles > 0 else 0.0
+    zero_valid_px = int(zero_pixel_mask.sum()) if n_zero_tiles > 0 else 0
     total_pos_w = float(w_arr[y_arr].sum())
     total_w = float(w_arr.sum())
-    zero_valid_w = float(w_arr[np.isin(tile_inv, np.where(zero_tile_mask)[0])].sum()) if n_zero_tiles > 0 else 0.0
 
     rows: list[dict[str, Any]] = []
     macro_scores = np.zeros(len(taus), dtype=np.float64)
-    for idx, tau in enumerate(taus):
-        pred = p_arr >= float(tau)
-        tp_t = np.bincount(tile_inv, weights=np.where(pred & y_arr, w_arr, 0.0), minlength=n_tiles)
-        fp_t = np.bincount(tile_inv, weights=np.where(pred & (~y_arr), w_arr, 0.0), minlength=n_tiles)
-        fn_t = np.bincount(tile_inv, weights=np.where((~pred) & y_arr, w_arr, 0.0), minlength=n_tiles)
+    pos_indices = np.where(pos_tile_mask)[0]
 
-        f1_t = np.zeros(n_tiles, dtype=np.float64)
-        denom_t = 2.0 * tp_t + fp_t + fn_t
-        if n_pos_tiles > 0:
-            p_idx = np.where(pos_tile_mask)[0]
-            f1_t[p_idx] = np.where(denom_t[p_idx] > 0.0, (2.0 * tp_t[p_idx]) / np.maximum(denom_t[p_idx], 1e-12), 1.0)
+    if taus.size == 1 or bool(np.all(np.diff(taus) > 0.0)):
+        # Fast exact reverse-cumsum sweep matching p >= tau
+        n_taus = int(taus.size)
+        n_bins = n_taus + 1
+        bins = np.searchsorted(taus, p_arr, side="right")
+
+        tp_pos = np.empty((n_pos_tiles, n_taus), dtype=np.float64)
+        fp_pos = np.empty((n_pos_tiles, n_taus), dtype=np.float64)
+        fn_pos = np.empty((n_pos_tiles, n_taus), dtype=np.float64)
+        for j, tile_i in enumerate(pos_indices):
+            m_t = tile_inv == tile_i
+            b_t = bins[m_t]
+            y_t = y_arr[m_t]
+            w_t = w_arr[m_t]
+            pos_h = np.bincount(b_t[y_t], weights=w_t[y_t], minlength=n_bins).astype(np.float64)
+            neg_h = np.bincount(b_t[~y_t], weights=w_t[~y_t], minlength=n_bins).astype(np.float64)
+            tp_v = np.cumsum(pos_h[::-1])[::-1][1:]
+            fp_v = np.cumsum(neg_h[::-1])[::-1][1:]
+            tot_pos = float(pos_h.sum())
+            tp_pos[j] = tp_v
+            fp_pos[j] = fp_v
+            fn_pos[j] = tot_pos - tp_v
+
+        denom_pos = 2.0 * tp_pos + fp_pos + fn_pos
+        f1_pos = np.where(denom_pos > 0.0, (2.0 * tp_pos) / np.maximum(denom_pos, 1e-12), 0.0)
+        macro_scores = f1_pos.mean(axis=0)
+
         if n_zero_tiles > 0:
-            z_idx = np.where(zero_tile_mask)[0]
-            f1_t[z_idx] = np.where(fp_t[z_idx] == 0.0, 1.0, 0.0)
-        scene_macro_f1 = float(f1_t.mean()) if n_tiles > 0 else 0.0
-        macro_scores[idx] = scene_macro_f1
+            neg_zero_m = zero_pixel_mask & (~y_arr)
+            zf_w_h = np.bincount(bins[neg_zero_m], weights=w_arr[neg_zero_m], minlength=n_bins).astype(np.float64)
+            zf_px_h = np.bincount(bins[neg_zero_m], minlength=n_bins).astype(np.int64)
+            zf_fp_w_arr = np.cumsum(zf_w_h[::-1])[::-1][1:]
+            zf_fp_px_arr = np.cumsum(zf_px_h[::-1])[::-1][1:]
+        else:
+            zf_fp_w_arr = np.zeros(n_taus, dtype=np.float64)
+            zf_fp_px_arr = np.zeros(n_taus, dtype=np.int64)
 
-        tp = float(tp_t.sum())
-        fp = float(fp_t.sum())
-        fn = float(fn_t.sum())
-        prec = tp / (tp + fp) if (tp + fp) > 0.0 else 0.0
-        rec = tp / (tp + fn) if (tp + fn) > 0.0 else 0.0
-        f1 = (2.0 * tp) / (2.0 * tp + fp + fn) if (2.0 * tp + fp + fn) > 0.0 else 1.0
-        zf_fp = float(fp_t[zero_tile_mask].sum()) if n_zero_tiles > 0 else 0.0
-        zf_fpr = (zf_fp / zero_valid_w) if zero_valid_w > 0.0 else None
+        tp_arr = tp_pos.sum(axis=0)
+        fp_arr = fp_pos.sum(axis=0) + zf_fp_w_arr
+        fn_arr = fn_pos.sum(axis=0)
 
-        rows.append(
-            {
-                "threshold": float(tau),
-                "weighted_scene_macro_f1": scene_macro_f1,
-                "weighted_micro_precision": prec,
-                "weighted_micro_recall": rec,
-                "weighted_micro_f1": f1,
-                "weighted_tp": tp,
-                "weighted_fp": fp,
-                "weighted_fn": fn,
-                "weighted_zf_fp_rate": zf_fpr,
-                "total_pos_weight": total_pos_w,
-                "total_weight": total_w,
-            }
-        )
+        for idx, tau in enumerate(taus):
+            tp = float(tp_arr[idx])
+            fp = float(fp_arr[idx])
+            fn = float(fn_arr[idx])
+            prec = tp / (tp + fp) if (tp + fp) > 0.0 else 0.0
+            rec = tp / (tp + fn) if (tp + fn) > 0.0 else 0.0
+            f1 = (2.0 * tp) / (2.0 * tp + fp + fn) if (2.0 * tp + fp + fn) > 0.0 else 1.0
+            zf_fp_w = float(zf_fp_w_arr[idx])
+            zf_fp_px = int(zf_fp_px_arr[idx])
+            zf_fpr_w = (zf_fp_w / zero_valid_w) if zero_valid_w > 0.0 else None
+            zf_fpr_px = (float(zf_fp_px) / float(zero_valid_px)) if zero_valid_px > 0 else None
+            rows.append(
+                {
+                    "threshold": float(tau),
+                    "weighted_scene_macro_f1": float(macro_scores[idx]),
+                    "weighted_micro_precision": prec,
+                    "weighted_micro_recall": rec,
+                    "weighted_micro_f1": f1,
+                    "weighted_tp": tp,
+                    "weighted_fp": fp,
+                    "weighted_fn": fn,
+                    "weighted_zf_fp_rate": zf_fpr_w,
+                    "weighted_zf_fp_weight": zf_fp_w,
+                    "zero_fire_tile_fp_pixels": zf_fp_px,
+                    "zero_fire_tile_fp_rate": zf_fpr_px,
+                    "n_pos_tiles": n_pos_tiles,
+                    "n_zero_tiles": n_zero_tiles,
+                    "total_pos_weight": total_pos_w,
+                    "total_weight": total_w,
+                }
+            )
+    else:
+        for idx, tau in enumerate(taus):
+            pred = p_arr >= float(tau)
+            tp_t = np.bincount(tile_inv, weights=np.where(pred & y_arr, w_arr, 0.0), minlength=n_tiles)
+            fp_t = np.bincount(tile_inv, weights=np.where(pred & (~y_arr), w_arr, 0.0), minlength=n_tiles)
+            fn_t = np.bincount(tile_inv, weights=np.where((~pred) & y_arr, w_arr, 0.0), minlength=n_tiles)
 
-    max_score = float(macro_scores.max()) if len(taus) > 0 else 0.0
+            denom_p = 2.0 * tp_t[pos_indices] + fp_t[pos_indices] + fn_t[pos_indices]
+            f1_pos = np.where(
+                denom_p > 0.0,
+                (2.0 * tp_t[pos_indices]) / np.maximum(denom_p, 1e-12),
+                0.0,
+            )
+            scene_macro_f1 = float(f1_pos.mean())
+            macro_scores[idx] = scene_macro_f1
+
+            tp = float(tp_t.sum())
+            fp = float(fp_t.sum())
+            fn = float(fn_t.sum())
+            prec = tp / (tp + fp) if (tp + fp) > 0.0 else 0.0
+            rec = tp / (tp + fn) if (tp + fn) > 0.0 else 0.0
+            f1 = (2.0 * tp) / (2.0 * tp + fp + fn) if (2.0 * tp + fp + fn) > 0.0 else 1.0
+            zf_fp_w = float(fp_t[zero_tile_mask].sum()) if n_zero_tiles > 0 else 0.0
+            zf_fp_px = int((pred & (~y_arr) & zero_pixel_mask).sum()) if n_zero_tiles > 0 else 0
+            zf_fpr_w = (zf_fp_w / zero_valid_w) if zero_valid_w > 0.0 else None
+            zf_fpr_px = (float(zf_fp_px) / float(zero_valid_px)) if zero_valid_px > 0 else None
+
+            rows.append(
+                {
+                    "threshold": float(tau),
+                    "weighted_scene_macro_f1": scene_macro_f1,
+                    "weighted_micro_precision": prec,
+                    "weighted_micro_recall": rec,
+                    "weighted_micro_f1": f1,
+                    "weighted_tp": tp,
+                    "weighted_fp": fp,
+                    "weighted_fn": fn,
+                    "weighted_zf_fp_rate": zf_fpr_w,
+                    "weighted_zf_fp_weight": zf_fp_w,
+                    "zero_fire_tile_fp_pixels": zf_fp_px,
+                    "zero_fire_tile_fp_rate": zf_fpr_px,
+                    "n_pos_tiles": n_pos_tiles,
+                    "n_zero_tiles": n_zero_tiles,
+                    "total_pos_weight": total_pos_w,
+                    "total_weight": total_w,
+                }
+            )
+
+    max_score = float(macro_scores.max())
     tied = [float(taus[i]) for i in range(len(taus)) if macro_scores[i] >= max_score - 1e-12]
     min_dist = min(abs(t - 0.50) for t in tied)
     closest = [t for t in tied if abs(t - 0.50) <= min_dist + 1e-12]
@@ -280,6 +384,10 @@ def sweep_weighted_threshold_grid(
     return {
         "best_tau": best_tau,
         "best_scene_macro_f1": max_score,
+        "n_pos_tiles": n_pos_tiles,
+        "n_zero_tiles": n_zero_tiles,
+        "zero_fire_tile_valid_pixels": zero_valid_px,
+        "zero_fire_tile_valid_weight": zero_valid_w,
         "curve": rows,
     }
 

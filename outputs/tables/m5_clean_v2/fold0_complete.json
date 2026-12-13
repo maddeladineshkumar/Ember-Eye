@@ -9739,10 +9739,10 @@
     "T55HGV"
   ],
   "cfg_m2_hash": "834683611a2a081d",
-  "cfg_m4_hash": "3d5cb5acb8cd3517",
+  "cfg_m4_hash": "868103e4df50e0e0",
   "cfg_m5_hash": "6ff30bfae6e2380c",
   "clean_rebuild_tag": "nested_v2",
-  "completed_at": "2026-12-10T11:18:49Z",
+  "completed_at": "2026-12-13T09:34:25Z",
   "d03_sampling_isolated": true,
   "discrete_d4_only": true,
   "fixed_epoch_no_val_leakage": true,

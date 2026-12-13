@@ -334,3 +334,88 @@ def test_streaming_threshold_curve_summary_and_logit_f16_ap() -> None:
     assert len(acc_stream._p_chunks) == 0 and len(acc_stream._y_chunks) == 0
     assert m_stream["micro_f1"] == pytest.approx(m_std["micro_f1"], abs=1e-12)
     assert abs(m_stream["pr_auc"] - m_std["pr_auc"]) < 5e-4
+
+
+def test_sweep_weighted_threshold_grid_excludes_zero_fire_tiles_and_matches_d09() -> None:
+    """Zero-fire tiles must not enter scene-macro fire F1; FP rate stays reported separately."""
+    from src.eval.phase_bc_experiments import sweep_weighted_threshold_grid
+    from src.models.tabular_gbdt import select_threshold_oof_weighted
+
+    # Two fire-bearing tiles with distinct HT negative weights + exact ties
+    tids_pos = np.array(["T1", "T1", "T1", "T1", "T2", "T2", "T2", "T2"])
+    y_pos = np.array([1, 1, 0, 0, 1, 0, 0, 0], dtype=np.int32)
+    p_pos = np.array([0.90, 0.40, 0.25, 0.10, 0.85, 0.60, 0.30, 0.05], dtype=np.float64)
+    st_pos = np.array(
+        [
+            "fire_pos",
+            "fire_pos",
+            "hard_swir_clutter",
+            "ordinary_background",
+            "fire_pos",
+            "hard_swir_clutter",
+            "ordinary_background",
+            "ordinary_background",
+        ]
+    )
+    w_hard = 10.0
+    w_ord = 50.0
+    w_pos = np.where(y_pos == 1, 1.0, np.where(st_pos == "hard_swir_clutter", w_hard, w_ord))
+    grid = np.linspace(0.05, 0.95, 19)
+
+    res_pos_only = sweep_weighted_threshold_grid(tids_pos, y_pos, p_pos, w_pos, grid)
+    assert res_pos_only["n_pos_tiles"] == 2
+    assert res_pos_only["n_zero_tiles"] == 0
+    assert all(r["weighted_zf_fp_rate"] is None for r in res_pos_only["curve"])
+
+    # Add a zero-fire tile whose scores cross thresholds and trigger weighted + unweighted FPs
+    tids_mix = np.concatenate([tids_pos, np.array(["TZ", "TZ", "TZ"])])
+    y_mix = np.concatenate([y_pos, np.array([0, 0, 0], dtype=np.int32)])
+    p_mix = np.concatenate([p_pos, np.array([0.95, 0.45, 0.05], dtype=np.float64)])
+    st_mix = np.concatenate([st_pos, np.array(["hard_swir_clutter", "ordinary_background", "ordinary_background"])])
+    w_mix = np.concatenate([w_pos, np.array([w_hard, w_ord, w_ord])])
+
+    res_with_zero = sweep_weighted_threshold_grid(tids_mix, y_mix, p_mix, w_mix, grid)
+    assert res_with_zero["n_pos_tiles"] == 2
+    assert res_with_zero["n_zero_tiles"] == 1
+    assert res_with_zero["best_tau"] == pytest.approx(res_pos_only["best_tau"], abs=1e-12)
+    assert res_with_zero["best_scene_macro_f1"] == pytest.approx(res_pos_only["best_scene_macro_f1"], abs=1e-12)
+    for r0, r1 in zip(res_pos_only["curve"], res_with_zero["curve"]):
+        assert r1["weighted_scene_macro_f1"] == pytest.approx(r0["weighted_scene_macro_f1"], abs=1e-12)
+
+    # Zero-fire tile false-positive metrics are reported separately at tau=0.50 (index 9: FP={0.95}->1 px, wt=10 / 110)
+    idx_05 = [round(r["threshold"], 6) for r in res_with_zero["curve"]].index(0.5)
+    row_05 = res_with_zero["curve"][idx_05]
+    assert row_05["zero_fire_tile_fp_pixels"] == 1
+    assert row_05["zero_fire_tile_fp_rate"] == pytest.approx(1.0 / 3.0, abs=1e-12)
+    assert row_05["weighted_zf_fp_rate"] == pytest.approx(10.0 / 110.0, abs=1e-12)
+
+    # D-04 tie rule check: symmetric plateau {0.30, 0.70} selects lower tau (0.30), while closer to 0.50 wins
+    t_tie = np.array(["T1", "T1", "TZ"])
+    y_tie = np.array([1, 0, 0], dtype=np.int32)
+    p_tie = np.array([0.80, 0.20, 0.75], dtype=np.float64)
+    w_tie = np.array([1.0, 5.0, 100.0], dtype=np.float64)
+    tie_res = sweep_weighted_threshold_grid(t_tie, y_tie, p_tie, w_tie, [0.30, 0.70])
+    assert tie_res["best_tau"] == pytest.approx(0.30, abs=1e-12)
+    assert tie_res["best_scene_macro_f1"] == pytest.approx(1.0, abs=1e-12)
+
+    # Zero fire-bearing tiles must raise an explicit error
+    with pytest.raises(ValueError, match="zero positive-fire tiles"):
+        sweep_weighted_threshold_grid(
+            np.array(["TZ", "TZ"]),
+            np.array([0, 0], dtype=np.int32),
+            np.array([0.2, 0.8], dtype=np.float64),
+            np.array([10.0, 50.0], dtype=np.float64),
+            grid,
+        )
+
+    # Exact parity with D-09 1,900-pt grid & select_threshold_oof_weighted (including unsorted fallback)
+    d09_grid = np.array([float(round(float(t), 10)) for t in np.linspace(0.05, 0.9999, 1900)], dtype=np.float64)
+    tau_oof, score_oof = select_threshold_oof_weighted(
+        tids_mix, y_mix, p_mix, st_mix, w_hard_clutter=w_hard, w_ordinary_bg=w_ord, grid_min=0.05, grid_max=0.9999, grid_steps=1900
+    )
+    sw_d09 = sweep_weighted_threshold_grid(tids_mix, y_mix, p_mix, w_mix, d09_grid)
+    assert sw_d09["best_tau"] == pytest.approx(tau_oof, abs=1e-12)
+    assert sw_d09["best_scene_macro_f1"] == pytest.approx(score_oof, abs=1e-12)
+    sw_unsorted = sweep_weighted_threshold_grid(tids_mix, y_mix, p_mix, w_mix, grid[::-1])
+    assert sw_unsorted["best_tau"] == pytest.approx(res_with_zero["best_tau"], abs=1e-12)
+    assert sw_unsorted["best_scene_macro_f1"] == pytest.approx(res_with_zero["best_scene_macro_f1"], abs=1e-12)

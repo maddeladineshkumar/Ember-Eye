@@ -1,5 +1,5 @@
 {
-  "audited_at": "2026-12-11T16:57:04.694777+00:00",
+  "audited_at": "2026-12-12T12:23:24.962270+00:00",
   "baseline_config_hash": "834683611a2a081d",
   "ceiling_folds_at_0_95": [
     1
@@ -8,6 +8,8 @@
   "fold_details": {
     "0": {
       "d04_ht_at_0_95": {
+        "n_pos_tiles": 18,
+        "n_zero_tiles": 3,
         "threshold": 0.95,
         "total_pos_weight": 15156.0,
         "total_weight": 597665823.0,
@@ -16,9 +18,12 @@
         "weighted_micro_f1": 0.8356521168319008,
         "weighted_micro_precision": 0.9273975649492755,
         "weighted_micro_recall": 0.7604249142253893,
-        "weighted_scene_macro_f1": 0.8383423021434812,
+        "weighted_scene_macro_f1": 0.811399352500728,
         "weighted_tp": 11525.0,
-        "weighted_zf_fp_rate": 0.0
+        "weighted_zf_fp_rate": 0.0,
+        "weighted_zf_fp_weight": 0.0,
+        "zero_fire_tile_fp_pixels": 0,
+        "zero_fire_tile_fp_rate": 0.0
       },
       "inner_models": {
         "0": {
@@ -89,6 +94,8 @@
     },
     "1": {
       "d04_ht_at_0_95": {
+        "n_pos_tiles": 18,
+        "n_zero_tiles": 3,
         "threshold": 0.95,
         "total_pos_weight": 14985.0,
         "total_weight": 607189016.0000001,
@@ -97,9 +104,12 @@
         "weighted_micro_f1": 0.8671962931505229,
         "weighted_micro_precision": 0.9161321619188693,
         "weighted_micro_recall": 0.8232232232232233,
-        "weighted_scene_macro_f1": 0.8945748149788386,
+        "weighted_scene_macro_f1": 0.8770039508086449,
         "weighted_tp": 12336.0,
-        "weighted_zf_fp_rate": 0.0
+        "weighted_zf_fp_rate": 0.0,
+        "weighted_zf_fp_weight": 0.0,
+        "zero_fire_tile_fp_pixels": 0,
+        "zero_fire_tile_fp_rate": 0.0
       },
       "inner_models": {
         "0": {
@@ -170,6 +180,8 @@
     },
     "2": {
       "d04_ht_at_0_95": {
+        "n_pos_tiles": 18,
+        "n_zero_tiles": 3,
         "threshold": 0.95,
         "total_pos_weight": 14359.0,
         "total_weight": 592125913.0,
@@ -178,9 +190,12 @@
         "weighted_micro_f1": 0.803174027675473,
         "weighted_micro_precision": 0.7919220776272373,
         "weighted_micro_recall": 0.8147503308029808,
-        "weighted_scene_macro_f1": 0.8136846699515351,
+        "weighted_scene_macro_f1": 0.7826321149434577,
         "weighted_tp": 11699.0,
-        "weighted_zf_fp_rate": 0.0
+        "weighted_zf_fp_rate": 0.0,
+        "weighted_zf_fp_weight": 0.0,
+        "zero_fire_tile_fp_pixels": 0,
+        "zero_fire_tile_fp_rate": 0.0
       },
       "inner_models": {
         "0": {
@@ -251,6 +266,8 @@
     },
     "3": {
       "d04_ht_at_0_95": {
+        "n_pos_tiles": 18,
+        "n_zero_tiles": 3,
         "threshold": 0.95,
         "total_pos_weight": 16285.0,
         "total_weight": 591904789.0,
@@ -259,9 +276,12 @@
         "weighted_micro_f1": 0.7889858290157388,
         "weighted_micro_precision": 0.7279736161554554,
         "weighted_micro_recall": 0.8611605772182991,
-        "weighted_scene_macro_f1": 0.7768661096592802,
+        "weighted_scene_macro_f1": 0.7396771279358269,
         "weighted_tp": 14024.0,
-        "weighted_zf_fp_rate": 0.0
+        "weighted_zf_fp_rate": 0.0,
+        "weighted_zf_fp_weight": 0.0,
+        "zero_fire_tile_fp_pixels": 0,
+        "zero_fire_tile_fp_rate": 0.0
       },
       "inner_models": {
         "0": {
@@ -332,6 +352,8 @@
     },
     "4": {
       "d04_ht_at_0_95": {
+        "n_pos_tiles": 16,
+        "n_zero_tiles": 4,
         "threshold": 0.95,
         "total_pos_weight": 16311.0,
         "total_weight": 576605287.0,
@@ -340,9 +362,12 @@
         "weighted_micro_f1": 0.6458582350470549,
         "weighted_micro_precision": 0.536036957290897,
         "weighted_micro_recall": 0.8122739255717001,
-        "weighted_scene_macro_f1": 0.7837720733806715,
+        "weighted_scene_macro_f1": 0.7297150917258394,
         "weighted_tp": 13249.0,
-        "weighted_zf_fp_rate": 0.0
+        "weighted_zf_fp_rate": 0.0,
+        "weighted_zf_fp_weight": 0.0,
+        "zero_fire_tile_fp_pixels": 0,
+        "zero_fire_tile_fp_rate": 0.0
       },
       "inner_models": {
         "0": {

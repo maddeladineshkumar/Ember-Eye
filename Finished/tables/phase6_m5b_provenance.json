@@ -4,14 +4,14 @@
     "pairwise_table": "outputs/tables/phase6_m5b_collinearity_disclosure.csv",
     "r2_vif_table": "outputs/tables/phase6_m5b_collinearity_r2_vif.csv"
   },
-  "completed_at": "2026-12-10T19:04:59Z",
+  "completed_at": "2026-12-13T08:25:19Z",
   "config_hashes": {
-    "M1": "254305e72e6453fe",
+    "M1": "359f46fe4ef5c9cd",
     "M2": "834683611a2a081d",
-    "M4": "3d5cb5acb8cd3517",
+    "M4": "868103e4df50e0e0",
     "M5": "6ff30bfae6e2380c"
   },
-  "elapsed_sec": 8918.45,
+  "elapsed_sec": 9136.92,
   "feature_groups": {
     "dl_spatial": [
       "p_dl",
@@ -90,172 +90,172 @@
   "matched_phase3_models": {
     "0": {
       "M1_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold0_d09_wide_threshold_rerun.txt",
         "checkpoint_sha256": "58abafe451d805d0f53978074e5c28239472570dd8b92c02a5a178cb0584d53f",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_lightgbm_fold0_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.945,
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_lightgbm_fold0_359f46fe_d09_wide_threshold_rerun",
+        "threshold": 0.9668860979,
         "tuned_n_trees": 160
       },
       "M1_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "f12885cd248e1cfa7f79105bfad3ffb852cd22e5799b8fa4296aac64bad90e0a",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_xgboost_fold0_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.935,
-        "tuned_n_trees": 146
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold0_d09_wide_threshold_rerun.ubj",
+        "checkpoint_sha256": "386d404635b487f7446754e14181ca30ba59b8a60c515765866f11eff8ce6b81",
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_xgboost_fold0_359f46fe_d09_wide_threshold_rerun",
+        "threshold": 0.9748894681,
+        "tuned_n_trees": 188
       },
       "M4_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold0_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold0_d09_wide_threshold_rerun.txt",
         "checkpoint_sha256": "5f916a4a5d5158f68ceab53739abca37236c78bae800262581476c0ae54212d9",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_lightgbm_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.95,
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_lightgbm_fold0_868103e4_d09_wide_threshold_rerun",
+        "threshold": 0.9458772512,
         "tuned_n_trees": 112
       },
       "M4_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold0_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "3bab0794acc22c6cc73eb68aaffa353da38e928c1fc22223efecb850d823abae",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_xgboost_fold0_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.785,
-        "tuned_n_trees": 256
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold0_d09_wide_threshold_rerun.ubj",
+        "checkpoint_sha256": "1b0905905535daf2760b2a9b4b4c6b0db9cc5ffb37b742e9a38ff9a24fc09058",
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_xgboost_fold0_868103e4_d09_wide_threshold_rerun",
+        "threshold": 0.9978991575,
+        "tuned_n_trees": 242
       }
     },
     "1": {
       "M1_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold1_d09_m1_threshold_resume.txt",
         "checkpoint_sha256": "1779705a8139ad7206634ec29b178efe4c76ab13fcda158578efb91efd62d77a",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_lightgbm_fold1_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.945,
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_lightgbm_fold1_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9973989468,
         "tuned_n_trees": 367
       },
       "M1_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "8ce4d9ab1108488f9a1214cfcc67e5f4363ae980f7e66cf1876667b38d491336",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_xgboost_fold1_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.91,
-        "tuned_n_trees": 240
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold1_d09_m1_threshold_resume.ubj",
+        "checkpoint_sha256": "4fa6b06d9f9f648a3d90eceddbd0f54f4cf85ee2c177cf2f39c2f8ccbd20c99f",
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_xgboost_fold1_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9903959979,
+        "tuned_n_trees": 230
       },
       "M4_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold1_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold1_d09_m4_threshold_resume.txt",
         "checkpoint_sha256": "ff8153a9f7f31abcf1cf4f501dc455743e034ba9d91866b0aa08e778ec031bc4",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_lightgbm_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.95,
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_lightgbm_fold1_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9993997894,
         "tuned_n_trees": 297
       },
       "M4_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold1_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "09684fe71baa4f87ac8170026be54992e4992a076817274c4aa1e671b92e7d7a",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_xgboost_fold1_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.945,
-        "tuned_n_trees": 291
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold1_d09_m4_threshold_resume.ubj",
+        "checkpoint_sha256": "9da3d678ed21ae81b7c4a62ef9c68aed111d62855eca935c25d936fd60e122f8",
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_xgboost_fold1_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9928970511,
+        "tuned_n_trees": 265
       }
     },
     "2": {
       "M1_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold2_d09_m1_threshold_resume.txt",
         "checkpoint_sha256": "468162cb6cbaa5bacfa7ec10f06bde7dd0efe9e226e47b53b21180c1b5ad0a2c",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_lightgbm_fold2_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.94,
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_lightgbm_fold2_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9993997894,
         "tuned_n_trees": 297
       },
       "M1_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "8e931124344b73e0cf3b1bcda947e0c86a0c7cb7ecd19e6996754d395a819f69",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_xgboost_fold2_254305e7_20261209T121200Z_prov_refresh",
-        "threshold": 0.92,
-        "tuned_n_trees": 402
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold2_d09_m1_threshold_resume.ubj",
+        "checkpoint_sha256": "4ab1bc34dabd79c854b9ac118aed5596c83ffec9fe1015d6c91356cf88556dd0",
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_xgboost_fold2_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9988995787,
+        "tuned_n_trees": 366
       },
       "M4_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold2_20261209T121200Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold2_d09_m4_threshold_resume.txt",
         "checkpoint_sha256": "a2ce4c93ee8488fa1fa72d561491031563a8a12b13aa04a24485cc2142cbf471",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_lightgbm_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.95,
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_lightgbm_fold2_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9978991575,
         "tuned_n_trees": 308
       },
       "M4_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold2_20261209T121200Z_prov_refresh.ubj",
-        "checkpoint_sha256": "fc6b525f4d7fa78258af280f6a6ab076f33357703d4e39a139797dc4ad3d00a8",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_xgboost_fold2_3d5cb5ac_20261209T121200Z_prov_refresh",
-        "threshold": 0.925,
-        "tuned_n_trees": 207
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold2_d09_m4_threshold_resume.ubj",
+        "checkpoint_sha256": "952f5b907b4700189ab14cdb8ca203626f2e452ee95799b615932cd662105809",
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_xgboost_fold2_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9843934702,
+        "tuned_n_trees": 209
       }
     },
     "3": {
       "M1_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold3_d09_m1_threshold_resume.txt",
         "checkpoint_sha256": "7d4323121e6992637df10f1b145a1e0082698821d2ab749137198c9ec5b8fa21",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_lightgbm_fold3_254305e7_20261209T123400Z_prov_refresh",
-        "threshold": 0.805,
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_lightgbm_fold3_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9993997894,
         "tuned_n_trees": 376
       },
       "M1_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
-        "checkpoint_sha256": "c3b259a0fa9fbde7b360b257c6c9ae505ea163d742e5647b48919219e2e8fdf3",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_xgboost_fold3_254305e7_20261209T123400Z_prov_refresh",
-        "threshold": 0.93,
-        "tuned_n_trees": 194
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold3_d09_m1_threshold_resume.ubj",
+        "checkpoint_sha256": "0f5f88809484273c368d84607802a133c3b32f6168bb94c779aae5a752300af4",
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_xgboost_fold3_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9963985255,
+        "tuned_n_trees": 275
       },
       "M4_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold3_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold3_d09_m4_threshold_resume.txt",
         "checkpoint_sha256": "0fe609f9381c8e6899d2617baba79d797d20644d8a6c30d6fc1131c6554db696",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_lightgbm_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
-        "threshold": 0.945,
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_lightgbm_fold3_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9968987362,
         "tuned_n_trees": 214
       },
       "M4_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold3_20261209T123400Z_prov_refresh.ubj",
-        "checkpoint_sha256": "d372d242d01c34b7ef378bdf8fe4242b4c01ea5f61e51180c71da3e5a83d1920",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_xgboost_fold3_3d5cb5ac_20261209T123400Z_prov_refresh",
-        "threshold": 0.92,
-        "tuned_n_trees": 148
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold3_d09_m4_threshold_resume.ubj",
+        "checkpoint_sha256": "ab120315a9fdbec6ab2a180af136cc48b692c3d8a2bf556e473fbf33322dce0f",
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_xgboost_fold3_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9948978936,
+        "tuned_n_trees": 228
       }
     },
     "4": {
       "M1_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_lightgbm_fold4_d09_m1_threshold_resume.txt",
         "checkpoint_sha256": "bfa941e48d2c50c31324dd0197c2e1cea83c583883ef0ae09e7a120cae0a84f9",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_lightgbm_fold4_254305e7_20261209T123400Z_prov_refresh",
-        "threshold": 0.67,
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_lightgbm_fold4_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9968987362,
         "tuned_n_trees": 290
       },
       "M1_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
-        "checkpoint_sha256": "04ff149e3f41d015be95870743a1ec197197c49bceff3d1477309c22f1a35fd9",
-        "config_hash": "254305e72e6453fe",
-        "run_id": "m1_xgboost_fold4_254305e7_20261209T123400Z_prov_refresh",
-        "threshold": 0.84,
-        "tuned_n_trees": 203
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m1_xgboost_fold4_d09_m1_threshold_resume.ubj",
+        "checkpoint_sha256": "4657c9da7c45a7699985d34d3cfb1c5994f3cef6bc5baf6313f70aa692792713",
+        "config_hash": "359f46fe4ef5c9cd",
+        "run_id": "m1_xgboost_fold4_359f46fe_d09_m1_threshold_resume",
+        "threshold": 0.9818924171,
+        "tuned_n_trees": 138
       },
       "M4_lightgbm": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold4_20261209T123400Z_prov_refresh.txt",
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_lightgbm_fold4_d09_m4_threshold_resume.txt",
         "checkpoint_sha256": "7b8c17133e7f057738140da6f20952a67a0a0b2b7c16418f6b470185f327fab9",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_lightgbm_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
-        "threshold": 0.95,
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_lightgbm_fold4_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9928970511,
         "tuned_n_trees": 264
       },
       "M4_xgboost": {
-        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold4_20261209T123400Z_prov_refresh.ubj",
-        "checkpoint_sha256": "3385c73c53ebbb04856e6c2ad1ca1c8704cd6e398fa794f9f69f043897bdfe5f",
-        "config_hash": "3d5cb5acb8cd3517",
-        "run_id": "m4_xgboost_fold4_3d5cb5ac_20261209T123400Z_prov_refresh",
-        "threshold": 0.95,
-        "tuned_n_trees": 222
+        "checkpoint_path": "outputs/checkpoints/phase3_gbdt/m4_xgboost_fold4_d09_m4_threshold_resume.ubj",
+        "checkpoint_sha256": "51e742b413c8978db26a0d08ad663dc899d2680148de6188bb707c72d536eb81",
+        "config_hash": "868103e4df50e0e0",
+        "run_id": "m4_xgboost_fold4_868103e4_d09_m4_threshold_resume",
+        "threshold": 0.9908962085,
+        "tuned_n_trees": 210
       }
     }
   },
@@ -280,8 +280,8 @@
     "logo_runs_logged": 50,
     "registry_audit": {
       "experiment_run_status_counts": {
-        "completed": 180,
-        "failed": 12
+        "completed": 200,
+        "failed": 20
       },
       "foreign_keys_enabled": true,
       "nan_inf_patch_rows": 0,
@@ -305,31 +305,31 @@
   "split_manifest_id": "fusioka_24c_5f_seed42_v1",
   "storage_audit": {
     "features_cap_mb": 2048.0,
-    "features_total_mb": 1211.501,
+    "features_total_mb": 1211.126,
     "logs_cap_mb": 5.0,
-    "logs_total_mb": 0.048,
+    "logs_total_mb": 0.104,
     "outputs_cap_mb": 200.0,
-    "outputs_total_mb": 84.726
+    "outputs_total_mb": 117.009
   },
   "treeshap_protocol": {
     "additivity_atol": 0.0001,
     "all_additivity_checks_passed": true,
     "explanation_samples_parquet": "data/features/phase6_m5b_explanation_samples.parquet",
     "feature_perturbation": "tree_path_dependent",
-    "global_max_abs_residual": 1.5016645193099976e-05,
+    "global_max_abs_residual": 9.799841791391373e-06,
     "min_samples_required_per_model": 10000,
     "sample_counts_by_model": {
       "M1_lightgbm": {
-        "n_total_samples": 17022
+        "n_total_samples": 16853
       },
       "M1_xgboost": {
-        "n_total_samples": 17029
+        "n_total_samples": 17131
       },
       "M4_lightgbm": {
-        "n_total_samples": 16744
+        "n_total_samples": 16725
       },
       "M4_xgboost": {
-        "n_total_samples": 16781
+        "n_total_samples": 16616
       }
     },
     "space": "raw_log_odds"

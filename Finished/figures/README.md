@@ -1,37 +1,23 @@
 # Project result figures
 
-The plots below are copies of the saved experiment figures. They are visual summaries; use the linked CSV tables for exact values and fold-level inspection.
+The PNG plots below are synced copies of the verified `Phase 3–6` and `Phase D` figures under `../../outputs/figures/`. Use the CSVs under [`../tables/`](../tables/README.md) for exact tabular values.
 
-## Phase 3 — primary evaluation
+## Phase 3 — Fusioka 5-fold development CV
 
-### Same-fold model comparison
+- ![Phase 3 primary CV comparison](phase3_primary_cv_comparison.png)
+- ![Phase 3 size-stratified and fold-variability results](phase3_size_stratified_and_fold_variability.png)
 
-![Phase 3 primary CV comparison](phase3_primary_cv_comparison.png)
+## Phase 4 & Phase D — External zero-shot checks & South America holdout
 
-### Fire-size performance and fold variation
+- ![Phase 4 Seamlines commission and CalFire transfer](phase4_seamlines_commission_and_calfire_transfer.png)
+- ![Phase 4 CalFire incident and saturation diagnostics](phase4_calfire_incident_and_saturation_diagnostics.png)
+- ![Phase D macro-regional sensitivity comparison](phase_d_macro_regional_comparison.png)
 
-![Phase 3 size-stratified and fold-variability results](phase3_size_stratified_and_fold_variability.png)
+## Phase 5 — Refreshed M5a conformal triage (`D-08` on `nested_v2`)
 
-## Phase 4 — external evaluation
+- ![Phase 5 M5a triage diagnostics](phase5_m5a_triage_diagnostics.png)
 
-### Seamlines commission and CalFire transfer
+## Phase 6 — Refreshed M5b grouped explanations (`D-09` matched M1/M4)
 
-![Phase 4 Seamlines commission and CalFire transfer](phase4_seamlines_commission_and_calfire_transfer.png)
-
-### CalFire incident and saturation diagnostics
-
-![Phase 4 CalFire incident and saturation diagnostics](phase4_calfire_incident_and_saturation_diagnostics.png)
-
-## Phase 5 — conformal triage
-
-![Phase 5 M5a triage diagnostics](phase5_m5a_triage_diagnostics.png)
-
-## Phase 6 — grouped explanations and feature ablation
-
-### TreeSHAP comparison
-
-![Phase 6 TreeSHAP M1 and M4 comparison](phase6_m5b_treeshap_m1_vs_m4.png)
-
-### LOGO ablations and collinearity
-
-![Phase 6 LOGO ablation and collinearity diagnostics](phase6_m5b_logo_ablation_and_collinearity.png)
+- ![Phase 6 TreeSHAP M1 and M4 comparison](phase6_m5b_treeshap_m1_vs_m4.png)
+- ![Phase 6 LOGO ablation and collinearity diagnostics](phase6_m5b_logo_ablation_and_collinearity.png)

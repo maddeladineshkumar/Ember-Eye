@@ -1,10 +1,8 @@
 {
-  "artifact_status": "stale_predates_d08_and_nonfinal_nested_v2_package",
-  "artifact_status_note": "STALE (Phase A audit, 2026-12-11): Generated 2026-12-10T16:02:48Z using the pre-D-09 nested_v2 M4 package (cfg_m4_hash=3d5cb5acb8cd3517) before D-08 corrected the finite-sample conformal order-statistic rank. Do not interpret as current D-08/D-09 evidence; regenerate once after final model selection in Phase D.",
   "audit": {
     "blockers": [],
     "can_proceed": true,
-    "checked_at": "2026-12-10T16:02:47Z",
+    "checked_at": "2026-12-13T14:31:47Z",
     "folds": {
       "0": {
         "expected_outer_train_valid_pixels": 597665823,
@@ -40,8 +38,8 @@
     "rebuild_dir": "/run/media/dinesh/ACBCCA5CBCCA20A6/4th Semester Btech/Projects/OS/Ember-Eye-v1/outputs/tables/m5_clean_v2",
     "registry_audit": {
       "experiment_run_status_counts": {
-        "completed": 90,
-        "failed": 12
+        "completed": 200,
+        "failed": 20
       },
       "foreign_keys_enabled": true,
       "nan_inf_patch_rows": 0,
@@ -63,7 +61,7 @@
   },
   "cal_prediction_source": "nested_pair_oof_m4_with_3model_blind_m2_ensemble_full_valid_outer_train",
   "cfg_m2_hash": "834683611a2a081d",
-  "cfg_m4_hash": "3d5cb5acb8cd3517",
+  "cfg_m4_hash": "868103e4df50e0e0",
   "cfg_m5_hash": "6ff30bfae6e2380c",
   "claim_finite_sample_coverage": false,
   "claim_out_of_region_guarantee": false,
@@ -9812,10 +9810,10 @@
         "T55HGV"
       ],
       "cfg_m2_hash": "834683611a2a081d",
-      "cfg_m4_hash": "3d5cb5acb8cd3517",
+      "cfg_m4_hash": "868103e4df50e0e0",
       "cfg_m5_hash": "6ff30bfae6e2380c",
       "clean_rebuild_tag": "nested_v2",
-      "completed_at": "2026-12-10T11:18:49Z",
+      "completed_at": "2026-12-13T09:34:25Z",
       "d03_sampling_isolated": true,
       "discrete_d4_only": true,
       "fixed_epoch_no_val_leakage": true,
@@ -19910,10 +19908,10 @@
         "T55HGV"
       ],
       "cfg_m2_hash": "834683611a2a081d",
-      "cfg_m4_hash": "3d5cb5acb8cd3517",
+      "cfg_m4_hash": "868103e4df50e0e0",
       "cfg_m5_hash": "6ff30bfae6e2380c",
       "clean_rebuild_tag": "nested_v2",
-      "completed_at": "2026-12-10T12:31:44Z",
+      "completed_at": "2026-12-13T10:47:24Z",
       "d03_sampling_isolated": true,
       "discrete_d4_only": true,
       "fixed_epoch_no_val_leakage": true,
@@ -29765,10 +29763,10 @@
         "T52WES"
       ],
       "cfg_m2_hash": "834683611a2a081d",
-      "cfg_m4_hash": "3d5cb5acb8cd3517",
+      "cfg_m4_hash": "868103e4df50e0e0",
       "cfg_m5_hash": "6ff30bfae6e2380c",
       "clean_rebuild_tag": "nested_v2",
-      "completed_at": "2026-12-10T13:43:47Z",
+      "completed_at": "2026-12-13T12:00:41Z",
       "d03_sampling_isolated": true,
       "discrete_d4_only": true,
       "fixed_epoch_no_val_leakage": true,
@@ -39621,10 +39619,10 @@
         "T55HGV"
       ],
       "cfg_m2_hash": "834683611a2a081d",
-      "cfg_m4_hash": "3d5cb5acb8cd3517",
+      "cfg_m4_hash": "868103e4df50e0e0",
       "cfg_m5_hash": "6ff30bfae6e2380c",
       "clean_rebuild_tag": "nested_v2",
-      "completed_at": "2026-12-10T14:52:26Z",
+      "completed_at": "2026-12-13T13:11:44Z",
       "d03_sampling_isolated": true,
       "discrete_d4_only": true,
       "fixed_epoch_no_val_leakage": true,
@@ -49206,10 +49204,10 @@
         "T55HGV"
       ],
       "cfg_m2_hash": "834683611a2a081d",
-      "cfg_m4_hash": "3d5cb5acb8cd3517",
+      "cfg_m4_hash": "868103e4df50e0e0",
       "cfg_m5_hash": "6ff30bfae6e2380c",
       "clean_rebuild_tag": "nested_v2",
-      "completed_at": "2026-12-10T16:02:47Z",
+      "completed_at": "2026-12-13T14:22:42Z",
       "d03_sampling_isolated": true,
       "discrete_d4_only": true,
       "fixed_epoch_no_val_leakage": true,
@@ -49394,7 +49392,7 @@
       "zero_seamlines_leakage": true
     }
   },
-  "generated_at": "2026-12-10T16:02:48Z",
+  "generated_at": "2026-12-13T14:31:48Z",
   "metric_contract_version": "v1.0",
   "nonempty_rule": "route_empty_to_review",
   "outputs": {

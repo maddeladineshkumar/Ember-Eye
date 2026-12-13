@@ -715,6 +715,13 @@ def run_phase_c1_row_bagging_experiment(
     *,
     repo_root: Path = REPO_ROOT,
     folds: Sequence[int] | None = None,
+    eval_outer_test: bool = True,
+    candidate_ids: Sequence[str] | None = None,
+    artifact_prefix: str = "phase_c1_row_bagging",
+    experiment_id: str = "C1_LGBM_ROW_BAGGING",
+    resume: bool = True,
+    max_n_jobs: int = 4,
+    deviations: str = "",
 ) -> dict[str, Any]:
     """Execute C1 (`D-13 proposed`): LightGBM `subsample_freq` in `{0, 1, 5}` across M1 & M4."""
     candidates = [
@@ -737,21 +744,28 @@ def run_phase_c1_row_bagging_experiment(
             "model_params_override": {"lightgbm": {"subsample_freq": 5}},
         },
     ]
+    if candidate_ids is not None:
+        keep = set(candidate_ids)
+        candidates = [c for c in candidates if c["candidate_id"] in keep]
     return run_phase_c_gbdt_experiment(
-        experiment_id="C1_LGBM_ROW_BAGGING",
+        experiment_id=experiment_id,
         phase="C1",
         decision_ref="D-13 (proposed)",
         hypothesis=(
             "Both M1 and M4 configs set subsample: 0.8 without subsample_freq, causing LightGBM 4.7.0 "
             "to keep bagging_freq=0 (row bagging disabled). Test subsample_freq in {0, 1, 5} keeping XGBoost unchanged."
         ),
-        artifact_prefix="phase_c1_row_bagging",
+        artifact_prefix=artifact_prefix,
         candidates=candidates,
         baseline_candidate_id="lgbm_freq0_baseline",
         repo_root=repo_root,
         folds=folds,
         selection_metric="fold_mean_oof_ht_scene_macro_f1",
-        eval_outer_test=True,
+        eval_outer_test=eval_outer_test,
+        eval_batch_size=16,
+        max_n_jobs=max_n_jobs,
+        resume=resume,
+        deviations=deviations,
     )
 
 
@@ -761,7 +775,11 @@ def run_phase_c2a_fit_weighting_experiment(
     folds: Sequence[int] | None = None,
     eval_outer_test: bool = True,
     candidate_ids: Sequence[str] | None = None,
+    artifact_prefix: str = "phase_c2a_fit_weights",
+    experiment_id: str = "C2A_HT_FIT_WEIGHTS",
     resume: bool = True,
+    max_n_jobs: int = 4,
+    deviations: str = "",
 ) -> dict[str, Any]:
     """Execute C2a (`D-14 proposed`): exact HT stratum `sample_weight` fitting across M1 & M4."""
     candidates = [
@@ -788,21 +806,24 @@ def run_phase_c2a_fit_weighting_experiment(
         keep = set(candidate_ids)
         candidates = [c for c in candidates if c["candidate_id"] in keep]
     return run_phase_c_gbdt_experiment(
-        experiment_id="C2A_HT_FIT_WEIGHTS",
+        experiment_id=experiment_id,
         phase="C2a",
         decision_ref="D-14 (proposed)",
         hypothesis=(
             "Compare unweighted 20:1 GBDT fits against exact D-03 inverse-inclusion weights "
             "(1 : w_hard : w_ord; both raw and mean-1 scaled) holding validation metric and D-09 grid fixed."
         ),
-        artifact_prefix="phase_c2a_fit_weights",
+        artifact_prefix=artifact_prefix,
         candidates=candidates,
         baseline_candidate_id="fit_unweighted_baseline",
         repo_root=repo_root,
         folds=folds,
         selection_metric="fold_mean_oof_ht_scene_macro_f1",
         eval_outer_test=eval_outer_test,
+        eval_batch_size=16,
+        max_n_jobs=max_n_jobs,
         resume=resume,
+        deviations=deviations,
     )
 
 
@@ -812,7 +833,11 @@ def run_phase_c2b_val_selection_experiment(
     folds: Sequence[int] | None = None,
     eval_outer_test: bool = True,
     candidate_ids: Sequence[str] | None = None,
+    artifact_prefix: str = "phase_c2b_val_selection",
+    experiment_id: str = "C2B_HT_VAL_SELECTION",
     resume: bool = True,
+    max_n_jobs: int = 4,
+    deviations: str = "",
 ) -> dict[str, Any]:
     """Execute C2b (`D-14 proposed`): HT-weighted inner_val AP vs logloss early stopping (unweighted fit)."""
     candidates = [
@@ -845,21 +870,24 @@ def run_phase_c2b_val_selection_experiment(
         keep = set(candidate_ids)
         candidates = [c for c in candidates if c["candidate_id"] in keep]
     return run_phase_c_gbdt_experiment(
-        experiment_id="C2B_HT_VAL_SELECTION",
+        experiment_id=experiment_id,
         phase="C2b",
         decision_ref="D-14 (proposed)",
         hypothesis=(
             "Keeping unweighted D-03 training fixed, evaluate HT-weighted inner_val AP and logloss "
             "early-stopping curves for selecting N_trees across M1 and M4."
         ),
-        artifact_prefix="phase_c2b_val_selection",
+        artifact_prefix=artifact_prefix,
         candidates=candidates,
         baseline_candidate_id="val_unw_ap_baseline",
         repo_root=repo_root,
         folds=folds,
         selection_metric="fold_mean_oof_ht_scene_macro_f1",
         eval_outer_test=eval_outer_test,
+        eval_batch_size=16,
+        max_n_jobs=max_n_jobs,
         resume=resume,
+        deviations=deviations,
     )
 
 
@@ -872,6 +900,8 @@ def run_phase_c3_bounded_reg_experiment(
     artifact_prefix: str = "phase_c3_reg_lambda",
     experiment_id: str = "C3_BOUNDED_REG_LAMBDA",
     resume: bool = True,
+    max_n_jobs: int = 4,
+    deviations: str = "",
 ) -> dict[str, Any]:
     """Execute C3 (`D-16 proposed`): bounded single-factor `reg_lambda` sweep across M1 & M4."""
     candidates = [
@@ -913,8 +943,9 @@ def run_phase_c3_bounded_reg_experiment(
         selection_metric="fold_mean_oof_ht_scene_macro_f1",
         eval_outer_test=eval_outer_test,
         eval_batch_size=16,
-        max_n_jobs=4,
+        max_n_jobs=max_n_jobs,
         resume=resume,
+        deviations=deviations,
     )
 
 
@@ -924,7 +955,11 @@ def run_phase_c4_calibration_and_error_audit(
     folds: Sequence[int] | None = None,
     eval_outer_test: bool = True,
     candidate_ids: Sequence[str] | None = None,
+    artifact_prefix: str = "phase_c4_calibration",
+    experiment_id: str = "C4_CALIBRATION_AND_ERROR_AUDIT",
     resume: bool = True,
+    max_n_jobs: int = 4,
+    deviations: str = "",
 ) -> dict[str, Any]:
     """Execute C4 (`D-15 proposed`): inspect inner reliability & errors and test post-hoc calibration."""
     candidates = [
@@ -957,21 +992,24 @@ def run_phase_c4_calibration_and_error_audit(
         keep = set(candidate_ids)
         candidates = [c for c in candidates if c["candidate_id"] in keep]
     return run_phase_c_gbdt_experiment(
-        experiment_id="C4_CALIBRATION_AND_ERROR_AUDIT",
+        experiment_id=experiment_id,
         phase="C4",
         decision_ref="D-15 (proposed)",
         hypothesis=(
             "Audit M1/M4 inner OOF reliability, stratum error rates, and compare post-hoc Platt (unw & HT) "
             "and HT-isotonic calibration fitted strictly inside inner folds; verify prior shift interaction with D-09 grid."
         ),
-        artifact_prefix="phase_c4_calibration",
+        artifact_prefix=artifact_prefix,
         candidates=candidates,
         baseline_candidate_id="cal_none_baseline",
         repo_root=repo_root,
         folds=folds,
         selection_metric="fold_mean_oof_ht_scene_macro_f1",
         eval_outer_test=eval_outer_test,
+        eval_batch_size=16,
+        max_n_jobs=max_n_jobs,
         resume=resume,
+        deviations=deviations,
     )
 
 
