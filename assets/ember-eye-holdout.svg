@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 330" role="img" aria-labelledby="title desc">
+<title id="title">Where did the U-Net make mistakes?</title>
+<desc id="desc">South America holdout, M2. Each bar shows detected and missed reference fire pixels on a linear scale. False alarms appear separately.</desc>
+<rect width="960" height="330" rx="14" fill="#102334"/>
+<g font-family="DejaVu Sans, sans-serif" fill="#f5f8fa">
+<text x="32" y="43" font-weight="bold" font-size="24">South America  /  Fire pixels by Sentinel-2 tile</text>
+<g font-size="16" fill="#c1d2df">
+<text x="32" y="80">M2  ·  ResNet18-UNet</text>
+<rect x="308" y="66" width="15" height="15" fill="#57d6bf"/><text x="332" y="80">Detected</text>
+<rect x="448" y="66" width="15" height="15" fill="#ffab70"/><text x="472" y="80">Missed</text>
+<text x="685" y="80" text-anchor="end">Hits</text><text x="790" y="80" text-anchor="end">Misses</text><text x="930" y="80" text-anchor="end">False alarms</text></g>
+<path d="M32 97H930" stroke="#30495e"/><text x="32" y="126" font-size="19">T21LVK</text>
+<rect x="146" y="110" width="399.47999999999996" height="19" fill="#57d6bf"/>
+<rect x="545.48" y="110" width="39.96" height="19" fill="#ffab70"/>
+<text x="685" y="126" text-anchor="end" font-size="19">3,329</text>
+<text x="790" y="126" text-anchor="end" font-size="19">333</text>
+<text x="930" y="126" text-anchor="end" font-size="19">125</text>
+<path d="M32 143H930" stroke="#30495e"/><text x="32" y="172" font-size="19">T20JQR</text>
+<rect x="146" y="156" width="47.4" height="19" fill="#57d6bf"/>
+<rect x="193.4" y="156" width="0.72" height="19" fill="#ffab70"/>
+<text x="685" y="172" text-anchor="end" font-size="19">395</text>
+<text x="790" y="172" text-anchor="end" font-size="19">6</text>
+<text x="930" y="172" text-anchor="end" font-size="19">225</text>
+<path d="M32 189H930" stroke="#30495e"/><text x="32" y="218" font-size="19">T22MEA</text>
+<rect x="146" y="202" width="22.32" height="19" fill="#57d6bf"/>
+<rect x="168.32" y="202" width="12.6" height="19" fill="#ffab70"/>
+<text x="685" y="218" text-anchor="end" font-size="19">186</text>
+<text x="790" y="218" text-anchor="end" font-size="19">105</text>
+<text x="930" y="218" text-anchor="end" font-size="19">66</text>
+<path d="M32 235H930" stroke="#30495e"/><text x="32" y="264" font-size="19">T19FDA</text>
+<rect x="146" y="248" width="0.0" height="19" fill="#57d6bf"/>
+<rect x="146.0" y="248" width="0.0" height="19" fill="#ffab70"/>
+<text x="146" y="264" font-size="16" fill="#c1d2df">No reference fire</text>
+<text x="685" y="264" text-anchor="end" font-size="19">0</text>
+<text x="790" y="264" text-anchor="end" font-size="19">0</text>
+<text x="930" y="264" text-anchor="end" font-size="19">0</text>
+<text x="32" y="308" font-size="15" fill="#b1c6d6">Fusioka Sentinel-2  /  20 m pixels  ·  Phase D  /  D-09  ·  Bars share a linear scale</text></g></svg>
